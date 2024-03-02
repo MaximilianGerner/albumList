@@ -10,13 +10,26 @@
 <body>
 
 
+  <select id="orderBy">
+    <option value="averageRating">Fair Average</option>
+    <option value="releaseDate">Release Date</option>
+    <option value="albumName">Album Name</option>
+    <option value="artists">Artist Name</option>
+    <option value="controversy">Controversy</option>
+  </select>
+
+  <select id="orderDir">
+    <option value="ASC">Ascending</option>
+    <option value="DESC">Descending</option>
+  </select>
+
+  <input id="inputResults" type="number" value="25">
+
+  <button onclick="previousPage()"><</button>
+  <button onclick="nextPage()">></button>
+  <button onclick="getResults()">Apply</button>
+
 <ul id="data"></ul>
-
-<button onclick="previousPage()"><</button>
-<input id="inputResults" type="number" value="10">
-<button onclick="nextPage()">></button>
-
-
 
 
 <script>
@@ -37,7 +50,7 @@
     console.log(results);
 
   // Use the fetch API to make a GET request to the URL
-  fetch(url + "?page=" + page + "&results=" + results)
+  fetch(url + "?page=" + page + "&results=" + results + "&orderBy=" + document.getElementById("orderBy").value + "&orderDir=" + document.getElementById("orderDir").value)
     .then(response => response.json()) // Parse the response as JSON
     .then(data => {
       // Do something with the data, such as displaying it on the page
@@ -89,8 +102,10 @@
     }
 
     function previousPage(){
-      page--;
-      getResults();
+      if(page > 0){
+        page--;
+        getResults();
+      }
     }
 </script>
 </body>

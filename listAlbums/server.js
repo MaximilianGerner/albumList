@@ -31,7 +31,7 @@ app.get('/api/data', (req, res) => {
 
 
   // Create some JSON data
-  const data = getQuery(req.query.page, req.query.results);
+  const data = getQuery(req.query.page, req.query.results, req.query.orderBy, req.query.orderDir);
 
   data.then(function(data){
     res.setHeader("Content-Type", "application/json");
@@ -46,27 +46,17 @@ app.listen(port, () => {
 });
 
 
-async function getQuery(page, results) {
-console.log("page: " + page);
-
-  console.log("results: " + results);
+async function getQuery(page, results, orderBy, orderDir) {
 
   try{
 
-  let sql = "SELECT album.id, albumName, GROUP_CONCAT(artistName SEPARATOR ', ') AS artists, coverLink, averageRating " +
+  let sql = "(SELECT album.id, albumName, GROUP_CONCAT(artistName SEPARATOR ', ') AS artists, coverLink, averageRating " +
   "FROM album JOIN albumToArtist ON album.id = albumId " +
   "JOIN artist ON artist.id = artistId " +
-  "GROUP BY albumId ORDER BY releaseDate LIMIT " + (page * results) + ", " + results + ";"
+  "GROUP BY albumId ORDER BY releaseDate) ORDER BY " + orderBy + " " + orderDir + " LIMIT " + (page * results) + ", " + results + ";"
 
-    console.log(sql);
+   return await conn.then(function(conn){return conn.query(sql)});
 
-
-    return await conn.then(function(conn){return conn.query(sql)});
-  //let rows = await pool.getConnection().then(function(conn){
-  //  return conn.query(sql);
-  //});
-
-  return Object.assign({}, rows);
   }
   catch(err){
     console.log(err);
