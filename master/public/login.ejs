@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Album List - Login
+  </title>
+</head>
+
+
+<body>
+  <h2>Login</h2>
+
+  <select name="users" id="users">
+    <% for(var i=1; i < users.length; i++) { %>
+
+      <option value="<%=  users[i].id %>|<%= users[i].username %>">
+        <%= users[i].username %>
+      </option>
+
+      <% } %>
+  </select>
+  <button onclick="setCookies()">Login</button>
+
+
+
+
+  <script>
+    function setCookies() {
+      var select = document.getElementById("users");
+      var userid = select.value.split("|")[0];
+      var username = select.value.split("|")[1];
+
+      setCookie("userid", userid, 400);
+      setCookie("username", username, 400);
+
+      window.location.replace("localhost:8000");
+    }
+
+
+    function setCookie(cname, cvalue, exdays) {
+      const d = new Date();
+      d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+      let expires = "expires=" + d.toUTCString();
+      document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
+    }
+
+  </script>
+
+</body>
+
+</html>

@@ -99,7 +99,7 @@ class Searchbar extends HTMLElement {
 
       <div id="search-form">
     <input type="text" id="search-input" placeholder="search for album">
-    <button type="button" onclick="showSearchWindow(); return false;" id="search-button"><img src="search-icon.png"
+    <button type="button" onclick="showSearchWindow(); return false;" id="search-button"><img src="/components/search-icon.png"
                                                                                               height=30px width=30px
                                                                                               id="search-icon"
                                                                                               alt="Album cover art">
@@ -110,7 +110,7 @@ class Searchbar extends HTMLElement {
 
 <form id="editAlbum"></form>
 
-<script src="/components/search.js"></script>
+<!-- <script src="/components/search.js"></script> -->
     `
 }
 }
@@ -173,7 +173,7 @@ customElements.define('searchbar-component', Searchbar);
 
                     const image = document.createElement("img");
 
-                    image.setAttribute("onerror", "this.src='loading.gif';");
+                    image.setAttribute("onerror", "this.src='/components/loading.gif';");
                     image.setAttribute("src", json.albums.items[i].images[1].url);
                     image.setAttribute("width", "40%");
 
