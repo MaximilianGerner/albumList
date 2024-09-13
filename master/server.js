@@ -88,7 +88,6 @@ app.get("/album/:albumId", (req, res) => {
 
   try {
 
-
     const albumData = getAlbumData(req.params.albumId);
 
     albumData.then(function(albumData) {
@@ -108,7 +107,7 @@ app.get("/album/:albumId", (req, res) => {
             console.log(albumData);
             console.log(remembereds);
             console.log(recommends);
-            res.render("album", { albumData, ratings, remembereds, recommends });
+            res.render("album/album", { albumData, ratings, remembereds, recommends });
           });
         });
 
@@ -338,7 +337,6 @@ app.post("/api/insertAlbum", async (req, res) => {
   // Create some JSON data
   let response = insertAlbum(req.body);
 
-
   response.then(function(response) {
     console.log(response)
     res.setHeader("Content-Type", "text/plain");
@@ -349,7 +347,6 @@ app.post("/api/insertAlbum", async (req, res) => {
 async function insertAlbum(json) {
 
   try {
-
 
     console.log(json);
 
@@ -401,6 +398,64 @@ async function insertAlbum(json) {
 
 
       })
+    });
+
+
+    return "400";
+
+  } catch (err) {
+
+    console.log(err);
+    return "401";
+
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+app.post("/api/rateAlbum", async (req, res) => {
+
+  console.log(req)
+  
+  // Create some JSON data
+  let response = rateAlbum(req.body);
+
+  response.then(function(response) {
+    console.log(response)
+    res.setHeader("Content-Type", "text/plain");
+    res.send(response);
+  });
+});
+
+async function rateAlbum(json) {
+
+  try {
+
+    console.log(json);
+    
+    await conn.then(async function(conn) {
+        // Rating
+
+        if (json.rating) {
+          let sql = "INSERT INTO rating (userId, albumId, score, dateOfRating) " +
+              "VALUES (" + json.userId + ", " + json.albumId + ", " + json.rating + ", '" + (new Date()).toISOString().split('T')[0] + "');";
+
+
+          conn.then(function(conn) {
+            return conn.query(sql);
+          });
+        }
     });
 
 

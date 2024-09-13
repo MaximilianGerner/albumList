@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Album List - <%= albumData[0].albumName %>
+    </title>
+    <script src="/components/searchbar.js" type="application/javascript" defer></script>
+    <script src="/cookies_check.js" type="application/javascript"></script>
+    <script src="album.js" type="application/javascript"></script>
+</head>
+
+<searchbar-component></searchbar-component>
+
+
+<body>
+<h2>Album</h2>
+
+<h3>
+    <%= albumData[0].albumName %>
+</h3>
+
+<h4>by <%= albumData[0].artists %>
+</h4>
+
+<p>
+    <% if (albumData[0].averageRating) { %>
+        <%= albumData[0].averageRating %>
+    <% } else { %>
+        Not enough data for average rating
+    <% } %>
+</p>
+
+<img src=<%= albumData[0].coverLink %>>
+
+<p>Release Date: <%= (new Date(albumData[0].releaseDate)).toLocaleDateString("de-DE") %>
+</p>
+<p>Artist genres: <%= albumData[0].genres %>
+</p>
+<p>Controversy:
+    <% if (albumData[0].controversy != null) { %>
+        <%= albumData[0].controversy * 100 %> %
+    <% } else { %>
+        Not enough data for controversy
+    <% } %>
+
+<p>
+    <input type="number" step=0.1 placeholder="Rating" id="rating">
+    <button onclick="rate()">Rate</button>
+    <button onclick="remember()">Remember</button>
+    <button onclick="recommend()">Recommend</button>
+</p>
+
+
+<h3>Ratings:</h3>
+<ul id="ratings">
+    <% ratings.forEach(function(rating) { %>
+        <li>
+            <%= rating.userName %>:
+            <%= rating.score %> on <%= (new Date(rating.dateOfRating)).toLocaleDateString("de-DE") %>
+        </li>
+    <% }); %>
+</ul>
+
+
+<h3>Remembered:</h3>
+<ul id="remembereds">
+    <% remembereds.forEach(function(remembered) { %>
+        <li>
+            <%= remembered.userName %>
+        </li>
+    <% }); %>
+</ul>
+
+
+<h3>Recommends:</h3>
+<ul id="recommends">
+    <% recommends.forEach(function() { %>
+        <li>
+            Recommended to <%= recommends.recommendeeName %>
+        </li>
+    <% }); %>
+</ul>
+
+
+<script>
+    var albumid = <%= albumData[0].id %>;
+</script>
+
+</body>
+
+</html>
