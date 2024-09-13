@@ -29,12 +29,12 @@
 
   <script>
     function setCookies() {
-      var select = document.getElementById("users");
-      var userid = select.value.split("|")[0];
-      var username = select.value.split("|")[1];
+      let select = document.getElementById("users");
+      let userId = select.value.split("|")[0];
+      let userName = select.value.split("|")[1];
 
-      setCookie("userid", userid, 400);
-      setCookie("username", username, 400);
+      setCookie("userId", userId, 400);
+      setCookie("userName", userName, 400);
 
       window.location.replace("localhost:8000");
     }

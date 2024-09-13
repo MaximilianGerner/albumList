@@ -69,7 +69,7 @@
 <ul id="remembereds">
     <% remembereds.forEach(function(remembered) { %>
         <li>
-            <%= remembered.userName %>
+            <a href="http://localhost:8000/user/<%= remembered.userId %>"><%= remembered.userName %></a>
         </li>
     <% }); %>
 </ul>
@@ -86,7 +86,7 @@
 
 
 <script>
-    var albumid = <%= albumData[0].id %>;
+    var albumId = <%= albumData[0].id %>;
 </script>
 
 </body>

@@ -354,24 +354,27 @@ function editAlbum(id) {
             artists[i] = artistsLi[i].value;
             console.log(artistsLi[i].value);
         }
-
+        
+        let data = {
+            albumName: event.target.elements.nameInput.value,
+            releaseDate: event.target.elements.releaseDateInput.value,
+            genres: event.target.elements.genresInput.value,
+            coverLink: event.target.elements.coverArtInput.value,
+            userId: userId,
+            rating: event.target.elements.ratingInput.value,
+            artists: artists
+        };
+        
+        console.log(JSON.stringify(data));
 
         fetch("http://localhost:8000/api/insertAlbum", {
             method: "POST",
-            body: JSON.stringify({
-                albumName: event.target.elements.nameInput.value,
-                releaseDate: event.target.elements.releaseDateInput.value,
-                genres: event.target.elements.genresInput.value,
-                coverLink: event.target.elements.coverArtInput.value,
-                userId: getCookie("userid"),
-                rating: event.target.elements.ratingInput.value,
-                artists: artists
-            }),
             headers: {
-                "Content-type": "application/json"
-            }
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
         })
-            //.then((response) => response.json())
+            .then((response) => response.json())
             .then(function (json) {
                 console.log(json);
                 document.getElementById("editAlbum").innerHTML = "";
