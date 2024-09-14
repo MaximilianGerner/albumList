@@ -330,7 +330,7 @@ async function insertAlbum(json) {
                 return conn.query(sql);
             });
         }
-        
+
         // Remember
 
         if (json.remember) {
@@ -468,6 +468,110 @@ async function rememberAlbum(json) {
 
 
         return "400";
+
+    } catch (err) {
+
+        console.log(err);
+        return "401";
+
+    }
+}
+
+
+app.get("/api/searchAlbum", async (req, res) => {
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let items = await searchAlbums(req.query.q, req.query.p);
+
+        // console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+});
+
+
+async function searchAlbums(query, page) {
+
+    try {
+
+        let all_items = await conn.then(async function (conn) {
+
+            let sql =
+                "SELECT albumName, coverLink, albumId, albumToArtist.id, " +
+                "JSON_ARRAYAGG(artistName ORDER BY albumToArtist.id) AS artists FROM album " +
+                "JOIN albumToArtist ON albumId = album.id " +
+                "JOIN artist ON artistId = artist.id " +
+                "WHERE " +
+                "MATCH(albumName) AGAINST('%" + query + "%' IN NATURAL LANGUAGE MODE) " +
+                "OR MATCH(artistName) AGAINST('%" + query + "%' IN NATURAL LANGUAGE MODE) " +
+                // "OR levenshtein(albumName, '%" + query + "%') <= 1 " +
+                // "OR levenshtein(artistName, '%" + query + "%') <= 1 " +
+                "OR SOUNDEX(albumName) = SOUNDEX('%" + query + "%') " +
+                "OR SOUNDEX(artistName) = SOUNDEX('%" + query + "%') " +
+                "OR albumName LIKE '" + query + "%' " +
+                // "OR artistName LIKE '%" + query + "%' " +
+                "GROUP BY albumId " +
+                // "LIMIT " + 5 * page + ", 5" +
+                ";"
+
+            console.log(sql);
+
+            return conn.query(sql);
+        });
+
+        let selection = all_items.slice(5 * page, 5 * (page + 1));
+
+        console.log(selection);
+
+        selection.forEach((album) => {
+            album.internal_src = true;
+        })
+
+        if (selection.length < 5) {
+            // fetch rest from spotify, mark them as from spotify
+
+            let offset = 0;
+            let limit = 5 - selection.length;
+
+            if (page * 5 > all_items.length) {
+                offset = page * 5 - all_items.length;
+            }
+
+
+            await fetch("https://api.spotify.com/v1/search?q=" + query +
+                "&type=album&offset=" + offset + "&limit=" + limit,
+                {
+                    method: 'GET', headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + (await client).token
+                    }
+                }).then(response => response.json()).then(function (json) {
+
+
+                json.albums.items.forEach(function (album) {
+
+                    let new_item = {
+                        albumName: album.name,
+                        coverLink: album.images[1].url,
+                        albumId: album.id,
+                        artists: [album.artists[0].name],
+                        internal_src: false
+                    };
+
+                    selection.push(new_item);
+
+                })
+            })
+
+            console.log(selection);
+
+        }
+
+        return selection;
 
     } catch (err) {
 

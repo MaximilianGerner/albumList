@@ -146,56 +146,59 @@ searchInput.addEventListener('keyup', function (event) {
 
 function appendMoreResults(query, searchPage) {
 
-    fetch("http://localhost:8000/api/getAccessToken").then(response => response.text()).then(function (token) {
-        fetch("https://api.spotify.com/v1/search?q=" + query + "&type=album&offset=" + 5 * searchPage + "&limit=5",
-            {
-                method: 'GET', headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + token
-                }
-            }).then(response => response.json()).then(function (json) {
+    fetch("http://localhost:8000/api/searchAlbum?q=" + query + "&p=" + searchPage)
+        .then(res => res.json())
+        .then(function (json) {
+            // console.log(json);
 
             const ul = document.getElementById('searchResults');
 
-            for (var i = 0; i < Object.keys(json.albums.items).length; i++) {
+            json.forEach(album => {
+                let li = document.createElement('li');
 
-                var li = document.createElement('li');
-                li.setAttribute("class", "search-result")
+                let a = document.createElement('a');
+                a.setAttribute("class", "search-result");
 
-                li.setAttribute("onclick", "editAlbum('" + json.albums.items[i].id + "')");
+                if (album.internal_src) {
+                    a.setAttribute("href", "/album/" + album.albumId);
+                } else {
+                    a.setAttribute("onclick", "editAlbum('" + album.albumId + "')");
+                }
+
 
                 const albumTitle = document.createElement("p");
-                albumTitle.innerHTML = json.albums.items[i].name;
+                albumTitle.innerHTML = album.albumName;
                 albumTitle.setAttribute("class", "albumTitle");
 
-                li.appendChild(albumTitle);
+                a.appendChild(albumTitle);
 
                 const albumArtist = document.createElement("p");
-                albumArtist.innerHTML = json.albums.items[i].artists[0].name;
+                albumArtist.innerHTML = album.artists[0];
                 albumArtist.setAttribute("class", "albumArtist");
 
-                li.appendChild(albumArtist);
+                a.appendChild(albumArtist);
 
                 const image = document.createElement("img");
 
                 image.setAttribute("onerror", "this.src='/components/loading.gif';");
-                image.setAttribute("src", json.albums.items[i].images[1].url);
+                image.setAttribute("src", album.coverLink);
                 image.setAttribute("width", "40%");
 
-                li.appendChild(image);
+                a.appendChild(image);
 
-                li.appendChild(albumTitle);
-                li.appendChild(albumArtist);
+                a.appendChild(albumTitle);
+                a.appendChild(albumArtist);
+
+                li.appendChild(a);
 
                 ul.appendChild(li);
 
-            }
+            })
 
             let moreBut = document.getElementById("moreBut");
             moreBut.setAttribute("onclick", "appendMoreResults('" + query + "', " + (searchPage + 1) + ")");
+        });
 
-        })
-    })
 }
 
 
@@ -204,7 +207,6 @@ function showSearchWindow() {
     const query = encodeURI(searchInput.value);
     // Check if the input is not empty
     if (query) {
-
 
         document.getElementById("editAlbum").innerHTML = "";
 
@@ -225,7 +227,6 @@ function showSearchWindow() {
         moreBut.setAttribute("id", "moreBut");
         moreBut.innerHTML = "+";
         div.appendChild(moreBut);
-
 
     } else {
         // Display a message if the input is empty
@@ -300,7 +301,7 @@ function editAlbum(id) {
                             }
                         })
                         .then(response => response.json())
-                        .then( function (json) {
+                        .then(function (json) {
 
                             let genres = "";
                             if (json.genres.length > 0) {
@@ -334,7 +335,6 @@ function editAlbum(id) {
             rememberCheck.setAttribute("name", "rememberCheck");
             rememberCheck.setAttribute("id", "rememberCheck");
             rememberCheck.setAttribute("type", "checkbox");
-            //rememberCheck.setAttribute("value", "true");
             form.appendChild(rememberCheck);
 
             const rememberLabel = document.createElement("label");
@@ -356,8 +356,8 @@ function editAlbum(id) {
 
 
     document.querySelector("form").addEventListener("submit", function (event) {
-        event.preventDefault();
 
+        event.preventDefault();
 
         let artistsLi = document.getElementById("artistsList").getElementsByTagName("input");
 
