@@ -45,7 +45,7 @@ app.get("", (req, res) => {
     const items = getQuery(page, 30, "releaseDate", "ASC");
 
     items.then(function (items) {
-        console.log(items);
+        //console.log(items);
         res.render("index", {page, items});
     });
 });
@@ -65,6 +65,8 @@ async function getQuery(page, results, orderBy, orderDir) {
             "FROM album JOIN albumToArtist ON album.id = albumId " +
             "JOIN artist ON artist.id = artistId " +
             "GROUP BY albumId ORDER BY releaseDate) ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results + ";"
+
+        console.log(sql);
 
         return await conn.then(function (conn) {
             return conn.query(sql)
@@ -274,7 +276,7 @@ app.get("/api/getAccessToken", async (req, res) => {
     try {
         res.setHeader("Content-Type", "text/plain");
 
-        console.log((await client).token);
+        // console.log((await client).token);
 
         res.send((await client).token);
 
@@ -307,51 +309,83 @@ async function insertAlbum(json) {
             "VALUES ('" + json.albumName + "', '" + json.releaseDate + "', '" + json.genres + "', '" + json.coverLink
             + "', '" + json.userId + "', NULL);";
 
+        console.log(sql);
 
-        await conn.then(async function (conn) {
-            return await conn.query(sql, {title: 'title'}, function (error, results, fields) {
-                const albumId = results.insertId;
-
-                // Rating
-
-                if (json.rating) {
-                    let sql = "INSERT INTO rating (userId, albumId, score, dateOfRating) " +
-                        "VALUES (" + json.userId + ", " + albumId + ", " + json.rating + ", '" + (new Date()).toISOString().split('T')[0] + "');";
+        var albumId = (await conn.then(async function (conn) {
+            return await conn.query(sql, {title: 'test'}, function (err, result, fields) {
+                return result;
+            });
+        })).insertId;
 
 
-                    conn.then(function (conn) {
-                        return conn.query(sql);
+        // Rating
+
+        if (json.rating) {
+            let sql = "INSERT INTO rating (userId, albumId, score, dateOfRating) " +
+                "VALUES (" + json.userId + ", " + albumId + ", " + json.rating + ", '" + (new Date()).toISOString().split('T')[0] + "');";
+
+            console.log(sql);
+
+            await conn.then(function (conn) {
+                return conn.query(sql);
+            });
+        }
+        
+        // Remember
+
+        if (json.remember) {
+            let sql = "INSERT INTO remember (userId, albumId) " +
+                "VALUES (" + json.userId + ", " + albumId + ");";
+
+            console.log(sql);
+
+            await conn.then(function (conn) {
+                return conn.query(sql);
+            });
+        }
+
+
+        // Artists
+
+        for (let i = 0; i < Object.keys(json.artists).length; i++) {
+            let sql = "SELECT artistName, id FROM artist WHERE artistName = '" + json.artists[i] + "';";
+
+            console.log(sql);
+
+            let select = await conn.then(function (conn) {
+                return conn.query(sql)
+            });
+
+            // onsole.log(select);
+
+            if (select.length == 0) {
+                let sql = "INSERT INTO artist (artistName) VALUES ('" + json.artists[i] + "');";
+
+                console.log(sql);
+
+                var artistId = (await conn.then(async function (conn) {
+                    return await conn.query(sql, {title: 'test'}, function (err, result, fields) {
+                        return results;
                     });
-                }
+                })).insertId;
 
+            } else {
+                var artistId = select[0].id;
+            }
 
-                // Artists
+            sql = "INSERT INTO albumToArtist (artistId, albumId) VALUES (" + artistId + "," + albumId + ");";
 
-                for (let i = 0; i < Object.keys(json.artists).length; i++) {
-                    let sql = "SELECT artistName, id FROM artist WHERE artistName = '" + json.artists[i] + "';";
+            console.log(sql);
 
-                    let select = conn.then(function (conn) {
-                        return conn.query(sql)
-                    });
+            await conn.then(function (conn) {
+                return conn.query(sql)
+            });
 
-                    console.log(select);
-                    if (select.length == 0) {
-                        let sql = "INSERT artistName FROM artist WHERE artistName = '" + json.artists[i] + "';";
-
-                        let select = conn.then(function (conn) {
-                            return conn.query(sql)
-                        });
-                    }
-                }
-
-
-            })
-        });
-
-
+        }
         return "400";
 
-    } catch (err) {
+    } catch
+        (err) {
 
         console.log(err);
         return "401";
@@ -420,7 +454,7 @@ async function rememberAlbum(json) {
     try {
 
         console.log(json);
-        
+
         // TODO Check if already remembered, if so delete
 
         await conn.then(async function (conn) {
@@ -429,7 +463,7 @@ async function rememberAlbum(json) {
                 "VALUES (" + json.userId + ", " + json.albumId + ");";
 
             return conn.query(sql);
-            
+
         });
 
 
