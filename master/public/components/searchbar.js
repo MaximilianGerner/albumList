@@ -29,8 +29,12 @@ body {
   font-family:"CommitMono Nerd Font";
   font-size:17pt;
   border-style:solid;
-  padding:0px 15px;
+  padding:0px 10px;
   color: white;
+}
+
+#search-button {
+  padding:15px 10px 10px 10px;
 }
 
 #home-button {
@@ -38,6 +42,8 @@ body {
   border:0px;
   margin:0px;
   padding:15px;
+  height:30px;
+  width:30px
 }
 
 
