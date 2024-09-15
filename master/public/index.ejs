@@ -34,31 +34,35 @@
 <ul id="data">
     <% items.forEach(function(item) { %>
         <li>
-            <a href="album/<%= item.albumId %>">
-                <h3>
-                    <%= item.albumName %>
-                </h3>
+            <a href="album/<%= item.albumId %>" class="listItemAlbum">
+                <div class="albumCover">
+                    <img src=<%= item.coverLink %> , width=100px, height=100px>
+                </div>
+                <ul class="albumData">
+                    <div class="albumName">
+                        <%= item.albumName %>
+                    </div>
 
-                <h4>
-                    <%= item.artists %>
-                </h4>
+                    <div class="albumArtist">
+                        <%= item.artists %>
+                    </div>
 
-                <p>
-                    <% if (item.averageRating) { %>
-                        <%= item.averageRating %>
-                    <% } else { %>
-                        NA
-                    <% } %>
-                </p>
+                    <div class="albumRating">
+                        <% if (item.averageRating) { %>
+                            <%= item.averageRating %>
+                        <% } else { %>
+                            NA
+                        <% } %>
+                    </div>
 
-                <img src=<%= item.coverLink %> , width=100px, height=100px>
-                
-                <p>
-                    <%= (new Date(item.releaseDate)).toLocaleDateString("de-DE") %>
-                </p>
-                <p>
-                    <%= item.genres %>
-                </p>
+                    <div class="albumDate">
+                        <%= (new Date(item.releaseDate)).toLocaleDateString("de-DE") %>
+                    </div>
+
+                    <div class="albumGenre">
+                        <%= item.genres %>
+                    </div>
+                </ul>
             </a>
         </li>
     <% }); %>
