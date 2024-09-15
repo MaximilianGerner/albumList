@@ -61,12 +61,16 @@ async function getQuery(page, results, orderBy, orderDir) {
 
     try {
 
-        let sql = "(SELECT album.id AS albumId, albumName, GROUP_CONCAT(artistName SEPARATOR ', ') AS artists," +
-            " coverLink," +
-            " averageRating, releaseDate, genres, controversy " +
+        let sql = "(SELECT album.id AS albumId, albumName, GROUP_CONCAT(DISTINCT artistName SEPARATOR ', ') AS" +
+            " artists, " +
+            "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, " +
+            "AVG(score) AS averageRating " +
             "FROM album JOIN albumToArtist ON album.id = albumId " +
             "JOIN artist ON artist.id = artistId " +
-            "GROUP BY albumId ORDER BY releaseDate) ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results + ";"
+            "JOIN rating ON rating.albumId = album.id " +
+            "GROUP BY album.id " +
+            "ORDER BY releaseDate) " +
+            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results + ";"
 
         console.log(sql);
 
@@ -665,3 +669,51 @@ app.get("/api/loadAlbums", async (req, res) => {
         console.log(err);
     }
 });
+
+
+
+
+app.get("/api/recommendAlbum", async (req, res) => {
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        const items = await recommendAlbum(req.body);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+});
+
+
+
+async function recommendAlbum(json) {
+
+    try {
+
+        console.log(json);
+
+        // TODO Check if already recommended, if so delete
+
+        await conn.then(async function (conn) {
+
+            let sql = "INSERT INTO recommend (recommenderId, recommendeeId, albumId) " +
+                "VALUES (" + json.recommenderId + ", " + json.recommendeeId + ", " + json.albumId + ");";
+
+            return conn.query(sql);
+
+        });
+
+
+        return "400";
+
+    } catch (err) {
+
+        console.log(err);
+        return "401";
+
+    }
+}

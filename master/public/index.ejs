@@ -47,12 +47,24 @@
                         <%= item.artists %>
                     </div>
 
-                    <div class="albumRating">
-                        <% if (item.averageRating) { %>
-                            <%= item.averageRating %>
-                        <% } else { %>
-                            NA
-                        <% } %>
+                    <div class="ratings">
+
+                        <div class="albumRating">
+                            <% if (item.averageRating) { %>
+                                <%= item.averageRating %>
+                            <% } else { %>
+                                NA
+                            <% } %>
+                        </div>
+
+                        <div class="albumFairRating">
+                            <% if (item.fairAverageRating) { %>
+                                <%= item.fairAverageRating %>
+                            <% } else { %>
+                                NA
+                            <% } %>
+                        </div>
+
                     </div>
 
                     <div class="albumDate">
@@ -63,6 +75,7 @@
                         <%= item.genres %>
                     </div>
                 </ul>
+
             </a>
         </li>
     <% }); %>
