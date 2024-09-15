@@ -51,6 +51,14 @@
                     <% } %>
                 </p>
 
+                <p>
+                    <% if (item.fairAverageRating) { %>
+                        <%= item.fairAverageRating %>
+                    <% } else { %>
+                        NA
+                    <% } %>
+                </p>
+
                 <img src=<%= item.coverLink %> , width=100px, height=100px>
                 
                 <p>

@@ -61,12 +61,16 @@ async function getQuery(page, results, orderBy, orderDir) {
 
     try {
 
-        let sql = "(SELECT album.id AS albumId, albumName, GROUP_CONCAT(artistName SEPARATOR ', ') AS artists," +
-            " coverLink," +
-            " averageRating, releaseDate, genres, controversy " +
+        let sql = "(SELECT album.id AS albumId, albumName, GROUP_CONCAT(DISTINCT artistName SEPARATOR ', ') AS" +
+            " artists, " +
+            "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, " +
+            "AVG(score) AS averageRating " +
             "FROM album JOIN albumToArtist ON album.id = albumId " +
             "JOIN artist ON artist.id = artistId " +
-            "GROUP BY albumId ORDER BY releaseDate) ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results + ";"
+            "JOIN rating ON rating.albumId = album.id " +
+            "GROUP BY album.id " +
+            "ORDER BY releaseDate) " +
+            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results + ";"
 
         console.log(sql);
 
