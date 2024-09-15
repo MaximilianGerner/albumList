@@ -29,7 +29,7 @@
     <% if (albumData[0].averageRating) { %>
         <%= albumData[0].averageRating %>
     <% } else { %>
-        Not enough data for average rating
+        Not enough data for fair average rating
     <% } %>
 </p>
 
@@ -47,10 +47,21 @@
     <% } %>
 
 <p>
-    <input type="number" step=0.1 placeholder="Rating" id="rating">
-    <button onclick="rate()">Rate</button>
-    <button onclick="remember()">Remember</button>
-    <button onclick="recommend()">Recommend</button>
+<form onsubmit="rate()">
+    <input type="number" step=0.1 placeholder="Rating" id="rating" max="10" min="0">
+    <input type="submit" value="Rate">
+</form>
+<button onclick="remember()">Remember</button>
+<form onsubmit="recommend()" id="recommendForm">
+    <select name="users" id="users">
+        <% for (var i = 1; i < users.length; i++) { %>
+            <option value="<%= users[i].id %>|<%= users[i].username %>">
+                <%= users[i].username %>
+            </option>
+        <% } %>
+    </select>
+    <input type="submit" value="Recommend">
+</form>
 </p>
 
 
@@ -58,7 +69,7 @@
 <ul id="ratings">
     <% ratings.forEach(function(rating) { %>
         <li>
-            <%= rating.userName %>:
+            <a href="/user/<%= rating.userId %>"> <%= rating.userName %>:</a>
             <%= rating.score %> on <%= (new Date(rating.dateOfRating)).toLocaleDateString("de-DE") %>
         </li>
     <% }); %>
@@ -69,7 +80,7 @@
 <ul id="remembereds">
     <% remembereds.forEach(function(remembered) { %>
         <li>
-            <a href="http://maxg.ddns.net/user/<%= remembered.userId %>"><%= remembered.userName %></a>
+            <a href="/user/<%= remembered.userId %>"><%= remembered.userName %></a>
         </li>
     <% }); %>
 </ul>
@@ -79,7 +90,8 @@
 <ul id="recommends">
     <% recommends.forEach(function(recommend) { %>
         <li>
-            to <%= recommend.recommendeeName %> by <%= recommend.recommenderName %>
+            to <a href="/user/<%= recommend.recommendeeId %>"><%= recommend.recommendeeName %></a>
+            by <a href="/user/<%= recommend.recommenderId %>"><%= recommend.recommenderName %></a>
         </li>
     <% }); %>
 </ul>

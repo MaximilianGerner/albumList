@@ -114,7 +114,7 @@ body {
 
 
       <div id="search-form">
-          <a href="http://maxg.ddns.net" id="home-button"><img src="/components/home-icon.png" height=30px width=30px></a>
+          <a href="/" id="home-button"><img src="/components/home-icon.png" height=30px width=30px></a>
     <input type="text" id="search-input" placeholder="search for album" autocomplete="off" aria-autocomplete="none">
     <button type="button" onclick="showSearchWindow(); return false;" id="search-button">
         <img src="/components/search-icon.png" height=30px width=30px id="search-icon" alt="Album cover art">
@@ -152,7 +152,7 @@ searchInput.addEventListener('keyup', function (event) {
 
 function appendMoreResults(query, searchPage) {
 
-    fetch("http://maxg.ddns.net/api/searchAlbum?q=" + query + "&p=" + searchPage)
+    fetch("/api/searchAlbum?q=" + query + "&p=" + searchPage)
         .then(res => res.json())
         .then(function (json) {
             // console.log(json);
@@ -246,7 +246,7 @@ function editAlbum(id) {
 
     const form = document.getElementById("editAlbum");
 
-    fetch("http://maxg.ddns.net/api/getAccessToken").then(response => response.text()).then(function (token) {
+    fetch("/api/getAccessToken").then(response => response.text()).then(function (token) {
         fetch("https://api.spotify.com/v1/albums/" + id,
             {
                 method: 'GET', headers: {
@@ -296,7 +296,7 @@ function editAlbum(id) {
             form.appendChild(releaseDateInput);
 
 
-            await fetch("http://maxg.ddns.net/api/getAccessToken")
+            await fetch("/api/getAccessToken")
                 .then(response => response.text())
                 .then(async function (token) {
                     await fetch("https://api.spotify.com/v1/artists/" + json.artists[0].id,
@@ -332,7 +332,9 @@ function editAlbum(id) {
             ratingInput.setAttribute("name", "ratingInput");
             ratingInput.setAttribute("type", "number");
             ratingInput.setAttribute("step", "0.1");
-            ratingInput.setAttribute("placeholder", "rating")
+            ratingInput.setAttribute("placeholder", "rating");
+            ratingInput.setAttribute("max", "10");
+            ratingInput.setAttribute("min", "0");
             ratingInput.autofocus = true;
             form.appendChild(ratingInput);
 
@@ -375,6 +377,13 @@ function editAlbum(id) {
             artists[i] = artistsLi[i].value;
             console.log(artistsLi[i].value);
         }
+        
+        let rating = event.target.elements.ratingInput.value;
+
+        if (rating < 0 || rating > 10 || (rating * 10) % 1 != 0) {
+            alert("Invalid rating!");
+            return;
+        }
 
         let data = {
             albumName: event.target.elements.nameInput.value,
@@ -382,14 +391,14 @@ function editAlbum(id) {
             genres: event.target.elements.genresInput.value,
             coverLink: event.target.elements.coverArtInput.value,
             userId: userId,
-            rating: event.target.elements.ratingInput.value,
+            rating: rating,
             artists: artists,
             remember: event.target.elements.rememberCheck.checked
         };
 
         // console.log(JSON.stringify(data));
 
-        fetch("http://maxg.ddns.net/api/insertAlbum", {
+        fetch("/api/insertAlbum", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

@@ -16,11 +16,11 @@
   <select name="users" id="users">
     <% for(var i=1; i < users.length; i++) { %>
 
-      <option value="<%=  users[i].id %>|<%= users[i].username %>">
+      <option value="<%= users[i].id %>|<%= users[i].username %>">
         <%= users[i].username %>
       </option>
 
-      <% } %>
+    <% } %>
   </select>
   <button onclick="setCookies()">Login</button>
 

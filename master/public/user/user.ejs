@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Album List - <%= user[0].userName %>
+    </title>
+    <script src="/components/searchbar.js" type="application/javascript" defer></script>
+    <script src="/cookies_check.js" type="application/javascript"></script>
+</head>
+
+<searchbar-component></searchbar-component>
+
+
+<body>
+<h2><%= user[0].userName%></h2>
+
+<p>Average Rating: <%= user[0].averageRating %></p>
+
+<p>Number of Ratings: <%= user[0].numberOfRatings %></p>
+
+<p>Variance: <%= user[0].variance %></p>
+
+<h3>Ratings:</h3>
+<ul id="ratings">
+    <% ratedAlbums.forEach(function(ratedAlbum) { %>
+        <li>
+            <a href="/album/<%= ratedAlbum.albumId %>">
+                <h3><%= ratedAlbum.albumName %></h3>
+            </a>
+            <h4><%= ratedAlbum.artists[0] %></h4>
+            <p><%= ratedAlbum.score %></p>
+        </li>
+    <% }); %>
+</ul>
+
+<script>
+    var userId = <%= user[0].id %>;
+</script>
+
+</body>
+
+</html>
