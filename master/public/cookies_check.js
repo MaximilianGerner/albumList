@@ -2,7 +2,7 @@ var userId = getCookie("userId");
 
 if (userId == "") {
     console.log("no cookies found");
-    window.locattion.replace("localhost:8000/login");
+    window.locattion.replace("maxg.ddns.net/login");
 } else {
     var userName = getCookie("userName");
     console.log("Hi " + userName);

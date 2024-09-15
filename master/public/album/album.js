@@ -12,7 +12,7 @@ function rate() {
     if (rating == "") {
         alert("Select a rating");
     } else {
-        fetch("http://localhost:8000/api/rateAlbum", {
+        fetch("http://maxg.ddns.net/api/rateAlbum", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -38,7 +38,7 @@ function remember() {
     console.log(JSON.stringify(data));
 
 
-    fetch("http://localhost:8000/api/rememberAlbum", {
+    fetch("http://maxg.ddns.net/api/rememberAlbum", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"

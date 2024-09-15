@@ -108,7 +108,7 @@ body {
 
 
       <div id="search-form">
-          <a href="http://localhost:8000" id="home-button"><img src="/components/home-icon.png" height=30px width=30px></a>
+          <a href="http://maxg.ddns.net" id="home-button"><img src="/components/home-icon.png" height=30px width=30px></a>
     <input type="text" id="search-input" placeholder="search for album">
     <button type="button" onclick="showSearchWindow(); return false;" id="search-button">
         <img src="/components/search-icon.png" height=30px width=30px id="search-icon" alt="Album cover art">
@@ -146,7 +146,7 @@ searchInput.addEventListener('keyup', function (event) {
 
 function appendMoreResults(query, searchPage) {
 
-    fetch("http://localhost:8000/api/searchAlbum?q=" + query + "&p=" + searchPage)
+    fetch("http://maxg.ddns.net/api/searchAlbum?q=" + query + "&p=" + searchPage)
         .then(res => res.json())
         .then(function (json) {
             // console.log(json);
@@ -240,7 +240,7 @@ function editAlbum(id) {
 
     const form = document.getElementById("editAlbum");
 
-    fetch("http://localhost:8000/api/getAccessToken").then(response => response.text()).then(function (token) {
+    fetch("http://maxg.ddns.net/api/getAccessToken").then(response => response.text()).then(function (token) {
         fetch("https://api.spotify.com/v1/albums/" + id,
             {
                 method: 'GET', headers: {
@@ -290,7 +290,7 @@ function editAlbum(id) {
             form.appendChild(releaseDateInput);
 
 
-            await fetch("http://localhost:8000/api/getAccessToken")
+            await fetch("http://maxg.ddns.net/api/getAccessToken")
                 .then(response => response.text())
                 .then(async function (token) {
                     await fetch("https://api.spotify.com/v1/artists/" + json.artists[0].id,
@@ -383,7 +383,7 @@ function editAlbum(id) {
 
         // console.log(JSON.stringify(data));
 
-        fetch("http://localhost:8000/api/insertAlbum", {
+        fetch("http://maxg.ddns.net/api/insertAlbum", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
