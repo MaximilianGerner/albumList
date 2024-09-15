@@ -124,8 +124,12 @@ body {
 </style>
 
 
- <div id="search-form">
-    <a href="/" id="home-button"><img src="/components/home-icon.png" height=30px width=30px></a>
+
+
+      <div id="search-form">
+          <a href="/" id="home-button"><img src="/components/logo-bistrobox.png" height=30px width=30px></a>
+
+
     <input type="text" id="search-input" placeholder="search for album" autocomplete="off" aria-autocomplete="none">
     <button type="button" onclick="showSearchWindow(); return false;" id="search-button">
         <img src="/components/search-icon.png" height=30px width=30px id="search-icon">

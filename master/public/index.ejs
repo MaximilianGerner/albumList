@@ -34,44 +34,53 @@
 <ul id="data">
     <% items.forEach(function(item) { %>
         <li>
-            <div onclick="window.location.href='/album/<%= item.albumId %>';">
-                <h3>
-                    <%= item.albumName %>
-                </h3>
+            <div onclick="window.location.href='/album/<%= item.albumId %>';" class="listItemAlbum">
 
-                <h4>
-                    <% for (var i = 0; i < item.artists.length; i++) { %>
-                        <a href="/artist/<%= item.artistIds[i] %>"><%= item.artists[i] %></a>
-                    
-                        <% if (i < item.artists.length - 1) { %>, 
+                <div class="albumCover">
+                    <img src=<%= item.coverLink %> width=100px height=100px>
+                </div>
+                <ul class="albumData">
+                    <div class="albumName">
+                        <%= item.albumName %>
+                    </div>
+
+                    <div class="albumArtist">
+                        <% for (var i = 0; i < item.artists.length; i++) { %>
+                            <a href="/artist/<%= item.artistIds[i] %>"><%= item.artists[i] %></a>
+
+                            <% if (i < item.artists.length - 1) { %>,
+                            <% } %>
                         <% } %>
-                    <% } %>
-                </h4>
+                    </div>
 
-                <p>
-                    <% if (item.averageRating) { %>
-                        <%= item.averageRating %>
-                    <% } else { %>
-                        NA
-                    <% } %>
-                </p>
+                    <div class="ratings">
 
-                <p>
-                    <% if (item.fairAverageRating) { %>
-                        <%= item.fairAverageRating %>
-                    <% } else { %>
-                        NA
-                    <% } %>
-                </p>
+                        <div class="albumRating">
+                            <% if (item.averageRating) { %>
+                                <%= item.averageRating %>
+                            <% } else { %>
+                                NA
+                            <% } %>
+                        </div>
 
-                <img src="<%= item.coverLink %>" width=100px height=100px>
+                        <div class="albumFairRating">
+                            <% if (item.fairAverageRating) { %>
+                                <%= item.fairAverageRating %>
+                            <% } else { %>
+                                NA
+                            <% } %>
+                        </div>
 
-                <p>
-                    <%= (new Date(item.releaseDate)).toLocaleDateString("de-DE") %>
-                </p>
-                <p>
-                    <%= item.genres %>
-                </p>
+                    </div>
+
+                    <div class="albumDate">
+                        <%= (new Date(item.releaseDate)).toLocaleDateString("de-DE") %>
+                    </div>
+
+                    <div class="albumGenre">
+                        <%= item.genres %>
+                    </div>
+                </ul>
             </div>
         </li>
     <% }); %>
