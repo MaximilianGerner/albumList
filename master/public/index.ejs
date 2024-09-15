@@ -34,13 +34,18 @@
 <ul id="data">
     <% items.forEach(function(item) { %>
         <li>
-            <a href="album/<%= item.albumId %>">
+            <div onclick="window.location.href='/album/<%= item.albumId %>';">
                 <h3>
                     <%= item.albumName %>
                 </h3>
 
                 <h4>
-                    <%= item.artists %>
+                    <% for (var i = 0; i < item.artists.length; i++) { %>
+                        <a href="/artist/<%= item.artistIds[i] %>"><%= item.artists[i] %></a>
+                    
+                        <% if (i < item.artists.length - 1) { %>, 
+                        <% } %>
+                    <% } %>
                 </h4>
 
                 <p>
@@ -59,15 +64,15 @@
                     <% } %>
                 </p>
 
-                <img src=<%= item.coverLink %> , width=100px, height=100px>
-                
+                <img src="<%= item.coverLink %>" width=100px height=100px>
+
                 <p>
                     <%= (new Date(item.releaseDate)).toLocaleDateString("de-DE") %>
                 </p>
                 <p>
                     <%= item.genres %>
                 </p>
-            </a>
+            </div>
         </li>
     <% }); %>
 </ul>

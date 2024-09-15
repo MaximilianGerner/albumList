@@ -42,7 +42,7 @@ app.get("", (req, res) => {
         page = req.query.page;
     }
 
-    const items = getQuery(page, 40, "releaseDate", "ASC");
+    const items = getQuery(page, 40, "RAND()", "ASC");
 
     items.then(function (items) {
         //console.log(items);
@@ -61,8 +61,9 @@ async function getQuery(page, results, orderBy, orderDir) {
 
     try {
 
-        let sql = "(SELECT album.id AS albumId, albumName, GROUP_CONCAT(DISTINCT artistName SEPARATOR ', ') AS" +
-            " artists, " +
+        let sql = "(SELECT album.id AS albumId, albumName, " +
+            "JSON_ARRAYAGG(DISTINCT artistName ORDER BY albumToArtist.id) AS artists, " +
+            "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
             "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, " +
             "AVG(score) AS averageRating " +
             "FROM album JOIN albumToArtist ON album.id = albumId " +
