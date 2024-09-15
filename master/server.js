@@ -23,7 +23,7 @@ const path = require("path");
 const app = express();
 
 // Set the port number
-const port = 80;
+const port = 8000;
 
 app.use(express.static(path.join(__dirname, "public")));
 
