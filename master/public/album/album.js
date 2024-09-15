@@ -70,13 +70,12 @@ function recommend() {
 
     let data = {
         recommenderId: userId,
-        recommendeeId: document.getElementById("users").value.split("|")[1],
-        albumId: albumId,
+        recommendeeId: document.getElementById("users").value.split("_")[0],
+        albumId: albumId
     };
 
     console.log(JSON.stringify(data));
-
-
+    
     fetch("/api/recommendAlbum", {
         method: "POST",
         headers: {
@@ -87,7 +86,7 @@ function recommend() {
         .then(response => response.json())
         .then(function (json) {
             console.log(json);
-        }).catch((err) => alert("Couldn't upload remember! (" + err + ")"));
+        }).catch((err) => alert("Couldn't upload recommend! (" + err + ")"));
 
 
 }

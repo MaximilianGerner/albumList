@@ -8,9 +8,10 @@ class Searchbar extends HTMLElement {
         this.innerHTML = `
 
 <style>
+
 #search-form {
     display: grid;
-    grid-template-columns: 60px auto 60px;
+    grid-template-columns: 60px auto 60px 60px;
     margin: 0px;
     border: 0px;
 }
@@ -20,7 +21,7 @@ body {
 }
 
 
-#search-input, #search-button {
+#search-input, #search-button, #burger-menu {
   background-color:black;
   border:0px;
   border-color:black;
@@ -109,17 +110,35 @@ body {
   margin: 0px;
 }
 
+
+#menu {
+    float: right;
+    display: block;
+    position: absolute;
+    background-color: darkgrey;
+    padding: 50px 100px 50px 50px;
+    right: 0px;
+    font-size: 16pt;
+}
+
 </style>
 
 
-
-      <div id="search-form">
-          <a href="/" id="home-button"><img src="/components/home-icon.png" height=30px width=30px></a>
+ <div id="search-form">
+    <a href="/" id="home-button"><img src="/components/home-icon.png" height=30px width=30px></a>
     <input type="text" id="search-input" placeholder="search for album" autocomplete="off" aria-autocomplete="none">
     <button type="button" onclick="showSearchWindow(); return false;" id="search-button">
-        <img src="/components/search-icon.png" height=30px width=30px id="search-icon" alt="Album cover art">
+        <img src="/components/search-icon.png" height=30px width=30px id="search-icon">
+    </button>
+    <button type="button" onclick="showMenu(); return false;" id="burger-menu">
+        <img src="/components/burger-menu.png" height=30px width=30px id="burger-icon">
     </button>
 </div>
+
+<div id="menu">
+    <a href="/user/1">user</a>
+</div>
+
 
 <div id="resultWindow"></div>
 
@@ -140,14 +159,10 @@ var searchInput = document.getElementById("search-input");
 
 // Add an event listener to the form submission
 searchInput.addEventListener('keyup', function (event) {
-
     //event.preventDefault();
     if (event.key == "Enter") {
-
         showSearchWindow();
-
     }
-
 });
 
 function appendMoreResults(query, searchPage) {
@@ -160,6 +175,7 @@ function appendMoreResults(query, searchPage) {
             const ul = document.getElementById('searchResults');
 
             json.forEach(album => {
+                
                 let li = document.createElement('li');
 
                 let a = document.createElement('a');
@@ -420,5 +436,18 @@ function editAlbum(id) {
 
 }
 
+
+
+
+
+
+function showMenu() {
+    var x = document.getElementById("menu");
+    if (x.style.display === "block") {
+        x.style.display = "none";
+    } else {
+        x.style.display = "block";
+    }
+}
 
 
