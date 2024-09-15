@@ -113,10 +113,10 @@ body {
 
 #menu {
     float: right;
-    display: block;
+    display: none;
     position: absolute;
     background-color: darkgrey;
-    padding: 50px 100px 50px 50px;
+    padding: 50px 100px 100% 50px;
     right: 0px;
     font-size: 16pt;
 }
@@ -136,7 +136,11 @@ body {
 </div>
 
 <div id="menu">
-    <a href="/user/1">user</a>
+    <ul>
+        <li><a href="/users">Users</a></li>
+        <li><a href="/logs">Logs</a></li>
+        <li><a href="/stats">Statistics</a></li>
+    </ul>
 </div>
 
 
