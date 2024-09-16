@@ -1,19 +1,22 @@
 document.body.innerHTML += `
-<select id="orderBy">
-    <option value="averageRating">Average Rating</option>
-    <option value="fairAverageRating">Fair Average Rating</option>
-    <option value="releaseDate">Release Date</option>
-    <option value="albumName">Album Name</option>
-    <option value="artists">Artist Name</option>
-    <option value="controversy">Controversy</option>
-</select>
 
-<select id="orderDir">
-    <option value="DESC">Descending</option>
-    <option value="ASC">Ascending</option>
-</select>
+<div class="filters">
+    <select id="orderBy">
+        <option value="averageRating">Average Rating</option>
+        <option value="fairAverageRating">Fair Average Rating</option>
+        <option value="releaseDate">Release Date</option>
+        <option value="albumName">Album Name</option>
+        <option value="artists">Artist Name</option>
+        <option value="controversy">Controversy</option>
+    </select>
 
-<button onclick="applyFilter()">Apply</button>
+    <select id="orderDir">
+        <option value="DESC">Descending</option>
+        <option value="ASC">Ascending</option>
+    </select>
+
+    <button onclick="applyFilter()" id="apply">Apply</button>
+</div>
 
 <ul id="album-ul"></ul>
 `
@@ -29,7 +32,7 @@ function applyFilter() {
 
     loadMoreContent();
 }
-
+//<img src="www.gogole.comasdf" onload="imageLoaded(this)" width=100px height=100px>
 
 var albumListItemTemplate =
     `
@@ -40,7 +43,7 @@ var albumListItemTemplate =
         <div class="albumCover">
             <div class="loader"></div>
             <img src=<%= album.coverLink %> onload="imageLoaded(this)" width=100px height=100px>
-            <img src="www.gogole.comasdf" onload="imageLoaded(this)" width=100px height=100px>
+            
         </div>
 
         <ul class="albumData">

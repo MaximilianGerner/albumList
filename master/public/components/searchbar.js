@@ -9,134 +9,24 @@ class Searchbar extends HTMLElement {
 
 <style>
 
-#search-form {
-    display: grid;
-    grid-template-columns: 60px auto 60px 60px;
-    margin: 0px;
-    border: 0px;
-}
 
-body {
-    margin: 0px;
-}
-
-
-#search-input, #search-button, #burger-menu {
-  background-color:black;
-  border:0px;
-  border-color:black;
-  height:60px;
-  margin:0px;
-  font-family:"CommitMono Nerd Font";
-  font-size:17pt;
-  border-style:solid;
-  padding:0px 10px;
-  color: white;
-}
-
-#search-button {
-  padding:15px 10px 10px 10px;
-}
-
-#home-button {
-  background-color:black;
-  border:0px;
-  margin:0px;
-  padding:15px;
-  height:30px;
-  width:30px
-}
-
-
-.search-result {
-  margin-top: 10px;
-  margin-bottom: 10px;
-  margin-left: 10%;
-  margin-right: 10%;
-}
-
-
-#searchResults {
-  list-style-type: none;
-  margin: 0px;
-  border-top: 0px;
-  border-right: 5px;
-  border-bottom: 5px;
-  border-left: 5px;
-  border-color: black;
-  border-style: solid;
-  margin: 0px;
-
-  display:grid;
-  grid-template-columns: 20% 20% 20% 20% 20%;
-}
-
-#moreBut {
-
-  border-top: 0px;
-  border-right: 5px;
-  border-left: 5px;
-  border-bottom: 5px;
-
-  border-color: black;
-  border-style: solid;
-  margin: 0px;
-  width: 100%;
-  text-align: center;
-
-  font-size: 34pt;
-  color: grey;
-
-
-}
-
-#resultWindow{
-  background-color: lightgrey;
-
-}
-
-
-.albumtitle {
-  font-size: 16pt;
-  font-weight: bold;
-}
-
-.albumartist {
-
-}
-
-.albumtitle, .albumartist {
-  padding: 7px;
-  margin: 0px;
-}
-
-
-#menu {
-    float: right;
-    display: none;
-    position: absolute;
-    background-color: darkgrey;
-    padding: 50px 100px 100% 50px;
-    right: 0px;
-    font-size: 16pt;
-}
 
 </style>
 
+<div id="search-form">
+    <a href="/" id="home-button"><img src="/components/logo-bistrobox.png" height=50px width=50px></a>
 
+    <div class="search-combo">
+            <input type="text" id="search-input" placeholder="Suche etwas, mein Engel!" autocomplete="off" aria-autocomplete="none">
+            <button type="button" onclick="showSearchWindow(); return false;" id="search-button">
+                <img src="/components/search-icon.png" height=25px width=25px id="search-icon">
+            </button>
+    </div>
 
-
-      <div id="search-form">
-          <a href="/" id="home-button"><img src="/components/logo-bistrobox.png" height=30px width=30px></a>
-
-
-    <input type="text" id="search-input" placeholder="search for album" autocomplete="off" aria-autocomplete="none">
-    <button type="button" onclick="showSearchWindow(); return false;" id="search-button">
-        <img src="/components/search-icon.png" height=30px width=30px id="search-icon">
-    </button>
     <button type="button" onclick="showMenu(); return false;" id="burger-menu">
         <img src="/components/burger-menu.png" height=30px width=30px id="burger-icon">
     </button>
+
 </div>
 
 <div id="menu">
