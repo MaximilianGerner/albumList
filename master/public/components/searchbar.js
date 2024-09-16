@@ -182,8 +182,9 @@ function appendMoreResults(query, searchPage) {
 
             const ul = document.getElementById('searchResults');
 
+
             json.forEach(album => {
-                
+
                 let li = document.createElement('li');
 
                 let a = document.createElement('a');
@@ -224,6 +225,7 @@ function appendMoreResults(query, searchPage) {
                 ul.appendChild(li);
 
             })
+            
 
             let moreBut = document.getElementById("moreBut");
             moreBut.setAttribute("onclick", "appendMoreResults('" + query + "', " + (searchPage + 1) + ")");
@@ -401,7 +403,7 @@ function editAlbum(id) {
             artists[i] = artistsLi[i].value;
             console.log(artistsLi[i].value);
         }
-        
+
         let rating = event.target.elements.ratingInput.value;
 
         if (rating < 0 || rating > 10 || (rating * 10) % 1 != 0) {
@@ -443,10 +445,6 @@ function editAlbum(id) {
 
 
 }
-
-
-
-
 
 
 function showMenu() {

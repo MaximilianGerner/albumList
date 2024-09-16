@@ -62,7 +62,7 @@ async function getQuery(page, results, orderBy, orderDir) {
     try {
 
         let sql = "(SELECT album.id AS albumId, albumName, " +
-            "JSON_ARRAYAGG(DISTINCT artistName ORDER BY albumToArtist.id) AS artists, " +
+            "JSON_ARRAY(artistName) AS artists, " +
             "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
             "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, " +
             "AVG(score) AS averageRating " +
@@ -90,11 +90,11 @@ async function getQuery(page, results, orderBy, orderDir) {
 app.get("/album/:albumId", (req, res) => {
 
     try {
-        
+
         const users = getAllUsers();
 
         users.then(function (users) {
-            
+
             const albumData = getAlbumData(req.params.albumId);
 
             albumData.then(function (albumData) {
@@ -156,12 +156,36 @@ app.get("/user/:userId", async (req, res) => {
 
     try {
         const user = await getUserData(req.params.userId);
-        const ratedAlbums = await getUserRatings(req.params.userId);
+        const ratedAlbums = await getUserRatings(req.params.userId, 1, 40, "RAND()", "ASC");
         // const rememberedAlbums = getRememberedAlbums(req.params.userId);
 
         console.log(user);
         console.log(ratedAlbums);
         res.render("user/user", {user, ratedAlbums});
+
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+});
+
+
+
+app.get("/api/loadUserAlbums", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let page = req.query.p;
+        let userId = req.query.userId;
+        let orderBy = req.query.orderBy;
+        let orderDir = req.query.orderDir;
+        
+        const ratedAlbums = await getUserRatings(userId, page, 40, orderBy, orderDir);
+        // const rememberedAlbums = getRememberedAlbums(req.params.userId);
+
+        console.log(ratedAlbums);
+        res.send(ratedAlbums)
 
     } catch (err) {
         console.log(err);
@@ -625,20 +649,26 @@ async function getUserData(userId) {
 }
 
 
-async function getUserRatings(userId) {
+async function getUserRatings(userId, page, results, orderBy, orderDir) {
 
     try {
-        let sql = "SELECT album.id AS albumId, albumName, score, " +
-            "JSON_ARRAYAGG(artistName ORDER BY albumToArtist.id) AS artists " +
+        let sql = "(SELECT album.id AS albumId, albumName, score, " +
+            "JSON_ARRAY(artistName) AS artists, " +
+            "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
+            "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, " +
+            "AVG(score) AS averageRating " +
             "FROM user " +
             "JOIN rating ON user.id = userId " +
             "JOIN album ON album.id = rating.albumId " +
             "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
             "JOIN artist ON artist.id = artistId " +
             "WHERE user.id = " + userId + " " +
-            "GROUP BY album.id " +
-            "ORDER BY dateOfRating" +
+            "GROUP BY rating.albumId " +
+            "ORDER BY rating.dateOfRating) " +
+            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
             ";"
+        
+        // TODO averageRating is only averaging userScore
 
         console.log(sql);
 
@@ -658,7 +688,7 @@ app.get("/api/loadAlbums", async (req, res) => {
     try {
         res.setHeader("Content-Type", "application/json");
 
-        page = req.query.p;
+        let page = req.query.p;
 
         const items = await getQuery(page, 40, req.query.orderBy, req.query.orderDir);
 
@@ -670,8 +700,6 @@ app.get("/api/loadAlbums", async (req, res) => {
         console.log(err);
     }
 });
-
-
 
 
 app.get("/api/recommendAlbum", async (req, res) => {
@@ -688,7 +716,6 @@ app.get("/api/recommendAlbum", async (req, res) => {
         console.log(err);
     }
 });
-
 
 
 async function recommendAlbum(json) {

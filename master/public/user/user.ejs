@@ -9,6 +9,7 @@
     </title>
     <script src="/components/searchbar.js" type="application/javascript" defer></script>
     <script src="/cookies_check.js" type="application/javascript"></script>
+    <link rel="stylesheet" href="/style.css">
 </head>
 
 <searchbar-component></searchbar-component>
@@ -17,28 +18,24 @@
 <body>
 <h2><%= user[0].userName%></h2>
 
-<p>Average Rating: <%= user[0].averageRating %></p>
+<p>Average Rating: <%= user[0].averageRating.toFixed(3) %></p>
 
-<p>Number of Ratings: <%= user[0].numberOfRatings %></p>
+<p>Rated Albums: <%= user[0].numberOfRatings %></p>
 
-<p>Variance: <%= user[0].variance %></p>
+<p>Variance: <%= user[0].variance.toFixed(3) %></p>
 
 <h3>Ratings:</h3>
-<ul id="ratings">
-    <% ratedAlbums.forEach(function(ratedAlbum) { %>
-        <li>
-            <a href="/album/<%= ratedAlbum.albumId %>">
-                <h3><%= ratedAlbum.albumName %></h3>
-            </a>
-            <h4><%= ratedAlbum.artists[0] %></h4>
-            <p><%= ratedAlbum.score %></p>
-        </li>
-    <% }); %>
-</ul>
 
+
+
+<!-- This lists the rated albums -->
+<script src="https://cdn.jsdelivr.net/npm/ejs@3.1.6/ejs.min.js"></script>
 <script>
     var userId = <%= user[0].id %>;
+    var albums = <%- JSON.stringify(ratedAlbums) %>;
 </script>
+<script src="/components/albumList.js"></script>
+<script src=user.js></script>
 
 </body>
 

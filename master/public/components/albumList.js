@@ -21,13 +21,13 @@ document.body.innerHTML += `
 
 function applyFilter() {
 
-        page = 1;
+    page = 1;
 
-        const ul = document.getElementById('album-ul');
+    const ul = document.getElementById('album-ul');
 
-        ul.innerHTML = "";
+    ul.innerHTML = "";
 
-        loadMoreContent();
+    loadMoreContent();
 }
 
 
@@ -38,7 +38,9 @@ var albumListItemTemplate =
     <div onclick="window.location.href='/album/<%= album.albumId %>';" class="listItemAlbum">
 
         <div class="albumCover">
-            <img src=<%= album.coverLink %> width=100px height=100px>
+            <div class="loader"></div>
+            <img src=<%= album.coverLink %> onload="imageLoaded(this)" width=100px height=100px>
+            <img src="www.gogole.comasdf" onload="imageLoaded(this)" width=100px height=100px>
         </div>
 
         <ul class="albumData">
@@ -96,6 +98,33 @@ var albumListItemTemplate =
         `;
 
 
+function imageLoaded(img) {
+    img.classList.add('loaded');
+    img.previousElementSibling.style.display = 'none';
+}
+
+
 albums.forEach((album) => {
-        document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, {album: album});
+    document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, {album: album});
 });
+
+
+let page = 1;
+
+let isLoading = false;
+
+window.onscroll = function () {
+    if (isLoading) return;
+
+    if ((window.innerHeight + window.scrollY) + 400 >= document.body.offsetHeight) {
+        isLoading = true;
+
+        console.log("You've reached the bottom of the page!");
+
+        page++;
+
+        loadMoreContent().then(() => {
+            isLoading = false;
+        });
+    }
+};

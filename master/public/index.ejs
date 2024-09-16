@@ -7,84 +7,23 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <link rel="stylesheet" href="style.css">
     <title>List Albums</title>
+    
     <script src="components/searchbar.js" type="text/javascript" defer></script>
     <script src=/cookies_check.js></script>
-    <script src=/index.js></script>
 </head>
 
 <body>
 
 <searchbar-component></searchbar-component>
 
-<select id="orderBy">
-    <option value="averageRating">Fair Average</option>
-    <option value="releaseDate">Release Date</option>
-    <option value="albumName">Album Name</option>
-    <option value="artists">Artist Name</option>
-    <option value="controversy">Controversy</option>
-</select>
 
-<select id="orderDir">
-    <option value="ASC">Ascending</option>
-    <option value="DESC">Descending</option>
-</select>
-
-<button onclick="applyFilter()">Apply</button>
-
-<ul id="data">
-    <% items.forEach(function(item) { %>
-        <li>
-            <div onclick="window.location.href='/album/<%= item.albumId %>';" class="listItemAlbum">
-
-                <div class="albumCover">
-                    <img src=<%= item.coverLink %> width=100px height=100px>
-                </div>
-                <ul class="albumData">
-                    <div class="albumName">
-                        <%= item.albumName %>
-                    </div>
-
-                    <div class="albumArtist">
-                        <% for (var i = 0; i < item.artists.length; i++) { %>
-                            <a href="/artist/<%= item.artistIds[i] %>"><%= item.artists[i] %></a>
-
-                            <% if (i < item.artists.length - 1) { %>,
-                            <% } %>
-                        <% } %>
-                    </div>
-
-                    <div class="ratings">
-
-                        <div class="albumRating">
-                            <% if (item.averageRating) { %>
-                                <%= item.averageRating %>
-                            <% } else { %>
-                                NA
-                            <% } %>
-                        </div>
-
-                        <div class="albumFairRating">
-                            <% if (item.fairAverageRating) { %>
-                                <%= item.fairAverageRating %>
-                            <% } else { %>
-                                NA
-                            <% } %>
-                        </div>
-
-                    </div>
-
-                    <div class="albumDate">
-                        <%= (new Date(item.releaseDate)).toLocaleDateString("de-DE") %>
-                    </div>
-
-                    <div class="albumGenre">
-                        <%= item.genres %>
-                    </div>
-                </ul>
-            </div>
-        </li>
-    <% }); %>
-</ul>
+<!-- This lists the albums -->
+<script src="https://cdn.jsdelivr.net/npm/ejs@3.1.6/ejs.min.js"></script>
+<script>
+    var albums = <%- JSON.stringify(items) %>;
+</script>
+<script src="components/albumList.js"></script>
+<script src=index.js></script>
 
 </body>
 
