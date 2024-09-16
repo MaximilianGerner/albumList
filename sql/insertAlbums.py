@@ -28,9 +28,9 @@ import sys
 # Connect to MariaDB Platform
 try:
     conn = mariadb.connect(
-        user="root",
+        user="max",
         password="4567",
-        host="127.0.0.1",
+        host="maxg.ddns.net",
         port=3306,
         database="AlbumList"
     )
