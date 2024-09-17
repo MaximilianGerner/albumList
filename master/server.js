@@ -1,7 +1,8 @@
 // Import the express module
 const express = require('express');
 
-require('dotenv').config();
+const dotenv = require('dotenv')
+dotenv.config({path: `${__dirname}/.env`});
 
 // sql
 const mariadb = require('mariadb');
@@ -17,7 +18,6 @@ const conn = pool.getConnection();
 
 
 const path = require("path");
-
 
 
 // Create an express app
@@ -61,7 +61,7 @@ app.listen(port, () => {
 async function getQuery(page, results, orderBy, orderDir) {
 
     try {
-        
+
         // Also get unrated albums
 
         let sql = "(SELECT album.id AS albumId, albumName, " +
@@ -173,7 +173,6 @@ app.get("/user/:userId", async (req, res) => {
 });
 
 
-
 app.get("/api/loadUserAlbums", async (req, res) => {
 
     try {
@@ -183,7 +182,7 @@ app.get("/api/loadUserAlbums", async (req, res) => {
         let userId = req.query.userId;
         let orderBy = req.query.orderBy;
         let orderDir = req.query.orderDir;
-        
+
         const ratedAlbums = await getUserRatings(userId, page, 40, orderBy, orderDir);
         // const rememberedAlbums = getRememberedAlbums(req.params.userId);
 
@@ -207,7 +206,7 @@ async function getAlbumData(albumId) {
             "JOIN artist ON artist.id = artistId " +
             "JOIN rating ON rating.albumId = album.id " +
             "WHERE album.id = " + albumId + ";"
-        
+
         // get average score
 
         return await conn.then(function (conn) {
@@ -674,7 +673,7 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
             "ORDER BY rating.dateOfRating) " +
             "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
             ";"
-        
+
         // TODO averageRating is only averaging userScore
 
         console.log(sql);
