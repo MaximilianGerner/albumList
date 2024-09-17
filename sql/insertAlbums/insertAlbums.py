@@ -43,7 +43,7 @@ cur = conn.cursor()
 
 amOfAlbums = 2065;
 
-with open('/home/max/projects/albumList/sql/data.tsv', mode='r') as file:
+with open('/home/max/sambashare/projects/albumList/sql/data.tsv', mode='r') as file:
     csvFile = csv.reader(file, delimiter="\t")
 
     cur.execute("DELETE FROM recommend")
@@ -73,17 +73,17 @@ with open('/home/max/projects/albumList/sql/data.tsv', mode='r') as file:
 
             print(
                 "INSERT INTO album (id,albumName,releaseDate, genres, averageRating, coverLink, userAdded, "
-                "controversy) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                "controversy, addedDate) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, '2024-09-17')",
                 (line[29], line[32], line[30], line[24], line[22], line[33], line[28], line[26]))
 
             cur.execute(
                 "INSERT INTO album (id,albumName,releaseDate, genres, averageRating, coverLink, userAdded, "
-                "controversy) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                "controversy, addedDate) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, NOW())",
                 (line[29], line[32], line[30], line[24], line[22], line[33], line[28], line[26]))
 
             conn.commit()
 
-with open('data.tsv', mode='r') as file:
+with open('../data.tsv', mode='r') as file:
     csvFile = csv.reader(file, delimiter="\t")
     cur = conn.cursor()
 
@@ -124,7 +124,7 @@ with open('data.tsv', mode='r') as file:
 
 cur = conn.cursor()
 
-with open('data.tsv', mode='r') as file:
+with open('../data.tsv', mode='r') as file:
     csvFile = csv.reader(file, delimiter="\t")
 
     for i, line in enumerate(csvFile):
