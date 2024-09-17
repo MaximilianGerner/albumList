@@ -68,7 +68,7 @@ async function getQuery(page, results, orderBy, orderDir) {
             "JSON_ARRAY(artistName) AS artists, " +
             "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
             "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, " +
-            "AVG(score) AS averageRating, addedDate " +
+            "AVG( CASE WHEN album.id = rating.albumId THEN score END) AS averageRating, addedDate " +
             "FROM album JOIN albumToArtist ON album.id = albumId " +
             "JOIN artist ON artist.id = artistId " +
             "JOIN rating ON rating.albumId = album.id " +
@@ -201,11 +201,15 @@ async function getAlbumData(albumId) {
     try {
 
         let sql = "SELECT album.id, albumName, GROUP_CONCAT(artistName SEPARATOR ', ') AS artists, " +
-            "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, addedDate, AVG(score) " +
-            "FROM album JOIN albumToArtist ON album.id = albumToArtist.albumId " +
+            "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, addedDate, AVG(score)" +
+            " AS averageRating " +
+            "FROM album " +
+            "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
             "JOIN artist ON artist.id = artistId " +
             "JOIN rating ON rating.albumId = album.id " +
             "WHERE album.id = " + albumId + ";"
+        
+        console.log(sql);
 
         // get average score
 
@@ -225,10 +229,14 @@ async function getAlbumRatings(albumId) {
 
     try {
 
-        let sql = "SELECT album.id, score, dateOfRating, userName, userId  " +
-            "FROM album JOIN rating ON album.id = albumId " +
+        let sql = "SELECT album.id, score, dateOfRating, userName, userId " +
+            "FROM album " +
+            "JOIN rating ON album.id = albumId " +
             "JOIN user ON user.id = userId " +
-            "WHERE album.id = " + albumId + ";"
+            "WHERE album.id = " + albumId + " " +
+            "ORDER BY 'dateOfRating' DESC;"
+        
+        console.log(sql);
 
         return await conn.then(function (conn) {
             return conn.query(sql)
