@@ -120,7 +120,7 @@ let isLoading = false;
 window.onscroll = function () {
     if (isLoading) return;
 
-    if ((window.innerHeight + window.scrollY) + 400 >= document.body.offsetHeight) {
+    if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
         isLoading = true;
 
         console.log("You've reached the bottom of the page!");
