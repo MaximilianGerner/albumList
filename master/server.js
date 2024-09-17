@@ -19,6 +19,7 @@ const conn = pool.getConnection();
 const path = require("path");
 
 
+
 // Create an express app
 const app = express();
 
@@ -60,12 +61,14 @@ app.listen(port, () => {
 async function getQuery(page, results, orderBy, orderDir) {
 
     try {
+        
+        // Also get unrated albums
 
         let sql = "(SELECT album.id AS albumId, albumName, " +
             "JSON_ARRAY(artistName) AS artists, " +
             "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
             "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, " +
-            "AVG(score) AS averageRating " +
+            "AVG(score) AS averageRating, addedDate " +
             "FROM album JOIN albumToArtist ON album.id = albumId " +
             "JOIN artist ON artist.id = artistId " +
             "JOIN rating ON rating.albumId = album.id " +
@@ -198,7 +201,8 @@ async function getAlbumData(albumId) {
 
     try {
 
-        let sql = "SELECT album.id, albumName, GROUP_CONCAT(artistName SEPARATOR ', ') AS artists, coverLink, averageRating, releaseDate, genres, controversy " +
+        let sql = "SELECT album.id, albumName, GROUP_CONCAT(artistName SEPARATOR ', ') AS artists, " +
+            "coverLink, averageRating, releaseDate, genres, controversy, addedDate " +
             "FROM album JOIN albumToArtist ON album.id = albumId " +
             "JOIN artist ON artist.id = artistId " +
             "WHERE album.id = " + albumId + ";"
@@ -343,9 +347,9 @@ async function insertAlbum(json) {
 
         // Album
 
-        let sql = "INSERT INTO album (albumName, releaseDate, genres, coverLink, userAdded, controversy) " +
+        let sql = "INSERT INTO album (albumName, releaseDate, genres, coverLink, userAdded, controversy, addedDate) " +
             "VALUES ('" + json.albumName + "', '" + json.releaseDate + "', '" + json.genres + "', '" + json.coverLink
-            + "', '" + json.userId + "', NULL);";
+            + "', '" + json.userId + "', NULL, NOW());";
 
         console.log(sql);
 

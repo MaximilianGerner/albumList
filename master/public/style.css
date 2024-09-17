@@ -53,6 +53,15 @@ li {
     width:fit-content;
     border-radius: 2px;
 }
+.userRating {
+    /*background-color: orange;*/
+    font-size: 1.1em;
+    font-weight: bold;
+    padding: 3px;
+    background-color: #444444;
+    width:fit-content;
+    border-radius: 2px;
+}
 .ratings {
     display: flex;
     flex-direction: row;

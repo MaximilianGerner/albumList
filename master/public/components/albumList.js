@@ -8,6 +8,8 @@ document.body.innerHTML += `
         <option value="albumName">Album Name</option>
         <option value="artists">Artist Name</option>
         <option value="controversy">Controversy</option>
+        <option value="addedDate">Added Date</option>
+        <option value="dateOfRating">Latest Rating</option>
     </select>
 
     <select id="orderDir">
@@ -81,7 +83,7 @@ var albumListItemTemplate =
                 
                 <% if (album.score) { %>
                     <div class="userRating">
-                        <%= album.score.toFixed(2) %>
+                        <%= album.score.toFixed(1) %>
                     </div>
                 <% } %>
 
