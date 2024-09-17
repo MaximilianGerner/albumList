@@ -9,7 +9,6 @@ document.body.innerHTML += `
         <option value="artists">Artist Name</option>
         <option value="controversy">Controversy</option>
         <option value="addedDate">Added Date</option>
-        <option value="dateOfRating">Latest Rating</option>
     </select>
 
     <select id="orderDir">
