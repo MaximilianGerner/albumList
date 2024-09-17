@@ -202,7 +202,7 @@ async function getAlbumData(albumId) {
     try {
 
         let sql = "SELECT album.id, albumName, GROUP_CONCAT(artistName SEPARATOR ', ') AS artists, " +
-            "coverLink, averageRating, releaseDate, genres, controversy, addedDate " +
+            "coverLink, averageRating AS fairAverageRating, releaseDate, genres, controversy, addedDate, AVG(score) " +
             "FROM album JOIN albumToArtist ON album.id = albumId " +
             "JOIN artist ON artist.id = artistId " +
             "WHERE album.id = " + albumId + ";"
