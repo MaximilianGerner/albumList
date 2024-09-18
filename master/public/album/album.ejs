@@ -29,16 +29,16 @@
 </div>
 
 <div class="detailAverage">
-    <% if (albumData[0].averageRating) { %>
-        Average Rating: <%= albumData[0].averageRating %>
+    <% if (albumData[0].averageRating != null) { %>
+        Average Rating: <%= albumData[0].averageRating.toFixed(2) %>
     <% } else { %>
         Not enough data for average rating
     <% } %>
 </div>
 
 <div class="detailFair">
-    <% if (albumData[0].averageRating) { %>
-        Fair Average Rating: <%= albumData[0].fairAverageRating %>
+    <% if (albumData[0].fairAverageRating) { %>
+        Fair Average Rating: <%= albumData[0].fairAverageRating.toFixed(2) %>
     <% } else { %>
         Not enough data for fair average rating
     <% } %>
@@ -79,9 +79,9 @@
 </p>
 
 
-<h3>Ratings:</h3>
+<h3>Current Ratings:</h3>
 <ul id="ratings">
-    <% ratings.forEach(function(rating) { %>
+    <% newRatings.forEach(function(rating) { %>
         <li>
             <a href="/user/<%= rating.userId %>"> <%= rating.userName %>:</a>
             <%= rating.score %> on <%= (new Date(rating.dateOfRating)).toLocaleDateString("de-DE") %>
@@ -108,6 +108,20 @@
             by <a href="/user/<%= recommend.recommenderId %>"><%= recommend.recommenderName %></a>
         </li>
     <% }); %>
+</ul>
+
+<h3>Old Ratings:</h3>
+<ul id="oldRatings">
+    <% if (oldRatings.length > 0) { %>
+        <% oldRatings.forEach(function(rating) { %>
+            <li>
+                <a href="/user/<%= rating.userId %>"> <%= rating.userName %>:</a>
+                <%= rating.score %> on <%= (new Date(rating.dateOfRating)).toLocaleDateString("de-DE") %>
+            </li>
+        <% }); %>
+    <% } else { %>
+        There are no old ratings for this album
+    <% } %>
 </ul>
 
 

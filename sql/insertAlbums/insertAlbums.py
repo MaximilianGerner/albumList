@@ -41,7 +41,7 @@ except mariadb.Error as e:
 # Get Cursor
 cur = conn.cursor()
 
-amOfAlbums = 2065;
+amOfAlbums = 2290;
 
 with open('/home/max/sambashare/projects/albumList/sql/data.tsv', mode='r') as file:
     csvFile = csv.reader(file, delimiter="\t")
@@ -73,7 +73,7 @@ with open('/home/max/sambashare/projects/albumList/sql/data.tsv', mode='r') as f
 
             print(
                 "INSERT INTO album (id,albumName,releaseDate, genres, averageRating, coverLink, userAdded, "
-                "controversy, addedDate) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, '2024-09-17')",
+                "controversy, addedDate) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, NOW())",
                 (line[29], line[32], line[30], line[24], line[22], line[33], line[28], line[26]))
 
             cur.execute(
@@ -115,10 +115,10 @@ with open('../data.tsv', mode='r') as file:
 
                 else:
                     print("INSERT INTO rating (userId, albumId, score, dateOfRating)"
-                          "VALUES (%s, %s, %s, %s)", (j + 2, line[29], line[4 + (j * 2)], "2024-02-14"))
+                          "VALUES (%s, %s, %s, %s)", (j + 2, line[29], line[4 + (j * 2)], NOW())
 
                     cur.execute("INSERT INTO rating (userId, albumId, score, dateOfRating)"
-                                "VALUES (%s, %s, %s, %s)", (j + 2, line[29], line[4 + (j * 2)], "2024-02-14"))
+                                "VALUES (%s, %s, %s, %s)", (j + 2, line[29], line[4 + (j * 2)], NOW())
 
                 conn.commit()
 
