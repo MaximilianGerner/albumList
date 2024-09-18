@@ -104,20 +104,21 @@
             by <a href="/user/<%= recommend.recommenderId %>"><%= recommend.recommenderName %></a>
         </li>
     <% }); %>
+</ul>
 
-    <h3>Old Ratings:</h3>
-    <ul id="oldRatings">
-        <% if (oldRatings.length > 0) { %>
-            <% oldRatings.forEach(function(rating) { %>
-                <li>
-                    <a href="/user/<%= rating.userId %>"> <%= rating.userName %>:</a>
-                    <%= rating.score %> on <%= (new Date(rating.dateOfRating)).toLocaleDateString("de-DE") %>
-                </li>
-            <% }); %>
-        <% } else { %>
-            There are no old ratings for this album
-        <% } %>
-    </ul>
+<h3>Old Ratings:</h3>
+<ul id="oldRatings">
+    <% if (oldRatings.length > 0) { %>
+        <% oldRatings.forEach(function(rating) { %>
+            <li>
+                <a href="/user/<%= rating.userId %>"> <%= rating.userName %>:</a>
+                <%= rating.score %> on <%= (new Date(rating.dateOfRating)).toLocaleDateString("de-DE") %>
+            </li>
+        <% }); %>
+    <% } else { %>
+        There are no old ratings for this album
+    <% } %>
+</ul>
 
 
 <script>
