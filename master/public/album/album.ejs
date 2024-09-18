@@ -17,34 +17,36 @@
 
 
 <body>
-<h2>Album</h2>
 
-<h3>
+<div id="detailTitle">Album</div>
+
+<div class="detailName">
     <%= albumData[0].albumName %>
-</h3>
+</div>
 
-<h4>by <%= albumData[0].artists %>
-</h4>
+<div class="detailArtist">
+    by <%= albumData[0].artists %>
+</div>
 
-<p>
+<div class="detailAverage">
     <% if (albumData[0].averageRating) { %>
         Average Rating: <%= albumData[0].averageRating %>
     <% } else { %>
         Not enough data for average rating
     <% } %>
-</p>
+</div>
 
-
-<p>
+<div class="detailFair">
     <% if (albumData[0].averageRating) { %>
         Fair Average Rating: <%= albumData[0].fairAverageRating %>
     <% } else { %>
         Not enough data for fair average rating
     <% } %>
-</p>
+</div>
 
-<img src=<%= albumData[0].coverLink %>>
+<img src=<%= albumData[0].coverLink %> class="detailCover">
 
+<div>
 <p>Release Date: <%= (new Date(albumData[0].releaseDate)).toLocaleDateString("de-DE") %></p>
 <p>Artist genres: <%= albumData[0].genres %></p>
 <p>Controversy:
@@ -53,7 +55,9 @@
     <% } else { %>
         Not enough data for controversy
     <% } %>
-<p>
+    </p>
+
+</div>
 
 <p><%= (new Date(albumData[0].addedDate)).toLocaleDateString("de-DE") %>
 

@@ -270,3 +270,9 @@ body {
     outline: none;
     border: none;
 }
+
+/* ALBUM DETAIL-VIEW */
+
+.detailTitle {
+    color: aqua;
+}
