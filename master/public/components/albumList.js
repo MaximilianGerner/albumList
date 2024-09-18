@@ -54,10 +54,8 @@ var albumListItemTemplate =
 
             <div class="albumArtist">
                 <% for (var i = 0; i < album.artists.length; i++) { %>
-                    <a href="/artist/<%= album.artistIds[i] %>"><%= album.artists[i] %></a>
-
-                    <% if (i < album.artists.length - 1) { %>,
-                    <% } %>
+                    <a href="/artist/<%= album.artistIds[i] %>"><%= album.artists[i] %></a><!--
+                    --><% if (i < album.artists.length - 1) { %>, <% } %>
                 <% } %>
             </div>
 
