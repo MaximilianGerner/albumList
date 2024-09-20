@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Album List - <%= albumData[0].albumName %></title>
+    <title>Album List - Edit <%= albumData[0].albumName %></title>
     <link rel="stylesheet" href="/style.css">
     <script src="/components/searchbar.js" type="application/javascript" defer></script>
     <script src="/cookies_check.js" type="application/javascript"></script>
@@ -17,47 +17,26 @@
 
 
 <body>
-<form onsubmit="uploadChanges()">
+<form id="editForm">
 
-    <div id="detailTitle">Album</div>
+    <div id="detailTitle">Edit Album</div>
 
     <div class="detailName">
-        <%= albumData[0].albumName %>
+        Album Name: <input required value="<%= albumData[0].albumName %>">
     </div>
 
     <div class="detailArtist">
-        by <%= albumData[0].artists %>
-    </div>
-
-    <div class="detailAverage">
-        <% if (albumData[0].averageRating != null) { %>
-            Average Rating: <%= albumData[0].averageRating.toFixed(3) %>
-        <% } else { %>
-            Not enough data for average rating
-        <% } %>
-    </div>
-
-    <div class="detailFair">
-        <% if (albumData[0].fairAverageRating) { %>
-            Fair Average Rating: <%= albumData[0].fairAverageRating.toFixed(3) %>
-        <% } else { %>
-            Not enough data for fair average rating
-        <% } %>
+        Artists: <input required value="<%= albumData[0].artists %>">
     </div>
 
     <img src=<%= albumData[0].coverLink %> class="detailCover">
+    Cover Link: <input required type="url" value="<%= albumData[0].coverLink %>">
 
     <div>
-        <p>Release Date: <%= (new Date(albumData[0].releaseDate)).toLocaleDateString("de-DE") %></p>
-        <p>Artist genres: <%= albumData[0].genres %></p>
-        <p>Controversy:
-            <% if (albumData[0].controversy != null) { %>
-                <%= (albumData[0].controversy * 100).toFixed(2) %> %
-            <% } else { %>
-                Not enough data for controversy
-            <% } %>
-        </p>
-
+        <p>Release Date: </p><input type="date" value="<%=
+        (new Date(albumData[0].releaseDate)).toISOString().split('T')[0] %>">
+        <p>Artist genres: </p>
+        <input type="text" required value="<%= albumData[0].genres %>"
     </div>
 
     <button type="submit">Save Changes</button>

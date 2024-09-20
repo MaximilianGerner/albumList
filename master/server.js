@@ -199,7 +199,7 @@ app.get("/user/:userId", async (req, res) => {
 });
 
 
-app.get("/edit/:album", async (req, res) => {
+app.get("/edit/:albumId", async (req, res) => {
 
     try {
 
