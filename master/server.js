@@ -71,19 +71,25 @@ async function getQuery(page, results, orderBy, orderDir) {
             
             // fair average
             "IF(COUNT(DISTINCT rating.id) > 2, SUM(CASE WHEN album.id = rating.albumId THEN user.normalization * " +
-            "rating.score END)/COUNT(DISTINCT rating.id), NULL) AS fairAverageRating, " +
+            "rating.score END)/COUNT(rating.id), NULL) AS fairAverageRating, " +
         
             // average
-            "AVG( CASE WHEN album.id = rating.albumId THEN score END) AS averageRating, " +
+            "AVG( CASE WHEN album.id = rating.albumId THEN rating.score END) AS averageRating, " +
+
+            // controversy
+            "IF(COUNT(DISTINCT rating.id) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) as maxVariance " +
+            "FROM (SELECT VARIANCE(score) AS var " +
+            "FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
             
             "addedDate " +
             "FROM album JOIN albumToArtist ON album.id = albumToArtist.albumId " +
             "JOIN artist ON artist.id = albumToArtist.artistId " +
             "JOIN rating ON rating.albumId = album.id " +
             "JOIN user ON rating.userId = user.id " +
-            (orderBy == "fairAverageRating" ? "WHERE averageRating IS NOT NULL " : "") +
+            "JOIN rating AS otherRating ON album.id = otherRating.albumId " +
             "GROUP BY albumId " +
-            "ORDER BY releaseDate) " +
+            "HAVING " + orderBy + " IS NOT NULL " +
+            "ORDER BY releaseDate ASC) " +
             "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results + ";"
 
         console.log(sql);
@@ -227,8 +233,8 @@ async function getAlbumData(albumId) {
             "coverLink, releaseDate, genres, addedDate, " +
             
             // controversy
-            "POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) as maxVariance FROM (SELECT VARIANCE(score) AS var " +
-            "FROM rating GROUP BY albumId) AS variances), 1/2.5) AS controversy, " +
+            "IF(COUNT(rating.id) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) as maxVariance FROM (SELECT " +
+            "VARIANCE(score) AS var  FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
             
             // average
             "AVG(CASE WHEN album.id = rating.albumId THEN rating.score END) AS averageRating, " +
@@ -243,8 +249,7 @@ async function getAlbumData(albumId) {
             "JOIN rating ON rating.albumId = album.id " +
             "JOIN user ON rating.userId = user.id " +
             "JOIN rating AS otherRating ON otherRating.albumId = album.id " +
-            "WHERE album.id = " + albumId + " "
-            "GROUP BY " +
+            "WHERE album.id = " + albumId + " " +
             ";"
 
         console.log(sql);
@@ -739,22 +744,34 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
         let sql = "(SELECT album.id AS albumId, albumName, rating.score, " +
             "JSON_ARRAY(artistName) AS artists, " +
             "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
-            "coverLink, averageRating AS fairAverageRating, releaseDate, genres, " +
+            "coverLink, releaseDate, genres, " +
             
             // controversy
-            "POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) as maxVariance FROM (SELECT VARIANCE(score) AS var " +
-            "FROM rating GROUP BY albumId) AS variances), 1/2.5) AS controversy, " +
+            "IF(COUNT(DISTINCT otherRating.id) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) " +
+            "AS maxVariance FROM (SELECT VARIANCE(score) AS var " +
+            "FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
             
-            "AVG( CASE WHEN album.id = rating.albumId THEN otherRating.score END) AS averageRating " +
+            // average
+            "AVG( CASE WHEN album.id = rating.albumId THEN otherRating.score END) AS averageRating, " +
+
+            // fair average
+            "IF(COUNT(DISTINCT otherRating.id) > 2, SUM(CASE WHEN album.id = otherRating.albumId " +
+            "THEN otherUser.normalization * " +
+            "otherRating.score END)/COUNT(otherRating.id), NULL) AS fairAverageRating " +
+            
+            
             "FROM user " +
             "JOIN rating ON user.id = userId " +
             "JOIN album ON album.id = rating.albumId " +
             "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
             "JOIN artist ON artist.id = artistId " +
             "JOIN rating AS otherRating ON otherRating.albumId = album.id " +
+            "JOIN user AS otherUser ON otherUser.id = otherRating.userId " +
             "WHERE user.id = " + userId + " " +
+            "AND " + orderBy + " IS NOT NULL " +
             "GROUP BY rating.albumId " +
-            "ORDER BY rating.dateOfRating) " +
+            "HAVING " + orderBy + " IS NOT NULL " +
+            "ORDER BY album.releaseDate ASC) " +
             "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
             ";"
 

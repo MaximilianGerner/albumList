@@ -10,7 +10,6 @@ html, body {
 
 a { color: inherit;
     text-decoration: none;
-
 } 
 
 li {
@@ -88,6 +87,9 @@ li {
     flex-direction: row;
     align-items: center;
     border-radius: 5px;
+}
+.listItemAlbum:hover{
+    background-color: #1D1D1D;
 }
 .albumData {
     /*background-color: blueviolet;*/

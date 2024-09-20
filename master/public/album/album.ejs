@@ -30,7 +30,7 @@
 
 <div class="detailAverage">
     <% if (albumData[0].averageRating != null) { %>
-        Average Rating: <%= albumData[0].averageRating.toFixed(2) %>
+        Average Rating: <%= albumData[0].averageRating.toFixed(3) %>
     <% } else { %>
         Not enough data for average rating
     <% } %>
@@ -38,7 +38,7 @@
 
 <div class="detailFair">
     <% if (albumData[0].fairAverageRating) { %>
-        Fair Average Rating: <%= albumData[0].fairAverageRating.toFixed(2) %>
+        Fair Average Rating: <%= albumData[0].fairAverageRating.toFixed(3) %>
     <% } else { %>
         Not enough data for fair average rating
     <% } %>
@@ -47,14 +47,14 @@
 <img src=<%= albumData[0].coverLink %> class="detailCover">
 
 <div>
-<p>Release Date: <%= (new Date(albumData[0].releaseDate)).toLocaleDateString("de-DE") %></p>
-<p>Artist genres: <%= albumData[0].genres %></p>
-<p>Controversy:
-    <% if (albumData[0].controversy != null) { %>
-        <%= albumData[0].controversy * 100 %> %
-    <% } else { %>
-        Not enough data for controversy
-    <% } %>
+    <p>Release Date: <%= (new Date(albumData[0].releaseDate)).toLocaleDateString("de-DE") %></p>
+    <p>Artist genres: <%= albumData[0].genres %></p>
+    <p>Controversy:
+        <% if (albumData[0].controversy != null) { %>
+            <%= (albumData[0].controversy * 100).toFixed(2) %> %
+        <% } else { %>
+            Not enough data for controversy
+        <% } %>
     </p>
 
 </div>
