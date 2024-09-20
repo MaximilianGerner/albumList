@@ -1,7 +1,7 @@
 let option = document.createElement('option');
-option.setAttribute("value", "score");
+option.setAttribute("value", "userRating");
 option.innerHTML = "User Rating"
-document.getElementById("orderBy").prepend(option);
+document.getElementById("orderBy").insertBefore(option, document.getElementById("orderBy").children[1]);
 
 
 async function loadMoreContent() {

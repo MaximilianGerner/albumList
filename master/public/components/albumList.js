@@ -2,6 +2,7 @@ document.body.innerHTML += `
 
 <div class="filters">
     <select id="orderBy">
+            <option value="RAND()">Random</option>
         <option value="averageRating">Average Rating</option>
         <option value="fairAverageRating">Fair Average Rating</option>
         <option value="releaseDate">Release Date</option>
@@ -78,9 +79,9 @@ var albumListItemTemplate =
                 </div>
                 
                 
-                <% if (album.score) { %>
+                <% if (album.userRating) { %>
                     <div class="userRating">
-                        <%= album.score.toFixed(1) %>
+                        <%= album.userRating.toFixed(1) %>
                     </div>
                 <% } %>
 

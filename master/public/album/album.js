@@ -62,7 +62,7 @@ function remember() {
 }
 
 
-document.getElementById('recommendForm').addEventListener('submit', function(event) {
+document.getElementById('recommendForm').addEventListener('submit', function (event) {
     event.preventDefault();
 });
 
@@ -75,7 +75,7 @@ function recommend() {
     };
 
     console.log(JSON.stringify(data));
-    
+
     fetch("/api/recommendAlbum", {
         method: "POST",
         headers: {
