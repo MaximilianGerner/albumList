@@ -16,8 +16,8 @@ class Searchbar extends HTMLElement {
 <div id="search-form">
     <a href="/" id="home-button"><img src="/components/logo.png" height=50px width=50px></a>
 
-    <div class="search-combo">
-            <input type="text" id="search-input" placeholder="Suche etwas, mein Engel!" autocomplete="off" aria-autocomplete="none">
+    <div id="search-combo">
+            <input type="text" id="search-input" placeholder="Suche ..." autocomplete="off" aria-autocomplete="none">
             <button type="button" onclick="showSearchWindow(); return false;" id="search-button">
                 <img src="/components/search-icon.png" height=25px width=25px id="search-icon">
             </button>
