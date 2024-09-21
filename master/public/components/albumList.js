@@ -45,7 +45,6 @@ var albumListItemTemplate =
         <div class="albumCover">
             <div class="loader"></div>
             <img src=<%= album.coverLink %> onload="imageLoaded(this)" width=100px height=100px>
-            
         </div>
 
         <ul class="albumData">

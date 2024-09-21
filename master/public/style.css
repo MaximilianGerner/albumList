@@ -128,8 +128,12 @@ li {
     border: 0px;
     height: 60px;
     position: sticky;
-    width: 100%;
     top: 0px;
+
+    padding-left: min(60px, 5%);
+    padding-right: min(60px, 5%);
+
+
 }
 
 #search-input {
@@ -172,17 +176,15 @@ li {
 #home-button {
     border: 0px;
     margin-top: 10px;
-    margin-left: min(60px, 5%);
+    margin-bottom: 10px;
     padding: 0px;
     height: 40px;
     width: 40px;
-
 }
 
 #burger-menu {
     border: 0px;
     margin-top: 10px;
-    margin-right: min(60px, 5%);
     padding: 5px;
     width: 40px;
     background-color: #222222;
