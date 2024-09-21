@@ -25,7 +25,10 @@
 </div>
 
 <div class="detailArtist">
-    by <%= albumData[0].artists %>
+    <% for (var i = 0; i < albumData[0].artists.length; i++) { %>
+        <a href="/artist/<%= albumData[0].artistIds[i] %>"><%= albumData[0].artists[i] %></a><!--
+                    --><% if (i < albumData[0].artists.length - 1) { %>, <% } %>
+    <% } %>
 </div>
 
 <div class="detailAverage">

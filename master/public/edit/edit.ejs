@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/style.css">
     <script src="/components/searchbar.js" type="application/javascript" defer></script>
     <script src="/cookies_check.js" type="application/javascript"></script>
-    <script src="edit.js" type="application/javascript"></script>
+
     <link rel="icon" type="image/x-icon" href="/components/logo.png">
 </head>
 
@@ -26,8 +26,11 @@
     </div>
 
     <div class="detailArtist">
-        Artists: <input required value="<%= albumData[0].artists %>">
+        <% for (var i = 0; i < albumData[0].artists.length; i++) { %>
+            <input value="<%= albumData[0].artists[i] %>">
+        <% } %>
     </div>
+    <button type="button" onclick="addArtistInput()">Add Artist</button>
 
     <img src=<%= albumData[0].coverLink %> class="detailCover">
     Cover Link: <input required type="url" value="<%= albumData[0].coverLink %>">
@@ -43,7 +46,7 @@
 </form>
 
 
-
+<script src="edit.js" type="application/javascript"></script>
 <script>
     var albumId = <%= albumData[0].id %>;
 </script>
