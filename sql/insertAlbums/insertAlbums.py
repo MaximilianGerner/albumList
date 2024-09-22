@@ -29,7 +29,7 @@ import sys
 try:
     conn = mariadb.connect(
         user="max",
-        password="4567",
+        password="change_me",
         host="maxg.ddns.net",
         port=3306,
         database="AlbumList"
@@ -107,18 +107,18 @@ with open('../data.tsv', mode='r') as file:
                                 "VALUES (%s, %s, %s)", (1, j + 2, line[29]))
 
                 elif line[4 + (j * 2)] == "!" or line[4 + (j * 2)] == "?":
-                    print("INSERT INTO remember (userId, albumId)"
+                    print("INSERT INTO remember (userId, albumId)" + 
                           "VALUES (%s, %s)", (j + 2, line[29]))
 
-                    cur.execute("INSERT INTO remember (userId, albumId)"
+                    cur.execute("INSERT INTO remember (userId, albumId)" +
                                 "VALUES (%s, %s)", (j + 2, line[29]))
 
                 else:
-                    print("INSERT INTO rating (userId, albumId, score, dateOfRating)"
-                          "VALUES (%s, %s, %s, %s)", (j + 2, line[29], line[4 + (j * 2)], NOW())
+                    print("INSERT INTO rating (userId, albumId, score, dateOfRating)" +
+                          "VALUES (%s, %s, %s, NOW())", (j + 2, line[29], line[4 + (j * 2)]))
 
-                    cur.execute("INSERT INTO rating (userId, albumId, score, dateOfRating)"
-                                "VALUES (%s, %s, %s, %s)", (j + 2, line[29], line[4 + (j * 2)], NOW())
+                    cur.execute("INSERT INTO rating (userId, albumId, score, dateOfRating)" +
+                                "VALUES (%s, %s, %s, NOW())", (j + 2, line[29], line[4 + (j * 2)]))
 
                 conn.commit()
 
