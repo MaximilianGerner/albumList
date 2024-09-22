@@ -22,24 +22,32 @@
     <div id="detailTitle">Edit Album</div>
 
     <div class="detailName">
-        Album Name: <input required value="<%= albumData[0].albumName %>">
+        Album Name: <input id="albumName" required value="<%= albumData[0].albumName %>">
     </div>
+
 
     <div class="detailArtist">
-        <% for (var i = 0; i < albumData[0].artists.length; i++) { %>
-            <input value="<%= albumData[0].artists[i] %>">
-        <% } %>
+        <ul id="artistInputList">
+            <input class="artistInput" required value="<%= albumData[0].artists[0] %>">
+            <% for (var i = 1; i < albumData[0].artists.length; i++) { %>
+                <li>
+                    <input class="artistInput" required value="<%= albumData[0].artists[i] %>">
+                    <button type="button" onclick="removeArtist(this)">-</button>
+                </li>
+            <% } %>
+        </ul>
+        <button type="button" onclick="addArtistInput()">Add Artist</button>
     </div>
-    <button type="button" onclick="addArtistInput()">Add Artist</button>
+
 
     <img src=<%= albumData[0].coverLink %> class="detailCover">
-    Cover Link: <input required type="url" value="<%= albumData[0].coverLink %>">
+    Cover Link: <input id="coverLink" required type="url" value="<%= albumData[0].coverLink %>">
 
     <div>
-        <p>Release Date: </p><input type="date" value="<%=
+        <p>Release Date: </p><input id="releaseDate" type="date" value="<%=
         (new Date(albumData[0].releaseDate)).toISOString().split('T')[0] %>">
         <p>Artist genres: </p>
-        <input type="text" required value="<%= albumData[0].genres %>"
+        <input id="genres" type="text" required value="<%= albumData[0].genres %>"
     </div>
 
     <button type="submit">Save Changes</button>

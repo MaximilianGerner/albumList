@@ -212,7 +212,7 @@ app.get("/edit/:albumId", async (req, res) => {
                 albumData
             });
         });
-        
+
     } catch (err) {
         console.log(err);
         return null;
@@ -469,7 +469,7 @@ async function insertAlbum(json) {
 
         if (json.rating) {
             let sql = "INSERT INTO rating (userId, albumId, score, dateOfRating) " +
-                "VALUES (" + json.userId + ", " + albumId + ", " + json.rating + ", '" + (new Date()).toISOString().split('T')[0] + "');";
+                "VALUES (" + json.userId + ", " + albumId + ", " + json.rating + ", NOW());";
 
             console.log(sql);
 
@@ -512,7 +512,7 @@ async function insertAlbum(json) {
 
                 var artistId = (await conn.then(async function (conn) {
                     return await conn.query(sql, {title: 'test'}, function (err, result, fields) {
-                        return results;
+                        return result;
                     });
                 })).insertId;
 
@@ -565,7 +565,7 @@ async function rateAlbum(json) {
 
             if (json.rating) {
                 let sql = "INSERT INTO rating (userId, albumId, score, dateOfRating) " +
-                    "VALUES (" + json.userId + ", " + json.albumId + ", " + json.rating + ", '" + (new Date()).toISOString().split('T')[0] + "');";
+                    "VALUES (" + json.userId + ", " + json.albumId + ", " + json.rating + ", NOW());";
 
                 return conn.query(sql);
 
@@ -764,10 +764,56 @@ async function getUserData(userId) {
 async function getUserRatings(userId, page, results, orderBy, orderDir) {
 
     try {
+
+        let sql =
+            "(SELECT sq.albumId, sq.albumName, rating.score AS userRating, " +
+            "sq.artists, sq.artistIds, sq.coverLink, sq.releaseDate, sq.genres, rating.dateOfRating, sq.controversy, " +
+            "sq.fairAverage, sq.averageRating " +
+
+            "FROM (" + (
+                "SELECT " +
+                "JSON_ARRAY(artistName) AS artists, " +
+                "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
+
+                // controversy
+                "IF(COUNT(currentRatings.userId) > 1, POWER(VARIANCE(currentRatings.score)/(SELECT MAX(var) " +
+                "AS maxVariance FROM (SELECT VARIANCE(score) AS var " +
+                "FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
+
+
+                // average
+                "AVG(currentRatings.score) AS averageRating, " +
+
+
+                // fair average
+                "IF(COUNT(DISTINCT otherRating.userId) > 2, SUM(CASE WHEN album.id = otherRating.albumId " +
+                "THEN otherUser.normalization * " +
+                "otherRating.score END)/COUNT(otherRating.id), NULL) AS fairAverageRating " +
+
+
+                "FROM album " +
+                "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
+                "JOIN artist ON artist.id = artistId " +
+                "JOIN " + (
+                    "(SELECT score, MAX(dateOfRating) AS date, userId " +
+                    "FROM rating WHERE albumId = " + albumId + " GROUP BY userId) currentRatings ") +
+                "ON currentRatings.albumId = album.id " +
+                "GROUP BY album.id " +
+                "WHERE userId = " + userId
+            ) + ") sq " +
+            "JOIN rating ON rating.albumId = sq.albumId " +
+
+            "WHERE user.id = " + userId + " " +
+            "HAVING " + orderBy + " IS NOT NULL " +
+            "ORDER BY album.releaseDate ASC) " +
+            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
+            ";"
+
+/*
         let sql = "(SELECT album.id AS albumId, albumName, rating.score AS userRating, " +
             "JSON_ARRAY(artistName) AS artists, " +
             "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
-            "coverLink, releaseDate, genres, " +
+            "coverLink, releaseDate, genres, rating.dateOfRating AS dateOfRating, " +
 
             // controversy
             "IF(COUNT(DISTINCT otherRating.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) " +
@@ -797,7 +843,8 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
             "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
             ";"
 
-        // TODO averageRating is only averaging userScore
+
+ */
 
         console.log(sql);
 
@@ -873,4 +920,170 @@ async function recommendAlbum(json) {
         return "401";
 
     }
+}
+
+
+app.post("/api/updateAlbum", async (req, res) => {
+
+    console.log(req.body);
+
+    // Create some JSON data
+    let response = editAlbum(req.body);
+
+    response.then(function (response) {
+        console.log(response)
+        res.setHeader("Content-Type", "text/plain");
+        res.sendStatus(response);
+    });
+});
+
+
+async function editAlbum(json) {
+
+    try {
+        let albumId = json.albumId;
+
+        // Update album
+        await conn.then(async function (conn) {
+
+            let sql = "UPDATE album SET " +
+                "albumName = '" + json.albumName + "', " +
+                "releaseDate = '" + json.releaseDate + "', " +
+                "coverLink = '" + json.coverLink + "', " +
+                "genres = '" + json.genres + "' " +
+                "WHERE id = " + albumId + ";";
+
+            return conn.query(sql);
+
+        });
+
+
+        // Delete all artists from this album
+        await conn.then(async function (conn) {
+
+            let sql = "DELETE FROM albumToArtist WHERE albumId = " + albumId + ";";
+
+            console.log(sql);
+
+            return conn.query(sql);
+        });
+
+        for (let artist of json.artists) {
+
+            // search for artist in db
+            var artistId = (await conn.then(async function (conn) {
+
+                let sql = "SELECT id FROM artist WHERE artistName = '" + artist + "';";
+
+                // console.log(sql);
+
+                return conn.query(sql);
+
+            }))[0];
+
+            // console.log(artistId);
+
+            // if not found, add them
+            if (!artistId) {
+                console.log("artist not found");
+
+                artistId = (await conn.then(async function (conn) {
+
+                    let sql = "INSERT INTO artist(artistName) VALUES('" + artist + "');";
+
+                    console.log(sql);
+
+                    return conn.query(sql, {title: 'test'}, function (err, result, fields) {
+                        return result;
+                    });
+
+                })).insertId;
+
+                console.log(artistId);
+            } else {
+                artistId = artistId.id;
+            }
+
+            // connect them with the album
+            conn.then(async function (conn) {
+
+                let sql = "INSERT INTO albumToArtist(albumId, artistId) VALUES(" + albumId + ", " + artistId + ");";
+
+                console.log(sql);
+
+                return conn.query(sql);
+            }).then();
+
+        }
+
+        return 200;
+
+    } catch (err) {
+        return err;
+    }
+
+}
+
+app.get("/logs", (req, res) => {
+
+    const items = getLatestRatings(1, 40);
+
+    items.then(function (items) {
+        console.log(items);
+        res.render("logs/logs", {items});
+    });
+});
+
+
+app.get("/api/loadLogAlbums", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let page = req.query.p;
+
+        const items = await getLatestRatings(page, 40);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
+
+
+async function getLatestRatings(page, results) {
+
+    try {
+
+        let sql = "(SELECT subquery.albumId AS albumId, subquery.albumName AS albumName, dateOfRating, " +
+            "score, coverLink, releaseDate, genres, userName, artists, artistIds FROM " +
+
+            "(SELECT JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists, " +
+            "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
+            "album.id AS albumId, albumName, genres, releaseDate, coverLink " +
+            "FROM album JOIN albumToArtist ON album.id = albumId " +
+            "JOIN artist ON artist.id = artistId " +
+            "GROUP BY album.id) subquery " +
+
+            "JOIN rating ON rating.albumId = subquery.albumId " +
+            "JOIN user ON user.id = userId " +
+            "ORDER BY releaseDate ASC) " +
+            "ORDER BY dateOfRating DESC LIMIT " + ((page - 1) * results) + ", " + results + ";"
+
+        console.log(sql);
+
+        return await conn.then(function (conn) {
+            return conn.query(sql)
+        });
+
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+
+
 }

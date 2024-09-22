@@ -1,7 +1,12 @@
-let option = document.createElement('option');
-option.setAttribute("value", "userRating");
-option.innerHTML = "User Rating"
-document.getElementById("orderBy").insertBefore(option, document.getElementById("orderBy").children[1]);
+let option1 = document.createElement('option');
+option1.setAttribute("value", "userRating");
+option1.innerHTML = "User Rating"
+document.getElementById("orderBy").insertBefore(option1, document.getElementById("orderBy").children[1]);
+
+let option2 = document.createElement('option');
+option2.setAttribute("value", "dateOfRating");
+option2.innerHTML = "User Rating Date"
+document.getElementById("orderBy").insertBefore(option2, document.getElementById("orderBy").children[2]);
 
 
 async function loadMoreContent() {

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Album List - Logs</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/components/searchbar.js" type="application/javascript" defer></script>
+    <script src="/cookies_check.js" type="application/javascript"></script>
+
+
+
+    <link rel="icon" type="image/x-icon" href="/components/logo.png">
+</head>
+
+<searchbar-component></searchbar-component>
+
+
+<body>
+
+<ul id="album-ul"></ul>
+
+<!-- This lists the albums -->
+<script src="https://cdn.jsdelivr.net/npm/ejs@3.1.6/ejs.min.js"></script>
+<script>
+    var albums = <%- JSON.stringify(items) %>;
+</script>
+<script src="logs.js" type="application/javascript"></script>
+
+</body>
+
+</html>

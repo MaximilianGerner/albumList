@@ -31,6 +31,7 @@ class Searchbar extends HTMLElement {
 
 <div id="menu">
     <ul>
+        <li><a href="/artists">Artists</a></li>
         <li><a href="/users">Users</a></li>
         <li><a href="/logs">Logs</a></li>
         <li><a href="/stats">Statistics</a></li>

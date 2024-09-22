@@ -64,7 +64,7 @@ li {
     border-radius: 2px;
 }
 
-.userRating {
+.userRating, .ratedBy {
     /*background-color: orange;*/
     font-size: 1.1em;
     font-weight: bold;
