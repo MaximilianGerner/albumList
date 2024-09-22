@@ -768,10 +768,10 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
         let sql =
             "(SELECT sq.albumId, sq.albumName, rating.score AS userRating, " +
             "sq.artists, sq.artistIds, sq.coverLink, sq.releaseDate, sq.genres, rating.dateOfRating, sq.controversy, " +
-            "sq.fairAverage, sq.averageRating " +
+            "sq.fairAverageRating, sq.averageRating " +
 
             "FROM (" + (
-                "SELECT " +
+                "SELECT album.id AS albumId, albumName, coverLink, releaseDate, genres, " +
                 "JSON_ARRAY(artistName) AS artists, " +
                 "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
 
@@ -786,26 +786,26 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
 
 
                 // fair average
-                "IF(COUNT(DISTINCT otherRating.userId) > 2, SUM(CASE WHEN album.id = otherRating.albumId " +
-                "THEN otherUser.normalization * " +
-                "otherRating.score END)/COUNT(otherRating.id), NULL) AS fairAverageRating " +
+                "IF(COUNT(DISTINCT currentRatings.userId) > 2, SUM(CASE WHEN album.id = currentRatings.albumId " +
+                "THEN currentRatings.normalization * " +
+                "currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating " +
 
 
                 "FROM album " +
                 "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
                 "JOIN artist ON artist.id = artistId " +
                 "JOIN " + (
-                    "(SELECT score, MAX(dateOfRating) AS date, userId " +
-                    "FROM rating WHERE albumId = " + albumId + " GROUP BY userId) currentRatings ") +
+                    "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
+                    "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
                 "ON currentRatings.albumId = album.id " +
-                "GROUP BY album.id " +
-                "WHERE userId = " + userId
+                "WHERE userId = " + userId + " " +
+                "GROUP BY album.id "
             ) + ") sq " +
             "JOIN rating ON rating.albumId = sq.albumId " +
 
-            "WHERE user.id = " + userId + " " +
+            "WHERE rating.userId = " + userId + " " +
             "HAVING " + orderBy + " IS NOT NULL " +
-            "ORDER BY album.releaseDate ASC) " +
+            "ORDER BY sq.releaseDate ASC) " +
             "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
             ";"
 
