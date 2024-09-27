@@ -90,3 +90,78 @@ function recommend() {
 
 
 }
+
+
+for (let remember of rememberJson) {
+    if (remember.userId == userId) {
+        document.getElementById("rememberButton").innerHTML = "Remove Remember";
+        document.getElementById("rememberButton").setAttribute("onclick", "removeRemember()");
+        break;
+    }
+}
+
+
+function removeRemember() {
+
+    let data = {
+        userId: userId,
+        albumId: albumId,
+    };
+
+    console.log(JSON.stringify(data));
+
+
+    fetch("/api/removeRemember", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    })
+        .then(response => response.json())
+        .then(function (json) {
+            console.log(json);
+        }).catch((err) => alert("Couldn't upload remove remember! (" + err + ")"));
+
+    window.location.reload();
+
+}
+
+
+for (let recommend of recommendJson) {
+    if (recommend.recommendeeId == userId) {
+        let but = document.createElement("button");
+        but.innerHTML = "Remove Recommended";
+        but.setAttribute("onclick", "removeRecommend()");
+        but.setAttribute("id", "removeRecommendButton");
+        document.getElementById("recommendForm").nextElementSibling.appendChild(but);
+        break;
+    }
+}
+
+
+function removeRecommend() {
+
+    let data = {
+        userId: userId,
+        albumId: albumId,
+    };
+
+    console.log(JSON.stringify(data));
+
+
+    fetch("/api/removeRecommend", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    })
+        .then(response => response.json())
+        .then(function (json) {
+            console.log(json);
+        }).catch((err) => alert("Couldn't upload remove remember! (" + err + ")"));
+
+    window.location.reload();
+
+}
