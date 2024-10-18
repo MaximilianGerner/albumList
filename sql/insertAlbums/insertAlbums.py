@@ -30,7 +30,7 @@ try:
     conn = mariadb.connect(
         user="max",
         password="change_me",
-        host="maxg.ddns.net",
+        host="127.0.0.1",
         port=3306,
         database="AlbumList"
     )
@@ -41,7 +41,9 @@ except mariadb.Error as e:
 # Get Cursor
 cur = conn.cursor()
 
-amOfAlbums = 2290;
+
+print("Number of Albums: ")
+amOfAlbums = int(input());
 
 with open('/share/projects/albumList/sql/data.tsv', mode='r') as file:
     csvFile = csv.reader(file, delimiter="\t")

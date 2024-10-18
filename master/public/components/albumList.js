@@ -61,17 +61,11 @@ var albumListItemTemplate =
 
             <div class="ratings">
 
-                <div class="albumRating">
-                    <% if (album.averageRating) { %>
-                        <%= album.averageRating.toFixed(2) %>
-                    <% } else { %>
-                        NA
-                    <% } %>
-                </div>
-
-                <div class="albumFairRating">
-                    <% if (album.fairAverageRating) { %>
-                        <%= album.fairAverageRating.toFixed(2) %>
+                
+                    <% if (album.fairAverageRating)  { %>
+                        <div class="albumFairRating"><b><%= album.fairAverageRating.toFixed(2) %></b>
+                    <% } else if (album.averageRating) { %>
+                        <div class="albumRating">(<%= album.averageRating.toFixed(2) %>)
                     <% } else { %>
                         NA
                     <% } %>

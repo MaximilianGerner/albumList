@@ -19,14 +19,6 @@ li {
     list-style-type: none;
 }
 
-.albumCover,
-.albumName,
-.albumArtist,
-.albumRating,
-.albumDate,
-.albumGenre {
-}
-
 .albumCover {
     /*background-color: red;*/
     padding: 0;
@@ -44,10 +36,9 @@ li {
     font-weight: bold;
 }
 
-.albumRating {
+.albumFairRating, .albumRating {
     /*background-color: orange;*/
     font-size: 1.1em;
-    font-weight: bold;
     padding: 3px;
     background-color: #444444;
     width: fit-content;
@@ -55,13 +46,7 @@ li {
 }
 
 .albumFairRating {
-    /*background-color: orange;*/
-    font-size: 1.1em;
     font-weight: bold;
-    padding: 3px;
-    background-color: #444444;
-    width: fit-content;
-    border-radius: 2px;
 }
 
 .userRating, .ratedBy {
@@ -243,10 +228,6 @@ li {
 .albumtitle {
     font-size: 16pt;
     font-weight: bold;
-}
-
-.albumartist {
-
 }
 
 .albumtitle,

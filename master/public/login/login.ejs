@@ -15,7 +15,10 @@
   <h2>Login</h2>
 
   <form id="login-form">
-    <select name="users" id="users">
+    <select name="users" id="users" onchange="onChange()">
+      <option value="0|guest">
+        Guest
+      </option>
       <% for(var i=1; i < users.length; i++) { %>
 
         <option value="<%= users[i].id %>|<%= users[i].username %>">
@@ -34,6 +37,20 @@
 
 
   <script>
+
+    document.getElementById("password").disabled = true;
+
+    function onChange() {
+      if (document.getElementById("users").value == "0|guest") {
+        document.getElementById("password").disabled = true;
+      }
+      else {
+        document.getElementById("password").disabled = false;
+      }
+    }
+
+
+
     function setCookies() {
 
       let select = document.getElementById("users");
@@ -42,29 +59,37 @@
 
       let password = document.getElementById("password").value;
 
+      if (document.getElementById("users").value == "0|guest") {
+        setCookie("userId", userId, 400);
+        setCookie("userName", userName, 400);
 
-      fetch("/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ userId, password })
-      })
-        .then(response => response.json())
-        .then(function (json) {
-          console.log(json);
+        window.location.replace("/");
+      }
+      else {
 
-          if (json.response) {
-            setCookie("userId", userId, 400);
-            setCookie("userName", userName, 400);
+        fetch("/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ userId, password })
+        })
+          .then(response => response.json())
+          .then(function (json) {
+            console.log(json);
 
-            window.location.replace("/");
-          }
-          else {
-            alert("Wrong password!");
-          }
+            if (json.response) {
+              setCookie("userId", userId, 400);
+              setCookie("userName", userName, 400);
 
-        }).catch((err) => alert("Couldn't login! (" + err + ")"));
+              window.location.replace("/");
+            }
+            else {
+              alert("Wrong password!");
+            }
+
+          }).catch((err) => alert("Couldn't login! (" + err + ")"));
+      }
     }
 
 
