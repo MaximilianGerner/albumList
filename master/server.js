@@ -12,7 +12,7 @@ const path = __dirname;
 
 
 const dotenv = require('dotenv')
-dotenv.config({path: path + "/.env"});
+dotenv.config({ path: path + "/.env" });
 
 // sql
 const mariadb = require('mariadb');
@@ -789,7 +789,7 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
                 "JSON_ARRAY(artistName) AS artists, " +
                 "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
 
-                
+
                 // controversy
                 "IF(COUNT(currentRatings.userId) > 1, POWER(VARIANCE(currentRatings.score) / (SELECT MAX(var) " +
                 "AS maxVariance FROM (SELECT VARIANCE(score) AS var " +
@@ -1110,7 +1110,7 @@ app.post("/api/removeRemember", async (req, res) => {
 
     try {
         res.setHeader("Content-Type", "application/json");
-        
+
         const items = await removeRemember(req.body.albumId, req.body.userId);
 
         console.log(items);
@@ -1127,7 +1127,7 @@ app.post("/api/removeRemember", async (req, res) => {
 async function removeRemember(albumId, userId) {
 
     try {
-        
+
         await conn.then(async function (conn) {
 
             let sql = "DELETE FROM remember WHERE userId = '" + userId + "' " +
@@ -1157,7 +1157,7 @@ app.post("/api/removeRecommend", async (req, res) => {
 
     try {
         res.setHeader("Content-Type", "application/json");
-        
+
         const items = await removeRecommend(req.body.albumId, req.body.userId);
 
         console.log(items);
@@ -1174,7 +1174,7 @@ app.post("/api/removeRecommend", async (req, res) => {
 async function removeRecommend(albumId, userId) {
 
     try {
-        
+
         await conn.then(async function (conn) {
 
             let sql = "DELETE FROM recommend WHERE recommendeeId = '" + userId + "' " +
@@ -1206,9 +1206,9 @@ app.post("/api/login", (req, res) => {
     const response = checkPassword(req.body);
 
     response.then(function (response) {
-        console.log(JSON.stringify({response}));
+        console.log(JSON.stringify({ response }));
         res.setHeader("Content-Type", "text/plain");
-        res.send(JSON.stringify({response}));
+        res.send(JSON.stringify({ response }));
     });
 });
 
@@ -1216,7 +1216,7 @@ app.post("/api/login", (req, res) => {
 
 async function checkPassword(json) {
 
-    let sql = "SELECT * FROM user WHERE id = '" + json.userId+ "' AND password = '" + json.password + "';";
+    let sql = "SELECT * FROM user WHERE id = '" + json.userId + "' AND password = '" + json.password + "';";
 
     console.log(sql);
 
@@ -1245,40 +1245,40 @@ async function checkPassword(json) {
 // Update normalization
 const nodeCron = require('node-cron');
 
-nodeCron.schedule('* * * * * *', async () => {
+nodeCron.schedule('* * * * *', async () => {
 
-  let sql = "SELECT AVG(score), MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                    "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId;";
+    let sql = "SELECT AVG(score) as averageScore, MAX(dateOfRating) " +
+        "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId;";
 
     console.log(sql);
 
     let globalAverage = await conn.then(function (conn) {
         return conn.query(sql);
-    })[0];
+    })[0].averageScore;
 
     console.log(globalAverage);
 
-  sql = "SELECT userId FROM user";
+    sql = "SELECT userId FROM user";
 
-    let userIds = await conn.then(function (conn){
+    let userIds = await conn.then(function (conn) {
         return conn.query(sql)
     });
 
-    for(let i = 1; i < res.length; i++){
+    for (let i = 1; i < res.length; i++) {
         let sql = "SELECT AVG(score) AS averageScore FROM user JOIN " +
-                "JOIN " + (
-                    "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                    "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
-                "ON currentRatings.userId = " + userIds[i] + ";";
+            "JOIN " + (
+                "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
+                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+            "ON currentRatings.userId = " + userIds[i] + ";";
 
         consle.log(sql);
 
-        let userAverage = await conn.then(function(conn) {
+        let userAverage = await conn.then(function (conn) {
             return conn.query(sql)
         });
 
         console.log(userAverage);
-        
+
         let normalization = userAverage / globalAverage;
 
     }
