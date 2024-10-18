@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Album List - Users
+    </title>
+    <link rel="icon" type="image/x-icon" href="/components/logo.png">
+    <script src="/components/searchbar.js" type="application/javascript" defer></script>
+    <script src="/cookies_check.js" type="application/javascript"></script>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<searchbar-component></searchbar-component>
+
+
+<body>
+    <h2>Users</h2>
+    <ul>
+        <% for (let i=1; i < users.length; i++) { %>
+            <li><a href="/user/<%= users[i].id %>">
+                    <%= users[i].userName %>
+                </a></li>
+            <% } %>
+    </ul>
+
+
+</body>
+
+</html>

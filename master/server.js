@@ -1244,6 +1244,7 @@ async function checkPassword(json) {
 
 // Update normalization
 const nodeCron = require('node-cron');
+const { get } = require('http');
 
 nodeCron.schedule('* * 4 * * *', async () => {
 
@@ -1296,3 +1297,24 @@ nodeCron.schedule('* * 4 * * *', async () => {
     }
 
 });
+
+
+
+
+app.get("/users", async (req, res) => {
+
+    let users = getUsers();
+
+    users.then(function (users) {
+        console.log(users);
+        res.render("users/users", { users });
+    });
+});
+
+
+function getUsers() {
+
+    return conn.then(function (conn) {
+        return conn.query("SELECT * FROM user;");
+    });
+}

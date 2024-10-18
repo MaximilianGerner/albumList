@@ -165,3 +165,19 @@ function removeRecommend() {
     window.location.reload();
 
 }
+
+
+
+if (userId == 0) {
+
+    document.getElementById("rememberButton").style.display = "none";
+
+    document.getElementById("recommendForm").style.display = "none";
+
+    // document.getElementById("removeRecommendButton").style.display = "none";
+
+    document.getElementById("rateForm").style.display = "none";
+
+    document.getElementById("editButton").style.display = "none";
+
+}

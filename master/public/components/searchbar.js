@@ -17,7 +17,7 @@ class Searchbar extends HTMLElement {
     <a href="/" id="home-button"><img src="/components/logo.png" height=100% width=100%></a>
 
     <div id="search-combo">
-            <input type="text" id="search-input" placeholder="Suche ..." autocomplete="off" aria-autocomplete="none">
+            <input type="text" id="search-input" placeholder="Searching ..." autocomplete="off" aria-autocomplete="none">
             <button type="button" onclick="showSearchWindow(); return false;" id="search-button">
                 <img src="/components/search-icon.png" height=25px width=25px id="search-icon">
             </button>
@@ -31,6 +31,7 @@ class Searchbar extends HTMLElement {
 
 <div id="menu">
     <ul>
+        <li><a href="/user/` + getCookie('userId') + `">Me</a></li>
         <li><a href="/artists">Artists</a></li>
         <li><a href="/users">Users</a></li>
         <li><a href="/logs">Logs</a></li>
@@ -83,7 +84,7 @@ function appendMoreResults(query, searchPage) {
 
                 if (album.internal_src) {
                     a.setAttribute("href", "/album/" + album.albumId);
-                } else {
+                } else if (userId != 0) {
                     a.setAttribute("onclick", "editAlbum('" + album.albumId + "')");
                 }
 
@@ -346,5 +347,3 @@ function showMenu() {
         x.style.display = "block";
     }
 }
-
-
