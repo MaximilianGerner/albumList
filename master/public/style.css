@@ -117,12 +117,10 @@ li {
 
     padding-left: min(60px, 5%);
     padding-right: min(60px, 5%);
-
-
 }
 
 #search-input {
-    max-width: 100px;
+    width: 80%;
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
@@ -155,7 +153,7 @@ li {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 50%;
+    width: 60%;
 }
 
 #home-button {

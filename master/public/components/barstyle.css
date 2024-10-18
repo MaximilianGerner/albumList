@@ -10,7 +10,7 @@ body {
 }
 
 
-#search-input, #search-button, #burger-menu {
+/*#search-input, #search-button, #burger-menu {
   background-color:black;
   border:0px;
   border-color:black;
@@ -21,7 +21,7 @@ body {
   border-style:solid;
   padding:0px 10px;
   color: white;
-}
+}*/
 
 #search-button {
   padding:15px 10px 10px 10px;
