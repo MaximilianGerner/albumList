@@ -559,6 +559,7 @@ async function insertAlbum(json) {
 app.post("/api/rateAlbum", async (req, res) => {
 
     // Create some JSON data
+    removeRemember(req.body.albumId, req.body.userId);
     let response = rateAlbum(req.body);
 
     response.then(function (response) {
@@ -619,8 +620,6 @@ async function rememberAlbum(json) {
     try {
 
         console.log(json);
-
-        // TODO Check if already remembered, if so delete
 
         await conn.then(async function (conn) {
 
@@ -1140,3 +1139,91 @@ async function checkPassword(json) {
 }
 
 
+app.post("/api/removeRemember", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+        
+        const items = await removeRemember(req.body.albumId, req.body.userId);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
+
+
+async function removeRemember(albumId, userId) {
+
+    try {
+        
+        await conn.then(async function (conn) {
+
+            let sql = "DELETE FROM remember WHERE userId = '" + userId + "' " +
+                "AND albumId = '" + albumId + "';";
+
+            return conn.query(sql);
+
+        });
+
+
+        return "400";
+
+    } catch (err) {
+
+        console.log(err);
+        return "401";
+
+    }
+
+}
+
+
+
+
+app.post("/api/removeRecommend", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+        
+        const items = await removeRecommend(req.body.albumId, req.body.userId);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
+
+
+async function removeRecommend(albumId, userId) {
+
+    try {
+        
+        await conn.then(async function (conn) {
+
+            let sql = "DELETE FROM recommend WHERE recommendeeId = '" + userId + "' " +
+                "AND albumId = '" + albumId + "';";
+
+            return conn.query(sql);
+
+        });
+
+
+        return "400";
+
+    } catch (err) {
+
+        console.log(err);
+        return "401";
+
+    }
+
+}
