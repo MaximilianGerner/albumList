@@ -1245,41 +1245,54 @@ async function checkPassword(json) {
 // Update normalization
 const nodeCron = require('node-cron');
 
-nodeCron.schedule('* * * * *', async () => {
+nodeCron.schedule('* * 4 * * *', async () => {
 
-    let sql = "SELECT AVG(score) as averageScore, MAX(dateOfRating) " +
-        "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId;";
+    console.log("Updating normalization ...");
 
-    console.log(sql);
+    try {
 
-    let globalAverage = await conn.then(function (conn) {
-        return conn.query(sql);
-    })[0].averageScore;
+        let sql = "SELECT AVG(averageScore) AS averageUserAverageScore FROM " +
+            "(SELECT AVG(score) as averageScore, MAX(dateOfRating) " +
+            "FROM rating JOIN user ON user.id = userId GROUP BY userId) AS averageScores;";
 
-    console.log(globalAverage);
+        console.log(sql);
 
-    sql = "SELECT userId FROM user";
+        let globalAverage = (await conn.then(function (conn) {
+            return conn.query(sql);
+        }))[0].averageUserAverageScore;
 
-    let userIds = await conn.then(function (conn) {
-        return conn.query(sql)
-    });
+        sql = "SELECT id FROM user;";
 
-    for (let i = 1; i < res.length; i++) {
-        let sql = "SELECT AVG(score) AS averageScore FROM user JOIN " +
-            "JOIN " + (
-                "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
-            "ON currentRatings.userId = " + userIds[i] + ";";
-
-        consle.log(sql);
-
-        let userAverage = await conn.then(function (conn) {
+        let userIds = await conn.then(function (conn) {
             return conn.query(sql)
         });
 
-        console.log(userAverage);
+        for (let i = 1; i < userIds.length; i++) {
+            let sql = "SELECT AVG(score) AS averageScore FROM user " +
+                "JOIN " + (
+                    "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
+                    "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+                "ON currentRatings.userId = " + userIds[i].id + ";";
 
-        let normalization = userAverage / globalAverage;
 
+            let userAverage = (await conn.then(function (conn) {
+                return conn.query(sql)
+            }))[0].averageScore;
+
+            let normalization = globalAverage / userAverage;
+
+            sql = "UPDATE user SET normalization = " + normalization + " WHERE id = " + userIds[i].id + ";";
+
+            console.log(sql);
+
+            await conn.then(function (conn) {
+                return conn.query(sql)
+            });
+
+        }
+
+    } catch (err) {
+        console.log(err);
     }
+
 });
