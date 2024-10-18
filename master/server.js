@@ -544,6 +544,7 @@ async function insertAlbum(json) {
 app.post("/api/rateAlbum", async (req, res) => {
 
     // Create some JSON data
+    removeRemember(req.body.albumId, req.body.userId);
     let response = rateAlbum(req.body);
 
     response.then(function (response) {
@@ -604,8 +605,6 @@ async function rememberAlbum(json) {
     try {
 
         console.log(json);
-
-        // TODO Check if already remembered, if so delete
 
         await conn.then(async function (conn) {
 
@@ -809,42 +808,42 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
             "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
             ";"
 
-/*
-        let sql = "(SELECT album.id AS albumId, albumName, rating.score AS userRating, " +
-            "JSON_ARRAY(artistName) AS artists, " +
-            "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
-            "coverLink, releaseDate, genres, rating.dateOfRating AS dateOfRating, " +
-
-            // controversy
-            "IF(COUNT(DISTINCT otherRating.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) " +
-            "AS maxVariance FROM (SELECT VARIANCE(score) AS var " +
-            "FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
-
-            // average
-            "AVG( CASE WHEN album.id = rating.albumId THEN otherRating.score END) AS averageRating, " +
-
-            // fair average
-            "IF(COUNT(DISTINCT otherRating.userId) > 2, SUM(CASE WHEN album.id = otherRating.albumId " +
-            "THEN otherUser.normalization * " +
-            "otherRating.score END)/COUNT(otherRating.id), NULL) AS fairAverageRating " +
-
-
-            "FROM user " +
-            "JOIN rating ON user.id = userId " +
-            "JOIN album ON album.id = rating.albumId " +
-            "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
-            "JOIN artist ON artist.id = artistId " +
-            "JOIN rating AS otherRating ON otherRating.albumId = album.id " +
-            "JOIN user AS otherUser ON otherUser.id = otherRating.userId " +
-            "WHERE user.id = " + userId + " " +
-            "GROUP BY rating.albumId " +
-            "HAVING " + orderBy + " IS NOT NULL " +
-            "ORDER BY album.releaseDate ASC) " +
-            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
-            ";"
-
-
- */
+        /*
+                let sql = "(SELECT album.id AS albumId, albumName, rating.score AS userRating, " +
+                    "JSON_ARRAY(artistName) AS artists, " +
+                    "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
+                    "coverLink, releaseDate, genres, rating.dateOfRating AS dateOfRating, " +
+        
+                    // controversy
+                    "IF(COUNT(DISTINCT otherRating.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) " +
+                    "AS maxVariance FROM (SELECT VARIANCE(score) AS var " +
+                    "FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
+        
+                    // average
+                    "AVG( CASE WHEN album.id = rating.albumId THEN otherRating.score END) AS averageRating, " +
+        
+                    // fair average
+                    "IF(COUNT(DISTINCT otherRating.userId) > 2, SUM(CASE WHEN album.id = otherRating.albumId " +
+                    "THEN otherUser.normalization * " +
+                    "otherRating.score END)/COUNT(otherRating.id), NULL) AS fairAverageRating " +
+        
+        
+                    "FROM user " +
+                    "JOIN rating ON user.id = userId " +
+                    "JOIN album ON album.id = rating.albumId " +
+                    "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
+                    "JOIN artist ON artist.id = artistId " +
+                    "JOIN rating AS otherRating ON otherRating.albumId = album.id " +
+                    "JOIN user AS otherUser ON otherUser.id = otherRating.userId " +
+                    "WHERE user.id = " + userId + " " +
+                    "GROUP BY rating.albumId " +
+                    "HAVING " + orderBy + " IS NOT NULL " +
+                    "ORDER BY album.releaseDate ASC) " +
+                    "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
+                    ";"
+        
+        
+         */
 
         console.log(sql);
 
@@ -1133,13 +1132,94 @@ nodeCron.schedule('* * * * * *', async () => {
 
 
 
+}
+
+
+app.post("/api/removeRemember", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+        
+        const items = await removeRemember(req.body.albumId, req.body.userId);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
+
+
+async function removeRemember(albumId, userId) {
+
+    try {
+        
+        await conn.then(async function (conn) {
+
+            let sql = "DELETE FROM remember WHERE userId = '" + userId + "' " +
+                "AND albumId = '" + albumId + "';";
+
+            return conn.query(sql);
+
+        });
+
+
+        return "400";
+
+    } catch (err) {
+
+        console.log(err);
+        return "401";
+
+    }
+
+}
 
 
 
 
+app.post("/api/removeRecommend", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+        
+        const items = await removeRecommend(req.body.albumId, req.body.userId);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
 
 
+async function removeRecommend(albumId, userId) {
+
+    try {
+        
+        await conn.then(async function (conn) {
+
+            let sql = "DELETE FROM recommend WHERE recommendeeId = '" + userId + "' " +
+                "AND albumId = '" + albumId + "';";
+
+            return conn.query(sql);
+
+        });
 
 
+        return "400";
 
+    } catch (err) {
 
+        console.log(err);
+        return "401";
+
+    }
+
+}
