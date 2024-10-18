@@ -14,30 +14,57 @@
 <body>
   <h2>Login</h2>
 
-  <select name="users" id="users">
-    <% for(var i=1; i < users.length; i++) { %>
+  <form id="login-form">
+    <select name="users" id="users">
+      <% for(var i=1; i < users.length; i++) { %>
 
-      <option value="<%= users[i].id %>|<%= users[i].username %>">
-        <%= users[i].username %>
-      </option>
+        <option value="<%= users[i].id %>|<%= users[i].username %>">
+          <%= users[i].username %>
+        </option>
 
-    <% } %>
-  </select>
-  <button onclick="setCookies()">Login</button>
+        <% } %>
+    </select>
+
+    <input type="password" id="password" name="password" placeholder="Password">
+
+    <button type="submit" onclick="setCookies()">Login</button>
+  </form>
 
 
 
 
   <script>
     function setCookies() {
+
       let select = document.getElementById("users");
       let userId = select.value.split("|")[0];
       let userName = select.value.split("|")[1];
 
-      setCookie("userId", userId, 400);
-      setCookie("userName", userName, 400);
+      let password = document.getElementById("password").value;
 
-      window.location.replace("/");
+
+      fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ userId, password })
+      })
+        .then(response => response.json())
+        .then(function (json) {
+          console.log(json);
+
+          if (json.response) {
+            setCookie("userId", userId, 400);
+            setCookie("userName", userName, 400);
+
+            window.location.replace("/");
+          }
+          else {
+            alert("Wrong password!");
+          }
+
+        }).catch((err) => alert("Couldn't login! (" + err + ")"));
     }
 
 
@@ -47,6 +74,10 @@
       let expires = "expires=" + d.toUTCString();
       document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
     }
+
+    document.getElementById('login-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+    });
 
   </script>
 

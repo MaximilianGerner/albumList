@@ -43,7 +43,7 @@ cur = conn.cursor()
 
 amOfAlbums = 2290;
 
-with open('/home/max/sambashare/projects/albumList/sql/data.tsv', mode='r') as file:
+with open('/share/projects/albumList/sql/data.tsv', mode='r') as file:
     csvFile = csv.reader(file, delimiter="\t")
 
     cur.execute("DELETE FROM recommend")
