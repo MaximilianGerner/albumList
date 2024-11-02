@@ -1,3 +1,5 @@
+var mode = 0;
+
 let option1 = document.createElement('option');
 option1.setAttribute("value", "userRating");
 option1.innerHTML = "User Rating"
@@ -14,17 +16,145 @@ async function loadMoreContent() {
     const orderBy = document.getElementById("orderBy").value;
     const orderDir = document.getElementById("orderDir").value;
 
-    fetch("/api/loadUserAlbums?p=" + page + "&userId=" + userId + "&orderBy=" + orderBy + "&orderDir=" + orderDir)
-        .then(res => res.json())
-        .then(function (json) {
-            console.log(json);
+    if (mode == 0) {
+        fetch("/api/loadUserAlbums?p=" + ratingsPage + "&userId=" + userId + "&orderBy=" + orderBy + "&orderDir=" + orderDir)
+            .then(res => res.json())
+            .then(function (json) {
+                console.log(json);
 
-            json.forEach(album => {
-                document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, {album: album});
-            })
-        });
+                json.forEach(album => {
+                    document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+                })
+            });
+    }
+
+    else if (mode == 1) {
+        fetch("/api/loadUserRemembers?p=" + remembersPage + "&userId=" + userId + "&orderBy=" + orderBy + "&orderDir=" + orderDir)
+            .then(res => res.json())
+            .then(function (json) {
+                console.log(json);
+
+                json.forEach(album => {
+                    document.getElementById("remember-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+                })
+            });
+    }
+
+    else {
+        fetch("/api/loadUserRecommends?p=" + recommendsPage + "&userId=" + userId + "&orderBy=" + orderBy + "&orderDir=" + orderDir)
+            .then(res => res.json())
+            .then(function (json) {
+                console.log(json);
+
+                json.forEach(album => {
+                    document.getElementById("recommend-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+                })
+            });
+    }
+
+
 
 
     // Simulate network delay
     return new Promise(resolve => setTimeout(resolve, 1000));
+}
+
+
+let ratingsPage = 1;
+let remembersPage = 1;
+let recommendsPage = 1;
+
+let isLoading = false;
+
+window.onscroll = function () {
+    if (isLoading) return;
+
+    if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
+        isLoading = true;
+
+        console.log("You've reached the bottom of the page!");
+
+        if (mode == 0) {
+            ratingsPage++;
+        } else if (mode == 1) {
+            remembersPage++;
+        } else {
+            recommendsPage++;
+        }
+
+        loadMoreContent().then(() => {
+            isLoading = false;
+        });
+    }
+};
+
+displaymode(0);
+
+function displaymode(newMode) {
+
+    mode = newMode;
+
+    if (newMode == 0) {
+        document.getElementById("ratingsHead").style.color = "#EEEEEE";
+        document.getElementById("remembersHead").style.color = "#444444";
+        document.getElementById("recommendationsHead").style.color = "#444444";
+
+        document.getElementById("album-ul").style.display = "initial";
+        document.getElementById("remember-ul").style.display = "none";
+        document.getElementById("recommend-ul").style.display = "none";
+
+        option1.style.display = "initial";
+        option2.style.display = "initial";
+
+    } else if (newMode == 1) {
+        document.getElementById("ratingsHead").style.color = "#444444";
+        document.getElementById("remembersHead").style.color = "#EEEEEE";
+        document.getElementById("recommendationsHead").style.color = "#444444";
+
+        document.getElementById("album-ul").style.display = "none";
+        document.getElementById("remember-ul").style.display = "initial";
+        document.getElementById("recommend-ul").style.display = "none";
+
+        option1.style.display = "none";
+        option2.style.display = "none";
+
+        if (document.getElementById("remember-ul").innerHTML == "") {
+            loadMoreContent();
+        }
+    } else {
+        document.getElementById("ratingsHead").style.color = "#444444";
+        document.getElementById("remembersHead").style.color = "#444444";
+        document.getElementById("recommendationsHead").style.color = "#EEEEEE";
+
+        document.getElementById("album-ul").style.display = "none";
+        document.getElementById("remember-ul").style.display = "none";
+        document.getElementById("recommend-ul").style.display = "initial";
+
+        option1.style.display = "none";
+        option2.style.display = "none";
+
+        if (document.getElementById("recommend-ul").innerHTML == "") {
+            loadMoreContent();
+        }
+    }
+
+}
+
+
+function applyFilter() {
+
+    if (mode == 0) {
+        ratingsPage = 1;
+        var ul = document.getElementById('album-ul');
+    } else if (mode == 1) {
+        remembersPage = 1;
+        var ul = document.getElementById('remember-ul');
+    } else {
+        recommendsPage = 1;
+        var ul = document.getElementById('recommend-ul');
+    }    
+
+    ul.innerHTML = "";
+
+    loadMoreContent();
 }

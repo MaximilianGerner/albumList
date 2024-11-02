@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Album List - <%= artistData[0].artistName %>
+    </title>
+    <link rel="icon" type="image/x-icon" href="/components/logo.png">
+    <script src="/components/searchbar.js" type="application/javascript" defer></script>
+    <script src="/cookies_check.js" type="application/javascript"></script>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<searchbar-component></searchbar-component>
+
+
+<body>
+<h2><%= artistData[0].artistName%></h2>
+
+<img src=<%= artistData[0].coverLink %> width=200px height=200px>
+
+<p>Average Rating: <%= artistData[0].averageRating.toFixed(3) %></p>
+
+<p>Released Albums: <%= artistData[0].numberOfAlbums %></p>
+
+<p>Genres: <%= artistData[0].genres %></p>
+
+<p>Calculated Score: <%= artistData[0].calcScore.toFixed(3) %></p>
+
+<h3>Albums:</h3>
+
+
+
+<!-- This lists the released albums -->
+<script src="https://cdn.jsdelivr.net/npm/ejs@3.1.6/ejs.min.js"></script>
+<script>
+    var artistId = <%= artistData[0].artistId %>;
+    var albums = <%- JSON.stringify(albums) %>;
+</script>
+<script src="/components/albumList.js"></script>
+<script src=artist.js></script>
+
+</body>
+
+</html>

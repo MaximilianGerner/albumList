@@ -87,3 +87,6 @@ async function loadMoreContent() {
 albums.forEach((album) => {
     document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, {album: album});
 });
+
+
+

@@ -21,3 +21,25 @@ async function loadMoreContent() {
     // Simulate network delay
     return new Promise(resolve => setTimeout(resolve, 1000));
 }
+
+
+
+let page = 1;
+
+let isLoading = false;
+
+window.onscroll = function () {
+    if (isLoading) return;
+
+    if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
+        isLoading = true;
+
+        console.log("You've reached the bottom of the page!");
+
+        page++;
+
+        loadMoreContent().then(() => {
+            isLoading = false;
+        });
+    }
+};

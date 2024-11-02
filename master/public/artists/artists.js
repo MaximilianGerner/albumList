@@ -4,6 +4,7 @@ document.body.innerHTML += `
     <select id="orderBy">
         <option value="RAND()">Random</option>
         <option value="averageRating">Average Rating</option>
+        <option value="calcScore">Calculated Score</option>
         <option value="artistName">Artist Name</option>
     </select>
 
