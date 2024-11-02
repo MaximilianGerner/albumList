@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="/style.css">
+    <title>Artist List</title>
+    <link rel="icon" type="image/x-icon" href="/components/logo.png">
+    
+    <script src="/components/searchbar.js" type="text/javascript" defer></script>
+    <script src=/cookies_check.js></script>
+</head>
+
+<body>
+
+<searchbar-component></searchbar-component>
+
+
+<!-- This lists the albums -->
+<script src="https://cdn.jsdelivr.net/npm/ejs@3.1.6/ejs.min.js"></script>
+<script>
+    var artists = <%- JSON.stringify(artists) %>;
+</script>
+<script src="artists.js"></script>
+
+</body>
+
+</html>

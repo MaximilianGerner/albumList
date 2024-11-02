@@ -1318,3 +1318,53 @@ function getUsers() {
         return conn.query("SELECT * FROM user;");
     });
 }
+
+
+
+app.get("/artists", async (req, res) => {
+
+    let artists = getArtists(1, 40, "RAND()", "ASC");
+
+    artists.then(function (artists) {
+        console.log(artists);
+        res.render("artists/artists", { artists });
+    });
+});
+
+
+app.get("/api/loadArtists", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let artists = await getArtists(req.query.p, 40, req.query.orderBy, req.query.orderDir);
+
+        console.log(artists);
+
+        res.send(artists);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+
+});
+
+
+
+function getArtists(page, results, orderBy, orderDir) {
+
+    let sql = "SELECT artistName, AVG(score) * (2 - POWER(1.05, -COUNT(DISTINCT rating.id))) AS averageRating, " +
+        "genres, coverLink FROM artist " +
+        "JOIN albumToArtist ON albumToArtist.artistId = artist.id " +
+        "JOIN album ON album.id = albumToArtist.albumId " +
+        "JOIN rating ON rating.albumId = album.id " +
+        "GROUP BY artist.id " +
+        "ORDER BY " + orderBy + " " + orderDir + " " +
+        "LIMIT " + ((page - 1) * results) + ", " + results + ";";
+
+
+    return conn.then(function (conn) {
+        return conn.query(sql);
+    });
+}

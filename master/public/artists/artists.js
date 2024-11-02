@@ -1,0 +1,126 @@
+document.body.innerHTML += `
+
+<div class="filters">
+    <select id="orderBy">
+        <option value="RAND()">Random</option>
+        <option value="averageRating">Average Rating</option>
+        <option value="artistName">Artist Name</option>
+    </select>
+
+    <select id="orderDir">
+        <option value="DESC">Descending</option>
+        <option value="ASC">Ascending</option>
+    </select>
+
+    <button onclick="applyFilter()" id="apply">Apply</button>
+</div>
+
+<ul id="album-ul"></ul>
+`
+
+
+function applyFilter() {
+
+    page = 1;
+
+    const ul = document.getElementById('album-ul');
+
+    ul.innerHTML = "";
+
+    loadMoreContent();
+}
+
+
+var artistListItemTemplate =
+    `
+
+<li>
+    <div onclick="window.location.href='/artist/<%= artist.artistId %>';" class="listItemAlbum">
+
+        <div class="albumCover">
+            <div class="loader"></div>
+            <img src=<%= artist.coverLink %> onload="imageLoaded(this)" width=100px height=100px>
+        </div>
+
+        <ul class="albumData">
+            <div class="albumArtist">
+                <%= artist.artistName %>
+            </div>
+
+            <div class="ratings">
+
+                <div class="albumFairRating">
+                    <% if (artist.averageRating)  { %>
+                        <b><%= artist.averageRating.toFixed(2) %></b>
+                    <% } else { %>
+                        NA
+                    <% } %>
+                </div>
+
+            </div>
+
+            <div class="albumGenre">
+                <%= artist.genres %>
+            </div>
+        </ul>
+    </div>
+</li>
+        
+        `;
+
+
+function imageLoaded(img) {
+    img.classList.add('loaded');
+    img.previousElementSibling.style.display = 'none';
+}
+
+
+artists.forEach((artist) => {
+    document.getElementById("album-ul").innerHTML += ejs.render(artistListItemTemplate, { artist: artist });
+});
+
+
+let page = 1;
+
+let isLoading = false;
+
+window.onscroll = function () {
+    if (isLoading) return;
+
+    if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
+        isLoading = true;
+
+        console.log("You've reached the bottom of the page!");
+
+        page++;
+
+        loadMoreContent().then(() => {
+            isLoading = false;
+        });
+    }
+};
+
+
+
+
+async function loadMoreContent() {
+
+    const orderBy = document.getElementById("orderBy").value;
+    const orderDir = document.getElementById("orderDir").value;
+
+    fetch("/api/loadArtists?p=" + page + "&orderBy=" + orderBy + "&orderDir=" + orderDir)
+        .then(res => res.json())
+        .then(function (json) {
+            console.log(json);
+
+            json.forEach(artist => {
+
+                document.getElementById("album-ul").innerHTML += ejs.render(artistListItemTemplate, { artist: artist });
+
+            })
+        });
+
+
+    // Simulate network delay
+    return new Promise(resolve => setTimeout(resolve, 1000));
+}
