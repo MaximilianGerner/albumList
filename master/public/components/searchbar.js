@@ -1,3 +1,12 @@
+var link = document.createElement('link');
+link.rel = 'stylesheet';
+link.type = 'text/css';
+link.href = '/components/barstyle.css';
+
+document.getElementsByTagName('head')[0].appendChild(link);
+
+
+
 class Searchbar extends HTMLElement {
     constructor() {
         super();
@@ -6,12 +15,6 @@ class Searchbar extends HTMLElement {
 
     connectedCallback() {
         this.innerHTML = `
-
-<style>
-
-
-
-</style>
 
 <div id="search-form">
     <a href="/" id="home-button"><img src="/components/logo.png" height=100% width=100%></a>
@@ -77,10 +80,8 @@ function appendMoreResults(query, searchPage) {
 
             json.forEach(album => {
 
-                let li = document.createElement('li');
-
                 let a = document.createElement('a');
-                a.setAttribute("class", "search-result");
+                a.setAttribute("class", "searchResult");
 
                 if (album.internal_src) {
                     a.setAttribute("href", "/album/" + album.albumId);
@@ -89,15 +90,15 @@ function appendMoreResults(query, searchPage) {
                 }
 
 
-                const albumTitle = document.createElement("p");
+                const albumTitle = document.createElement("div");
                 albumTitle.innerHTML = album.albumName;
-                albumTitle.setAttribute("class", "albumTitle");
+                albumTitle.setAttribute("class", "searchAlbumTitle");
 
                 a.appendChild(albumTitle);
 
-                const albumArtist = document.createElement("p");
+                const albumArtist = document.createElement("div");
                 albumArtist.innerHTML = album.artists[0];
-                albumArtist.setAttribute("class", "albumArtist");
+                albumArtist.setAttribute("class", "searchAlbumArtist");
 
                 a.appendChild(albumArtist);
 
@@ -112,9 +113,7 @@ function appendMoreResults(query, searchPage) {
                 a.appendChild(albumTitle);
                 a.appendChild(albumArtist);
 
-                li.appendChild(a);
-
-                ul.appendChild(li);
+                ul.appendChild(a);
 
             })
             

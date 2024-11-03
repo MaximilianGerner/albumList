@@ -661,9 +661,11 @@ app.get("/api/searchAlbum", async (req, res) => {
 
 async function searchAlbums(query, page) {
 
+    const numOfAlbums = 5;
+
     try {
 
-        let all_items = await conn.then(async function (conn) {
+        let allItems = await conn.then(async function (conn) {
 
             let sql =
                 "SELECT albumName, coverLink, albumId, albumToArtist.id, " +
@@ -677,7 +679,7 @@ async function searchAlbums(query, page) {
                 // "OR levenshtein(artistName, '%" + query + "%') <= 1 " +
                 "OR SOUNDEX(albumName) = SOUNDEX('%" + query + "%') " +
                 "OR SOUNDEX(artistName) = SOUNDEX('%" + query + "%') " +
-                "OR albumName LIKE '" + query + "%' " +
+                "OR albumName LIKE '%" + query + "%' " +
                 // "OR artistName LIKE '%" + query + "%' " +
                 "GROUP BY albumId " +
                 // "LIMIT " + 5 * page + ", 5" +
@@ -688,7 +690,7 @@ async function searchAlbums(query, page) {
             return conn.query(sql);
         });
 
-        let selection = all_items.slice(5 * page, 5 * (page + 1));
+        let selection = allItems.slice(numOfAlbums * page, numOfAlbums * (Number(page) + 1));
 
         console.log(selection);
 
@@ -696,14 +698,14 @@ async function searchAlbums(query, page) {
             album.internal_src = true;
         })
 
-        if (selection.length < 5) {
+        if (selection.length < numOfAlbums) {
             // fetch rest from spotify, mark them as from spotify
 
             let offset = 0;
-            let limit = 5 - selection.length;
+            let limit = numOfAlbums - selection.length;
 
-            if (page * 5 > all_items.length) {
-                offset = page * 5 - all_items.length;
+            if (page * numOfAlbums > allItems.length) {
+                offset = page * numOfAlbums - allItems.length;
             }
 
 
