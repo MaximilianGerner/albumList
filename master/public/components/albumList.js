@@ -2,7 +2,7 @@ document.body.innerHTML += `
 
 <div class="filters">
     <select id="orderBy">
-            <option value="RAND()">Random</option>
+            <option value="RAND(` + seed + `)">Random</option>
         <option value="averageRating">Average Rating</option>
         <option value="fairAverageRating">Fair Average Rating</option>
         <option value="releaseDate">Release Date</option>
@@ -101,7 +101,26 @@ function imageLoaded(img) {
 
 
 albums.forEach((album) => {
-    document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, {album: album});
+    document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
 });
 
 
+window.onscroll = function () {
+
+    if (isLoading) return;
+
+    scrollFunction();
+
+    if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
+        
+        isLoading = true;
+
+        console.log("You've reached the bottom of the page!");
+
+        page++;
+
+        loadMoreContent().then(() => {
+            isLoading = false;
+        });
+    }
+};

@@ -31,6 +31,9 @@
     <p>Variance: <%= user[0].variance.toFixed(3) %>
     </p>
 
+    <p>Number of new ratings in the last two weeks: <%= user[0].activity %>
+    </p>
+
     <div id="heads">
 
         <div id="ratingsHead" onclick="displaymode(0);">Ratings</div>
@@ -46,6 +49,7 @@
     <script>
         var userId = <%= user[0].id %>;
         var albums = <%- JSON.stringify(ratedAlbums) %>;
+        var seed = <%= seed %>;
     </script>
     <script src="/components/albumList.js"></script>
 

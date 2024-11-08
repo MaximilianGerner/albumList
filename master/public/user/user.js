@@ -67,6 +67,8 @@ let recommendsPage = 1;
 let isLoading = false;
 
 window.onscroll = function () {
+    scrollFunction();
+
     if (isLoading) return;
 
     if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
@@ -99,7 +101,7 @@ function displaymode(newMode) {
         document.getElementById("remembersHead").style.color = "#444444";
         document.getElementById("recommendationsHead").style.color = "#444444";
 
-        document.getElementById("album-ul").style.display = "initial";
+        document.getElementById("album-ul").style.display = "block";
         document.getElementById("remember-ul").style.display = "none";
         document.getElementById("recommend-ul").style.display = "none";
 
@@ -112,7 +114,7 @@ function displaymode(newMode) {
         document.getElementById("recommendationsHead").style.color = "#444444";
 
         document.getElementById("album-ul").style.display = "none";
-        document.getElementById("remember-ul").style.display = "initial";
+        document.getElementById("remember-ul").style.display = "block";
         document.getElementById("recommend-ul").style.display = "none";
 
         option1.style.display = "none";
@@ -128,7 +130,7 @@ function displaymode(newMode) {
 
         document.getElementById("album-ul").style.display = "none";
         document.getElementById("remember-ul").style.display = "none";
-        document.getElementById("recommend-ul").style.display = "initial";
+        document.getElementById("recommend-ul").style.display = "block";
 
         option1.style.display = "none";
         option2.style.display = "none";

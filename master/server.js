@@ -50,17 +50,19 @@ app.set('views', path + '/public');
 
 app.get("", (req, res) => {
 
+    let seed = getRandomSeed() * randomizer;
+
     let page = 1;
 
     if (req.query.page) {
         page = req.query.page;
     }
 
-    const items = getQuery(page, 40, "RAND()", "ASC");
+    const items = getQuery(page, 40, "RAND(" + seed + ")", "ASC");
 
     items.then(function (items) {
         //console.log(items);
-        res.render("index", { page, items });
+        res.render("index", { page, items, seed });
     });
 });
 
@@ -198,15 +200,20 @@ app.get("/login", (req, res) => {
 
 app.get("/user/:userId", async (req, res) => {
 
+
+
     try {
+
+        let seed = getRandomSeed() * randomizer;
+
         const user = await getUserData(req.params.userId);
-        const ratedAlbums = await getUserRatings(req.params.userId, 1, 40, "RAND()", "ASC");
+        const ratedAlbums = await getUserRatings(req.params.userId, 1, 40, "RAND(" + seed + ")", "ASC");
         // const rememberedAlbums = getRememberedAlbums(req.params.userId);
 
         console.log(user);
         console.log(ratedAlbums);
-        
-        res.render("user/user", { user, ratedAlbums });
+
+        res.render("user/user", { user, ratedAlbums, seed });
 
     } catch (err) {
         console.log(err);
@@ -754,12 +761,18 @@ async function getUserData(userId) {
     try {
 
         let sql = "SELECT user.id AS id, userName, " +
-            "AVG(score) AS averageRating, COUNT(DISTINCT album.id) AS numberOfRatings, VARIANCE(score) AS variance " +
+            "AVG(currentRatings.score) AS averageRating, COUNT(DISTINCT currentRatings.id) AS numberOfRatings, " +
+            "VARIANCE(currentRatings.score) AS variance, COUNT(DISTINCT firstRatings.id) AS activity " +
             "FROM user " +
-            "JOIN rating ON user.id = userId " +
-            "JOIN album ON album.id = rating.albumId " +
-            "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
-            "JOIN artist ON artist.id = artistId " +
+            "JOIN " + (
+                "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
+                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+            "ON currentRatings.userId = user.id " +
+            "JOIN " + (
+                "(SELECT score, MIN(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
+                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId HAVING date >= DATE_SUB(NOW(), INTERVAL 2 WEEK) " +
+                ") firstRatings ") +
+            "ON firstRatings.userId = user.id " +
             "WHERE user.id = " + userId + " " +
             "GROUP BY user.id " +
             ";"
@@ -1205,7 +1218,7 @@ async function checkPassword(json) {
 
 
 
-
+var randomizer = getRandomSeed();
 
 
 // Update normalization
@@ -1213,6 +1226,8 @@ const nodeCron = require('node-cron');
 const { get } = require('http');
 
 nodeCron.schedule('* * 4 * * *', async () => {
+
+    randomizer = getRandomSeed();
 
     console.log("Updating normalization ...");
 
@@ -1289,11 +1304,13 @@ function getUsers() {
 
 app.get("/artists", async (req, res) => {
 
-    let artists = getArtists(1, 40, "RAND()", "ASC");
+    let seed = getRandomSeed() * randomizer;
+
+    let artists = getArtists(1, 40, "RAND(" + seed + ")", "ASC");
 
     artists.then(function (artists) {
         console.log(artists);
-        res.render("artists/artists", { artists });
+        res.render("artists/artists", { artists, seed });
     });
 });
 
@@ -1343,17 +1360,19 @@ function getArtists(page, results, orderBy, orderDir) {
 
 app.get("/artist/:artistId", async (req, res) => {
 
+    let seed = getRandomSeed() * randomizer;
+
     let artistId = req.params.artistId;
 
     let artistData = getArtistData(artistId);
 
-    let albums = getArtistAlbums(artistId, 1, 40, "RAND()", "ASC");
+    let albums = getArtistAlbums(artistId, 1, 40, "RAND(" + seed + ")", "ASC");
 
     artistData.then(function (artistData) {
 
         albums.then(function (albums) {
             console.log(albums);
-            res.render("artist/artist", { artistData, albums });
+            res.render("artist/artist", { artistData, albums, seed });
         });
     });
 });
@@ -1407,7 +1426,7 @@ app.get("/api/loadArtistAlbums", async (req, res) => {
 function getArtistAlbums(artistId, page, results, orderBy, orderDir) {
 
 
-        let sql =
+    let sql =
         "(SELECT sq.albumId, sq.albumName, " +
         "sq.artists, sq.artistIds, sq.coverLink, sq.releaseDate, sq.genres, sq.controversy, " +
         "sq.fairAverageRating, sq.averageRating " +
@@ -1530,9 +1549,10 @@ async function getUserRemembers(userId, page, results, orderBy, orderDir) {
             "JOIN remember ON remember.albumId = sq.albumId " +
 
             "WHERE remember.userId = " + userId + " " +
+            "GROUP BY sq.albumId " +
             "HAVING " + orderBy + " IS NOT NULL " +
             "ORDER BY sq.releaseDate ASC) " +
-            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
+            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results + " " +
             ";"
 
         console.log(sql);
@@ -1618,9 +1638,10 @@ async function getUserRecommends(userId, page, results, orderBy, orderDir) {
             "JOIN recommend ON recommend.albumId = sq.albumId " +
 
             "WHERE recommend.recommendeeId = " + userId + " " +
+            "GROUP BY sq.albumId " +
             "HAVING " + orderBy + " IS NOT NULL " +
             "ORDER BY sq.releaseDate ASC) " +
-            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
+            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results + " " +
             ";"
 
         console.log(sql);
@@ -1634,4 +1655,10 @@ async function getUserRecommends(userId, page, results, orderBy, orderDir) {
         return null;
     }
 
+}
+
+
+
+function getRandomSeed() {
+    return Math.floor(Math.random() * 100);
 }

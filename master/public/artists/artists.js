@@ -2,7 +2,7 @@ document.body.innerHTML += `
 
 <div class="filters">
     <select id="orderBy">
-        <option value="RAND()">Random</option>
+        <option value="RAND(` + seed + `)">Random</option>
         <option value="averageRating">Average Rating</option>
         <option value="calcScore">Calculated Score</option>
         <option value="artistName">Artist Name</option>
@@ -85,15 +85,22 @@ let page = 1;
 
 let isLoading = false;
 
+
+
 window.onscroll = function () {
+
     if (isLoading) return;
 
+    scrollFunction();
+
     if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
+
         isLoading = true;
 
         console.log("You've reached the bottom of the page!");
 
         page++;
+        topBtn.style.display = "block";
 
         loadMoreContent().then(() => {
             isLoading = false;
@@ -109,7 +116,7 @@ async function loadMoreContent() {
     const orderBy = document.getElementById("orderBy").value;
     const orderDir = document.getElementById("orderDir").value;
 
-    fetch("/api/loadArtists?p=" + page + "&orderBy=" + orderBy + "&orderDir=" + orderDir)
+    fetch("/api/loadArtists?p=" + page + "&orderBy=" + orderBy + "&orderDir=" + orderDir + "&seed=" + seed)
         .then(res => res.json())
         .then(function (json) {
             console.log(json);
