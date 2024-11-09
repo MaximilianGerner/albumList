@@ -6,6 +6,28 @@ link.href = '/components/barstyle.css';
 document.getElementsByTagName('head')[0].appendChild(link);
 
 
+assignColors();
+
+function assignColors() {
+    Array.from(document.getElementsByClassName("score")).forEach(element => {
+        const value = parseFloat(element.innerHTML.replace(/[()]/g, ''));
+        const red = Math.max(0, 255 - (value * 25.5));
+        const green = Math.min(255, value * 18);
+        element.style.backgroundColor = `rgb(${red}, ${green}, 0)`;
+    });
+}
+
+
+
+function logout() {
+    document.cookie = "userId=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
+    document.cookie = "userName=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
+
+}
+
+
+
+
 
 class Searchbar extends HTMLElement {
     constructor() {
@@ -39,6 +61,7 @@ class Searchbar extends HTMLElement {
         <li><a href="/users">Users</a></li>
         <li><a href="/logs">Logs</a></li>
         <li><a href="/stats">Statistics</a></li>
+        <li><a href="/login" onclick="logout()">Logout</a></li>
     </ul>
 </div>
 
@@ -116,7 +139,7 @@ function appendMoreResults(query, searchPage) {
                 ul.appendChild(a);
 
             })
-            
+
 
             let moreBut = document.getElementById("moreBut");
             moreBut.setAttribute("onclick", "appendMoreResults('" + query + "', " + (searchPage + 1) + ")");
@@ -173,110 +196,110 @@ function editAlbum(id) {
             }).then(response => response.json()).then(async function (json) {
 
 
-            const coverArtInput = document.createElement("input");
-            coverArtInput.setAttribute("name", "coverArtInput");
-            coverArtInput.setAttribute("value", json.images[1].url);
-            coverArtInput.setAttribute("onchange",
-                "document.getElementById('coverArt').setAttribute('src', this.value)");
-            form.appendChild(coverArtInput);
+                const coverArtInput = document.createElement("input");
+                coverArtInput.setAttribute("name", "coverArtInput");
+                coverArtInput.setAttribute("value", json.images[1].url);
+                coverArtInput.setAttribute("onchange",
+                    "document.getElementById('coverArt').setAttribute('src', this.value)");
+                form.appendChild(coverArtInput);
 
-            const coverArt = document.createElement("img");
-            coverArt.setAttribute("id", "coverArt");
-            coverArt.setAttribute("src", json.images[1].url);
-            form.appendChild(coverArt);
-
-
-            const nameInput = document.createElement("input");
-            nameInput.setAttribute("name", "nameInput");
-            nameInput.setAttribute("type", "text");
-            nameInput.setAttribute("value", json.name);
-            form.appendChild(nameInput);
+                const coverArt = document.createElement("img");
+                coverArt.setAttribute("id", "coverArt");
+                coverArt.setAttribute("src", json.images[1].url);
+                form.appendChild(coverArt);
 
 
-            const artistsList = document.createElement("ul");
-            artistsList.setAttribute("name", "artistsList");
-            artistsList.setAttribute("id", "artistsList")
-            for (let i = 0; i < json.artists.length; i++) {
-                let artistInput = document.createElement("input");
-                artistInput.setAttribute("name", "artistInput" + i);
-                artistInput.setAttribute("type", "text");
-                artistInput.setAttribute("value", json.artists[i].name);
-                artistsList.appendChild(artistInput);
-            }
-            form.appendChild(artistsList);
+                const nameInput = document.createElement("input");
+                nameInput.setAttribute("name", "nameInput");
+                nameInput.setAttribute("type", "text");
+                nameInput.setAttribute("value", json.name);
+                form.appendChild(nameInput);
 
 
-            const releaseDateInput = document.createElement("input");
-            releaseDateInput.setAttribute("name", "releaseDateInput");
-            releaseDateInput.setAttribute("type", "date");
-            releaseDateInput.setAttribute("value", json["release_date"]);
-            form.appendChild(releaseDateInput);
+                const artistsList = document.createElement("ul");
+                artistsList.setAttribute("name", "artistsList");
+                artistsList.setAttribute("id", "artistsList")
+                for (let i = 0; i < json.artists.length; i++) {
+                    let artistInput = document.createElement("input");
+                    artistInput.setAttribute("name", "artistInput" + i);
+                    artistInput.setAttribute("type", "text");
+                    artistInput.setAttribute("value", json.artists[i].name);
+                    artistsList.appendChild(artistInput);
+                }
+                form.appendChild(artistsList);
 
 
-            await fetch("/api/getAccessToken")
-                .then(response => response.text())
-                .then(async function (token) {
-                    await fetch("https://api.spotify.com/v1/artists/" + json.artists[0].id,
-                        {
-                            method: 'GET', headers: {
-                                "Content-Type": "application/json",
-                                "Authorization": "Bearer " + token
-                            }
-                        })
-                        .then(response => response.json())
-                        .then(function (json) {
+                const releaseDateInput = document.createElement("input");
+                releaseDateInput.setAttribute("name", "releaseDateInput");
+                releaseDateInput.setAttribute("type", "date");
+                releaseDateInput.setAttribute("value", json["release_date"]);
+                form.appendChild(releaseDateInput);
 
-                            let genres = "";
-                            if (json.genres.length > 0) {
-                                genres = json.genres[0];
 
-                                for (let i = 1; i < json.genres.length; i++) {
-                                    genres += ", " + json.genres[i];
+                await fetch("/api/getAccessToken")
+                    .then(response => response.text())
+                    .then(async function (token) {
+                        await fetch("https://api.spotify.com/v1/artists/" + json.artists[0].id,
+                            {
+                                method: 'GET', headers: {
+                                    "Content-Type": "application/json",
+                                    "Authorization": "Bearer " + token
                                 }
-                            }
+                            })
+                            .then(response => response.json())
+                            .then(function (json) {
 
-                            const genresInput = document.createElement("input");
-                            genresInput.setAttribute("name", "genresInput");
-                            genresInput.setAttribute("type", "text");
-                            genresInput.setAttribute("placeholder", "genres");
-                            genresInput.setAttribute("value", genres);
-                            form.appendChild(genresInput);
+                                let genres = "";
+                                if (json.genres.length > 0) {
+                                    genres = json.genres[0];
 
-                        })
-                });
+                                    for (let i = 1; i < json.genres.length; i++) {
+                                        genres += ", " + json.genres[i];
+                                    }
+                                }
 
-            const ratingInput = document.createElement("input");
-            ratingInput.setAttribute("name", "ratingInput");
-            ratingInput.setAttribute("type", "number");
-            ratingInput.setAttribute("step", "0.1");
-            ratingInput.setAttribute("placeholder", "rating");
-            ratingInput.setAttribute("max", "10");
-            ratingInput.setAttribute("min", "0");
-            ratingInput.autofocus = true;
-            form.appendChild(ratingInput);
+                                const genresInput = document.createElement("input");
+                                genresInput.setAttribute("name", "genresInput");
+                                genresInput.setAttribute("type", "text");
+                                genresInput.setAttribute("placeholder", "genres");
+                                genresInput.setAttribute("value", genres);
+                                form.appendChild(genresInput);
 
+                            })
+                    });
 
-            const rememberCheck = document.createElement("input");
-            rememberCheck.setAttribute("name", "rememberCheck");
-            rememberCheck.setAttribute("id", "rememberCheck");
-            rememberCheck.setAttribute("type", "checkbox");
-            form.appendChild(rememberCheck);
-
-            const rememberLabel = document.createElement("label");
-            rememberLabel.setAttribute("for", "rememberCheck");
-            rememberLabel.innerHTML = "remember";
-            form.appendChild(rememberLabel);
+                const ratingInput = document.createElement("input");
+                ratingInput.setAttribute("name", "ratingInput");
+                ratingInput.setAttribute("type", "number");
+                ratingInput.setAttribute("step", "0.1");
+                ratingInput.setAttribute("placeholder", "rating");
+                ratingInput.setAttribute("max", "10");
+                ratingInput.setAttribute("min", "0");
+                ratingInput.autofocus = true;
+                form.appendChild(ratingInput);
 
 
-            const addButton = document.createElement("button");
-            addButton.setAttribute("type", "submit");
-            addButton.innerHTML = "Add";
-            form.appendChild(addButton);
+                const rememberCheck = document.createElement("input");
+                rememberCheck.setAttribute("name", "rememberCheck");
+                rememberCheck.setAttribute("id", "rememberCheck");
+                rememberCheck.setAttribute("type", "checkbox");
+                form.appendChild(rememberCheck);
 
-            const hr = document.createElement("hr");
-            form.appendChild(hr);
+                const rememberLabel = document.createElement("label");
+                rememberLabel.setAttribute("for", "rememberCheck");
+                rememberLabel.innerHTML = "remember";
+                form.appendChild(rememberLabel);
 
-        })
+
+                const addButton = document.createElement("button");
+                addButton.setAttribute("type", "submit");
+                addButton.innerHTML = "Add";
+                form.appendChild(addButton);
+
+                const hr = document.createElement("hr");
+                form.appendChild(hr);
+
+            })
     });
 
 

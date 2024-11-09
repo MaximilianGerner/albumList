@@ -1,7 +1,12 @@
+if (userId == 0) {
+    document.getElementById("forms").style.display = "none";
+}
+
+
 var userId = getCookie("userId");
 
 function rate() {
-    let rating = document.getElementById("rating").value;
+    let rating = document.getElementById("rateInput").value;
 
     if (rating < 0 || rating > 10 || (rating * 10) % 1 != 0) {
         alert("Invalid rating!");
@@ -29,7 +34,7 @@ function rate() {
             .then(response => response.json())
             .then(function (json) {
                 console.log(json);
-                document.getElementById("rating").setAttribute("value", "");
+                document.getElementById("rateInput").setAttribute("value", "");
             }).catch((err) => alert("Couldn't upload rating! (" + err + ")"));
     }
 }
@@ -64,7 +69,13 @@ function remember() {
 
 document.getElementById('recommendForm').addEventListener('submit', function (event) {
     event.preventDefault();
+
+    recommend();
+
+    window.location.reload();
 });
+
+document.getElementsByTagName("option")[userId - 2].setAttribute("selected", "true");
 
 function recommend() {
 

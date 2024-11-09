@@ -74,18 +74,15 @@
           },
           body: JSON.stringify({ userId, password })
         })
-          .then(response => response.json())
-          .then(function (json) {
-            console.log(json);
+          .then(response => response.text())
+          .then(function (response) {
 
-            if (json.response) {
+            if (response) {
               setCookie("userId", userId, 400);
               setCookie("userName", userName, 400);
+              setCookie("sessionToken", response, 400);
 
               window.location.replace("/");
-            }
-            else {
-              alert("Wrong password!");
             }
 
           }).catch((err) => alert("Couldn't login! (" + err + ")"));

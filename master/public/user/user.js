@@ -24,6 +24,7 @@ async function loadMoreContent() {
 
                 json.forEach(album => {
                     document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+
                 })
             });
     }
@@ -52,11 +53,6 @@ async function loadMoreContent() {
             });
     }
 
-
-
-
-    // Simulate network delay
-    return new Promise(resolve => setTimeout(resolve, 1000));
 }
 
 
@@ -69,9 +65,7 @@ let isLoading = false;
 window.onscroll = function () {
     scrollFunction();
 
-    if (isLoading) return;
-
-    if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
+    if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight && !isLoading) {
         isLoading = true;
 
         console.log("You've reached the bottom of the page!");
@@ -86,7 +80,11 @@ window.onscroll = function () {
 
         loadMoreContent().then(() => {
             isLoading = false;
+            assignColors();
         });
+
+        // Simulate network delay
+        return new Promise(resolve => setTimeout(resolve, 1000));
     }
 };
 
@@ -121,7 +119,9 @@ function displaymode(newMode) {
         option2.style.display = "none";
 
         if (document.getElementById("remember-ul").innerHTML == "") {
-            loadMoreContent();
+            loadMoreContent().then(() => {
+                assignColors();
+            });
         }
     } else {
         document.getElementById("ratingsHead").style.color = "#444444";
@@ -136,7 +136,9 @@ function displaymode(newMode) {
         option2.style.display = "none";
 
         if (document.getElementById("recommend-ul").innerHTML == "") {
-            loadMoreContent();
+            loadMoreContent().then(() => {
+                assignColors();
+            });
         }
     }
 
@@ -154,7 +156,7 @@ function applyFilter() {
     } else {
         recommendsPage = 1;
         var ul = document.getElementById('recommend-ul');
-    }    
+    }
 
     ul.innerHTML = "";
 

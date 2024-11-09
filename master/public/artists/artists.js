@@ -28,7 +28,9 @@ function applyFilter() {
 
     ul.innerHTML = "";
 
-    loadMoreContent();
+    loadMoreContent().then(() => {
+        assignColors();
+    });
 }
 
 
@@ -50,9 +52,9 @@ var artistListItemTemplate =
 
             <div class="ratings">
 
-                <div class="albumFairRating">
+                <div class="albumFairRating score">
                     <% if (artist.averageRating)  { %>
-                        <b><%= artist.averageRating.toFixed(2) %></b>
+                        <%= artist.averageRating.toFixed(2) %>
                     <% } else { %>
                         NA
                     <% } %>
@@ -104,6 +106,7 @@ window.onscroll = function () {
 
         loadMoreContent().then(() => {
             isLoading = false;
+            assignColors();
         });
     }
 };

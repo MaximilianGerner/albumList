@@ -317,15 +317,31 @@ async function getAlbumData(albumId) {
 async function getNewestAlbumRatings(albumId) {
 
     try {
+        /*
+                let sql = "SELECT album.id, score, dateOfRating, userName, userId " +
+                    "FROM album " +
+                    "JOIN rating ON album.id = albumId " +
+                    "JOIN user ON user.id = userId " +
+                    "WHERE album.id = " + albumId + " " +
+                    "AND rating.id IN (SELECT id FROM rating WHERE dateOfRating = MAX(dateOfRating) GROUP BY albumId, userid)" +
+                    "ORDER BY dateOfRating DESC;"
+        
+                    */
 
-        let sql = "SELECT album.id, score, dateOfRating, userName, userId " +
-            "FROM album " +
-            "JOIN rating ON album.id = albumId " +
-            "JOIN user ON user.id = userId " +
-            "WHERE album.id = " + albumId + " " +
-            "AND dateOfRating IN (SELECT MAX(dateOfRating) FROM rating WHERE albumId = " + albumId + " AND userid" +
-            " = user.id)" +
-            "ORDER BY dateOfRating DESC;"
+
+        let sql = `
+                SELECT r.score AS score, r.dateOfRating AS dateOfRating, r.albumId AS albumId, userName, r.userId
+                FROM rating r
+                JOIN (
+                    SELECT albumId, userid, MAX(dateOfRating) AS maxDate
+                    FROM rating
+                    GROUP BY albumId, userid
+                ) sub
+                ON r.albumId = sub.albumId AND r.userid = sub.userid AND r.dateOfRating = sub.maxDate
+                JOIN user ON r.userid = user.id
+                WHERE r.albumId = ${albumId}
+                ORDER BY r.dateOfRating DESC;
+            `;
 
         console.log(sql);
 
@@ -565,6 +581,8 @@ async function insertAlbum(json) {
 
 
 app.post("/api/rateAlbum", async (req, res) => {
+
+    console.log(req.body);
 
     // Create some JSON data
     removeRemember(req.body.albumId, req.body.userId);
@@ -898,12 +916,26 @@ async function recommendAlbum(json) {
 
         // TODO Check if already recommended, if so delete
 
+
+
         await conn.then(async function (conn) {
 
-            let sql = "INSERT INTO recommend (recommenderId, recommendeeId, albumId) " +
-                "VALUES (" + json.recommenderId + ", " + json.recommendeeId + ", " + json.albumId + ");";
+            let sql = "SELECT * FROM recommend WHERE recommenderId = " + json.recommenderId + " AND recommendeeId = " + json.recommendeeId + " AND albumId = " + json.albumId + ";";
 
-            return conn.query(sql);
+            if ((await conn.query(sql)).length > 0) {
+
+                let sql = "DELETE FROM recommend WHERE recommenderId = " + json.recommenderId + " AND recommendeeId = " + json.recommendeeId + " AND albumId = " + json.albumId + ";";
+
+                return conn.query(sql);
+
+            }
+            else {
+
+                let sql = "INSERT INTO recommend (recommenderId, recommendeeId, albumId) " +
+                    "VALUES (" + json.recommenderId + ", " + json.recommendeeId + ", " + json.albumId + ");";
+
+                return conn.query(sql);
+            }
 
         });
 
@@ -1182,13 +1214,24 @@ async function removeRecommend(albumId, userId) {
 
 app.post("/api/login", (req, res) => {
 
-    const response = checkPassword(req.body);
+    if (checkPassword(req.body)) {
 
-    response.then(function (response) {
-        console.log(JSON.stringify({ response }));
+        const sessionToken = encrypt(req.body.userId);
+
         res.setHeader("Content-Type", "text/plain");
-        res.send(JSON.stringify({ response }));
-    });
+        res.status(200);
+        res.send(sessionToken);
+    }
+
+    
+    else {
+        console.log("Access denied for " + req.body.userId);
+
+        res.setHeader("Content-Type", "text/plain");
+        res.status(401);
+        res.send("Wrong password");
+    }
+
 });
 
 
@@ -1661,4 +1704,23 @@ async function getUserRecommends(userId, page, results, orderBy, orderDir) {
 
 function getRandomSeed() {
     return Math.floor(Math.random() * 100);
+}
+
+const NodeRSA = require('node-rsa');
+const encryptor = new NodeRSA(process.env.RSA_PUB);
+const decryptor = new NodeRSA(process.env.RSA_PRIV);
+
+function encrypt(userId) {
+
+    // Encrypt a string using the public key
+    const encrypted = encryptor.encrypt(userId, 'base64');
+    console.log("Encrypted: " + encrypted);
+    return encrypted;
+
+}
+
+function decrypt(encrypted, userId) {
+
+    return decryptor.decrypt(encrypted, 'utf8') == userId;
+
 }

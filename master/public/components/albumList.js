@@ -58,7 +58,10 @@ function applyFilter() {
 
     ul.innerHTML = "";
 
-    loadMoreContent();
+    loadMoreContent().then(() => {
+        assignColors();
+    });
+
 }
 //<img src="www.gogole.comasdf" onload="imageLoaded(this)" width=100px height=100px>
 
@@ -89,9 +92,9 @@ var albumListItemTemplate =
 
                 
                     <% if (album.fairAverageRating)  { %>
-                        <div class="albumFairRating"><b><%= album.fairAverageRating.toFixed(2) %></b>
+                        <div class="albumFairRating score"><%= album.fairAverageRating.toFixed(2) %>
                     <% } else if (album.averageRating) { %>
-                        <div class="albumRating">(<%= album.averageRating.toFixed(2) %>)
+                        <div class="albumRating score">(<%= album.averageRating.toFixed(2) %>)
                     <% } else { %>
                         NA
                     <% } %>
@@ -99,7 +102,7 @@ var albumListItemTemplate =
                 
                 
                 <% if (album.userRating) { %>
-                    <div class="userRating">
+                    <div class="userRating score">
                         <%= album.userRating.toFixed(1) %>
                     </div>
                 <% } %>
@@ -138,6 +141,7 @@ window.onscroll = function () {
     scrollFunction();
 
     if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
+
         
         isLoading = true;
 
@@ -147,6 +151,11 @@ window.onscroll = function () {
 
         loadMoreContent().then(() => {
             isLoading = false;
+            assignColors();
         });
+        
+        // Simulate network delay
+        return new Promise(resolve => setTimeout(resolve, 1000));
+        
     }
 };
