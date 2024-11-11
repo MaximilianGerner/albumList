@@ -12,7 +12,7 @@
 
     margin-top: 30px;
 
-    width: fit-content;
+    width: 40%;
 
 
     display: flex;
@@ -21,6 +21,13 @@
     align-items: center;
 
     background-color: #222222;
+}
+
+@media (max-width: 600px) {
+    #albumDetail {
+        margin: 15px 5% 0px 5%;
+        width: 90%;
+    }
 }
 
 #title {
@@ -103,7 +110,7 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin: 20px max(5%, 50px);
+    margin: 20px max(5%, 30px);
     width: 350px;
 }
 
