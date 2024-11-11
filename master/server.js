@@ -606,12 +606,19 @@ async function rateAlbum(json) {
             // Rating
 
             if (json.rating) {
-                let sql = "INSERT INTO rating (userId, albumId, score, dateOfRating) " +
+                let sql = "DELETE FROM remember WHERE albumId = " + json.albumId + " AND userId = " + json.userId + ";";
+
+                conn.query(sql);
+
+                sql = "DELETE FROM recommend WHERE albumId = " + json.albumId + " AND recommendeeId = " + json.userId + ";";
+
+                conn.query(sql);
+
+
+                sql = "INSERT INTO rating (userId, albumId, score, dateOfRating) " +
                     "VALUES (" + json.userId + ", " + json.albumId + ", " + json.rating + ", NOW());";
 
                 return conn.query(sql);
-
-                // TODO: remove rememberds and recomemnds
 
             }
         });
