@@ -114,6 +114,12 @@
     width: 350px;
 }
 
+@media (max-width: 600px){
+    #forms {
+        width: 80%;
+    }
+}
+
 #rateForm,
 #recommendForm,
 #rememberButton {
