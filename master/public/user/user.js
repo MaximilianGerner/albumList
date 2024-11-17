@@ -95,9 +95,9 @@ function displaymode(newMode) {
     mode = newMode;
 
     if (newMode == 0) {
-        document.getElementById("ratingsHead").style.color = "#EEEEEE";
-        document.getElementById("remembersHead").style.color = "#444444";
-        document.getElementById("recommendationsHead").style.color = "#444444";
+        document.getElementById("ratingsHead").style.color = "var(--font-color)";
+        document.getElementById("remembersHead").style.color = "var(--detail-font-color)";
+        document.getElementById("recommendationsHead").style.color = "var(--detail-font-color)";
 
         document.getElementById("album-ul").style.display = "block";
         document.getElementById("remember-ul").style.display = "none";
@@ -107,9 +107,9 @@ function displaymode(newMode) {
         option2.style.display = "initial";
 
     } else if (newMode == 1) {
-        document.getElementById("ratingsHead").style.color = "#444444";
-        document.getElementById("remembersHead").style.color = "#EEEEEE";
-        document.getElementById("recommendationsHead").style.color = "#444444";
+        document.getElementById("ratingsHead").style.color = "var(--detail-font-color)";
+        document.getElementById("remembersHead").style.color = "var(--font-color)";
+        document.getElementById("recommendationsHead").style.color = "var(--detail-font-color)";
 
         document.getElementById("album-ul").style.display = "none";
         document.getElementById("remember-ul").style.display = "block";
@@ -124,9 +124,9 @@ function displaymode(newMode) {
             });
         }
     } else {
-        document.getElementById("ratingsHead").style.color = "#444444";
-        document.getElementById("remembersHead").style.color = "#444444";
-        document.getElementById("recommendationsHead").style.color = "#EEEEEE";
+        document.getElementById("ratingsHead").style.color = "var(--detail-font-color)";
+        document.getElementById("remembersHead").style.color = "var(--detail-font-color)";
+        document.getElementById("recommendationsHead").style.color = "var(--font-color)";
 
         document.getElementById("album-ul").style.display = "none";
         document.getElementById("remember-ul").style.display = "none";

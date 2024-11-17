@@ -1,5 +1,5 @@
 #search-form {
-  background-color: #111111;
+  background-color: var(--background-color);
   display: flex;
   justify-content: space-between;
   align-items: normal;
@@ -9,8 +9,15 @@
   position: sticky;
   top: 0px;
 
-  padding-left: min(60px, 5%);
-  padding-right: min(60px, 5%);
+  margin-left: 350px;
+  margin-right: 350px;
+}
+
+@media (max-width: 600px) {
+    #search-form {
+        margin-left: 20px;
+        margin-right: 20px;
+    }
 }
 
 #search-input {
@@ -31,7 +38,7 @@
   font-family: Verdana, Geneva, Tahoma, sans-serif;
   font-size: 1em;
   padding: 0px 15px;
-  color: #EEEEEE;
+  color: var(--font-color);
   outline: none;
 }
 
@@ -41,7 +48,7 @@
 
 #search-combo {
   margin-top: 10px;
-  background-color: #222222;
+  background-color: var(--standard-color);
   border-radius: 15px;
   height: 40px;
   display: flex;
@@ -64,7 +71,7 @@
   margin-top: 10px;
   padding: 5px;
   width: 40px;
-  background-color: #222222;
+  background-color: var(--standard-color);
   border-radius: 7px;
   height: 40px;
 }
@@ -105,19 +112,19 @@
   text-align: center;
 
   font-size: 34pt;
-  color: grey;
-  border-color: #111111;
+  color: var(--detail-font-color);
+  border-color: var(--background-color);
 
   cursor: pointer;
 
 }
 
 #moreBut:hover, .searchResult:hover{
-  background-color: #1D1D1D;
+  background-color: var(--dark-medium-color);
 }
 
 #resultWindow {
-  background-color: #222222;
+  background-color: var(--standard-color);
 }
 
 
@@ -140,12 +147,12 @@
   float: right;
   display: none;
   position: fixed;
-  background-color: #222222;
-  color: #EEEEEE;
+  background-color: var(--standard-color);
+  color: var(--font-color);
   padding: 20px 0px 100% 0;
   right: 0px;
   font-size: 1em;
-  border-color: #444444;
+  border-color: var(--light-color);
   width: 300px;
   margin: 0px;
   top: 60px;
@@ -156,7 +163,7 @@
 #menu li {
   margin-left: 0px;
   margin-bottom: 8px;
-  background-color: #444444;
+  background-color: var(--light-color);
   padding: 5px 100px 5px 10px;
   border-top-left-radius: 5px;
   border-bottom-left-radius: 5px;

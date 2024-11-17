@@ -16,7 +16,8 @@ function rate() {
     let data = {
         albumId: albumId,
         userId: userId,
-        rating: rating
+        rating: rating,
+        sessionToken: getCookie("sessionToken")
     };
 
     console.log(JSON.stringify(data));
@@ -45,6 +46,7 @@ function remember() {
     let data = {
         userId: userId,
         albumId: albumId,
+        sessionToken: getCookie("sessionToken")
     };
 
     console.log(JSON.stringify(data));
@@ -82,7 +84,8 @@ function recommend() {
     let data = {
         recommenderId: userId,
         recommendeeId: document.getElementById("users").value.split("_")[0],
-        albumId: albumId
+        albumId: albumId,
+        sessionToken: getCookie("sessionToken")
     };
 
     console.log(JSON.stringify(data));

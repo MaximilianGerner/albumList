@@ -1,13 +1,38 @@
+/* root/default variables */
+:root {
+    --font-color: #222222;
+    --detail-font-color: #4C4C4C;
+    --background-color: #dddddd;
+    --standard-color: #D4D4DB;
+    --dark-medium-color: #CCCCCF;
+    --dark-color: #aaaaaa;
+    --light-color: #E8E8E8;
+    --rating-color: #eeeeee;
+    --rating-background-color: #5A5A5A;
+}
+
+/* dark theme */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --font-color: #eeeeee;
+        --detail-font-color: #aaaaaa;
+        --background-color: #111111;
+        --standard-color: #222222;
+        --dark-medium-color: #1d1d1d;
+        --dark-color: #181818;
+        --light-color: #444444;
+        --rating-color: #eeeeee;
+        --rating-background-color: #444444;
+    }
+}
+
 html,
 body {
     all: unset;
-    right: 60px;
-    left: 50px;
-    margin: 0;
     width: 100%;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
-    background-color: #111111;
-    color: #eeeeee;
+    background-color: var(--background-color);
+    color: var(--font-color);
     overflow-y: scroll;
     cursor: default;
 }
@@ -22,10 +47,10 @@ li {
 }
 
 ::selection {
-    background: #444444; /* WebKit/Blink Browsers */
+    background: var(--light-color); /* WebKit/Blink Browsers */
 }
 ::-moz-selection {
-    background: #ffb7b7; /* Gecko Browsers */
+    background: var(--light-color); /* Gecko Browsers */
 }
 
 .albumCover {
@@ -46,7 +71,7 @@ li {
 .albumRating {
     font-size: 1.1em;
     padding: 3px;
-    background-color: #444444;
+    background-color: var(--light-color);
     width: fit-content;
     border-radius: 6px;
     text-align: center;
@@ -61,7 +86,7 @@ li {
     font-size: 1.1em;
     font-weight: bold;
     padding: 3px;
-    background-color: #444444;
+    background-color: var(--light-color);
     width: fit-content;
     border-radius: 6px;
 }
@@ -73,23 +98,27 @@ li {
     margin-top: 4px;
 }
 
+.score {
+    color: var(--rating-color);
+    background-color: var(--rating-background-color);
+}
+
 .albumDate {
     /*background-color: darkgrey;*/
     font-size: 0.8em;
     margin-top: 5px;
-    color: #aaaaaa;
+    color: var(--detail-font-color);
 }
 
 .albumGenre {
     /*background-color: darkseagreen;*/
     font-size: 0.8em;
-    color: #aaaaaa;
+    color: var(--detail-font-color);
 }
 
 .listItemAlbum {
-    background-color: #222222;
-    margin: 10px 0px;
-    margin-right: min(60px, 5%);
+    background-color: var(--standard-color);
+    margin: 10px 350px;
     padding: 10px;
     display: flex;
     flex-direction: row;
@@ -97,8 +126,14 @@ li {
     border-radius: 5px;
 }
 
+@media (max-width: 600px) {
+    .listItemAlbum {
+        margin: 5px 20px 0px 20px;
+    }
+}
+
 .listItemAlbum:hover {
-    background-color: #1d1d1d;
+    background-color: var(--dark-medium-color);
 }
 
 .albumData {
@@ -114,12 +149,20 @@ li {
 /* ORDER */
 
 .filters {
-    margin-left: min(50px, 5%);
-    margin-right: min(60px, 5%);
-    margin-top: 5px;
-    background-color: #111111;
+    margin: 5px 350px 0px 350px;
+    background-color: var(--background-color);
     white-space: nowrap; /* Prevents line breaks */
     overflow-x: auto; /* Adds horizontal scroll */
+}
+
+@media (max-width: 600px) {
+    .filters {
+        margin: 5px 20px 0px 20px;
+    }
+}
+
+.filters * {
+    font-family: inherit;
 }
 
 #orderBy,
@@ -127,8 +170,8 @@ li {
 #apply {
     padding: 5px 10px;
     font-size: 0.9em;
-    color: #eeeeee;
-    background-color: #222222;
+    color: var(--font-color);
+    background-color: var(--standard-color);
     border-radius: 10px;
     outline: none;
     border: none;
@@ -143,7 +186,7 @@ li {
 #album-ul,
 #remember-ul,
 #recommend-ul {
-    padding-left: min(50px, 5%);
+    padding-left: 0px;
 }
 
 /* Webkit browsers (Chrome, Safari) */
@@ -152,18 +195,18 @@ li {
 }
 
 ::-webkit-scrollbar-track {
-    background: #111111; /* Dark grey track */
+    background: var(--background-color); /* Dark grey track */
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: #222222; /* Black thumb */
+    background-color: var(--standard-color); /* Black thumb */
     border-radius: 10px;
-    border: 5px solid #111111; /* Dark grey border to give it a nice padding effect */
+    border: 5px solid var(--background-color); /* Dark grey border to give it a nice padding effect */
 }
 
 /* Firefox */
 scrollbar-width: thin;
-scrollbar-color: #222222 #111111; /* Black thumb, dark grey track */
+scrollbar-color: var(--standard-color) var(--background-color); /* Black thumb, dark grey track */
 
 /* Edge, IE */
 ::-ms-scrollbar {
@@ -171,13 +214,13 @@ scrollbar-color: #222222 #111111; /* Black thumb, dark grey track */
 }
 
 ::-ms-scrollbar-track {
-    background: #111111;
+    background: var(--background-color);
 }
 
 ::-ms-scrollbar-thumb {
-    background-color: #222222;
+    background-color: var(--standard-color);
     border-radius: 10px;
-    border: 5px solid #111111;
+    border: 5px solid var(--background-color);
 }
 
 /* Style the button */
@@ -192,7 +235,7 @@ scrollbar-color: #222222 #111111; /* Black thumb, dark grey track */
     border: none; /* Remove borders */
     outline: none; /* Remove outline */
     background-color: #333; /* Set a dark background color */
-    color: #eeeeee; /* White text */
+    color: var(--font-color); /* White text */
     cursor: pointer; /* Add a mouse pointer on hover */
     padding: 15px; /* Some padding */
     border-radius: 10px; /* Rounded corners */

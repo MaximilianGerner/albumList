@@ -278,23 +278,30 @@ async function getAlbumData(albumId) {
             "coverLink, releaseDate, genres, addedDate, " +
 
             // controversy
-            "IF(COUNT(DISTINCT rating.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) " +
+            "IF(COUNT(DISTINCT currentRatings.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) " +
             "AS maxVariance FROM (SELECT " +
             "VARIANCE(score) AS var  FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
 
             // average
-            "AVG(CASE WHEN album.id = rating.albumId THEN rating.score END) AS averageRating, " +
+            "AVG(currentRatings.score) AS averageRating, " +
 
             // fair average
-            "IF(COUNT(DISTINCT rating.userId) > 2, SUM(CASE WHEN album.id = rating.albumId THEN user.normalization * " +
-            "rating.score END)/COUNT(rating.id), NULL) AS fairAverageRating " +
+            "IF(COUNT(DISTINCT currentRatings.userId) > 2, SUM(CASE WHEN album.id = currentRatings.albumId THEN user.normalization * " +
+            "currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating " +
 
             "FROM album " +
             "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
             "JOIN artist ON artist.id = artistId " +
-            "JOIN rating ON rating.albumId = album.id " +
-            "JOIN user ON rating.userId = user.id " +
-            "JOIN rating AS otherRating ON otherRating.albumId = album.id " +
+            "LEFT OUTER JOIN " + (
+                "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
+                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+            "ON currentRatings.albumId = album.id " +
+
+            "LEFT OUTER JOIN user ON currentRatings.userId = user.id " +
+            "LEFT OUTER JOIN " + (
+                "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
+                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) otherRating ") +
+            "ON otherRating.albumId = album.id " +
             "WHERE album.id = " + albumId + " " +
             ";"
 
@@ -363,11 +370,11 @@ async function getAllAlbumRatings(albumId) {
 
         let sql = "SELECT album.id, score, dateOfRating, userName, userId " +
             "FROM album " +
-            "JOIN rating ON album.id = albumId " +
+            "LEFT OUTER JOIN rating ON album.id = albumId " +
             "JOIN user ON user.id = userId " +
             "WHERE album.id = " + albumId + " " +
             "AND dateOfRating NOT IN (SELECT MAX(dateOfRating) FROM rating WHERE albumId = " + albumId + " AND userid" +
-            " = user.id)" +
+            " = user.id) " +
             "ORDER BY dateOfRating DESC;"
 
         console.log(sql);
@@ -474,6 +481,13 @@ app.get("/api/getAccessToken", async (req, res) => {
 app.post("/api/insertAlbum", async (req, res) => {
 
     console.log(req.body);
+
+    if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+
+        res.setHeader("Content-Type", "text/plain");
+        res.send("Unauthorized");
+        return;
+    }
 
     // Create some JSON data
     let response = insertAlbum(req.body);
@@ -584,15 +598,25 @@ app.post("/api/rateAlbum", async (req, res) => {
 
     console.log(req.body);
 
-    // Create some JSON data
-    removeRemember(req.body.albumId, req.body.userId);
-    let response = rateAlbum(req.body);
+    if (checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
 
-    response.then(function (response) {
-        console.log(response)
+        // Create some JSON data
+        removeRemember(req.body.albumId, req.body.userId);
+        let response = rateAlbum(req.body);
+
+        response.then(function (response) {
+            console.log(response)
+            res.setHeader("Content-Type", "text/plain");
+            res.send(response);
+        });
+    }
+    else {
+        console.log("Access denied for " + req.body.userId);
+
         res.setHeader("Content-Type", "text/plain");
-        res.send(response);
-    });
+        res.status(401);
+        res.send("Wrong password");
+    }
 });
 
 async function rateAlbum(json) {
@@ -606,9 +630,6 @@ async function rateAlbum(json) {
             // Rating
 
             if (json.rating) {
-                let sql = "DELETE FROM remember WHERE albumId = " + json.albumId + " AND userId = " + json.userId + ";";
-
-                conn.query(sql);
 
                 sql = "DELETE FROM recommend WHERE albumId = " + json.albumId + " AND recommendeeId = " + json.userId + ";";
 
@@ -636,6 +657,13 @@ async function rateAlbum(json) {
 
 
 app.post("/api/rememberAlbum", async (req, res) => {
+
+    if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+
+        res.setHeader("Content-Type", "text/plain");
+        res.send("Unauthorized");
+        return;
+    }
 
     // Create some JSON data
     let response = rememberAlbum(req.body);
@@ -901,6 +929,15 @@ app.get("/api/loadAlbums", async (req, res) => {
 
 app.post("/api/recommendAlbum", async (req, res) => {
     try {
+
+
+        if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+
+            res.setHeader("Content-Type", "text/plain");
+            res.send("Unauthorized");
+            return;
+        }
+
         res.setHeader("Content-Type", "application/json");
 
         const items = await recommendAlbum(req.body);
@@ -1221,16 +1258,16 @@ async function removeRecommend(albumId, userId) {
 
 app.post("/api/login", (req, res) => {
 
-    if (checkPassword(req.body)) {
+    if (checkPassword(req.body.userId, req.body.password)) {
 
-        const sessionToken = encrypt(req.body.userId);
+        const sessionToken = encrypt(req.body.password);
 
         res.setHeader("Content-Type", "text/plain");
         res.status(200);
         res.send(sessionToken);
     }
 
-    
+
     else {
         console.log("Access denied for " + req.body.userId);
 
@@ -1243,9 +1280,9 @@ app.post("/api/login", (req, res) => {
 
 
 
-async function checkPassword(json) {
+async function checkPassword(userId, password) {
 
-    let sql = "SELECT * FROM user WHERE id = '" + json.userId + "' AND password = '" + json.password + "';";
+    let sql = "SELECT * FROM user WHERE id = '" + userId + "' AND password = '" + password + "';";
 
     console.log(sql);
 
@@ -1726,8 +1763,8 @@ function encrypt(userId) {
 
 }
 
-function decrypt(encrypted, userId) {
+function decrypt(encrypted) {
 
-    return decryptor.decrypt(encrypted, 'utf8') == userId;
+    return decryptor.decrypt(encrypted, 'utf8');
 
 }

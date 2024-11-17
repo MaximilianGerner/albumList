@@ -22,7 +22,6 @@ function assignColors() {
 function logout() {
     document.cookie = "userId=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
     document.cookie = "userName=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
-
 }
 
 
@@ -41,12 +40,12 @@ class Searchbar extends HTMLElement {
 <div id="search-form">
     <a href="/" id="home-button"><img src="/components/logo.png" height=100% width=100%></a>
 
-    <div id="search-combo">
+    <form id="search-combo" onsubmit="showSearchWindow()">
             <input type="text" id="search-input" placeholder="Search ..." autocomplete="off" aria-autocomplete="none">
-            <button type="button" onclick="showSearchWindow(); return false;" id="search-button">
+            <button type="submit" id="search-button">
                 <img src="/components/search-icon.png" height=25px width=25px id="search-icon">
             </button>
-    </div>
+    </form>
 
     <button type="button" onclick="showMenu(); return false;" id="burger-menu">
         <img src="/components/burger-menu.png" height=30px width=30px id="burger-icon">
@@ -82,14 +81,13 @@ customElements.define('searchbar-component', Searchbar);
 // Get the elements from the document
 var searchInput = document.getElementById("search-input");
 
-
+window.onload = function () {
+    document.getElementById("search-combo").addEventListener('submit', function (event) {
+        event.preventDefault();
+    });
+};
 // Add an event listener to the form submission
-searchInput.addEventListener('keyup', function (event) {
-    //event.preventDefault();
-    if (event.key == "Enter") {
-        showSearchWindow();
-    }
-});
+
 
 function appendMoreResults(query, searchPage) {
 
@@ -150,7 +148,7 @@ function appendMoreResults(query, searchPage) {
 
 function showSearchWindow() {
     // Get the value of the input
-    const query = encodeURI(searchInput.value);
+    const query = encodeURI(document.getElementById("search-input").value);
     // Check if the input is not empty
     if (query) {
 
@@ -303,7 +301,7 @@ function editAlbum(id) {
     });
 
 
-    document.querySelector("form").addEventListener("submit", function (event) {
+    document.getElementById("editAlbum").addEventListener("submit", function (event) {
 
         event.preventDefault();
 
@@ -333,7 +331,8 @@ function editAlbum(id) {
             userId: userId,
             rating: rating,
             artists: artists,
-            remember: event.target.elements.rememberCheck.checked
+            remember: event.target.elements.rememberCheck.checked,
+            sessionToken: getCookie("sessionToken")
         };
 
         // console.log(JSON.stringify(data));
