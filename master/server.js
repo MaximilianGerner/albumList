@@ -81,33 +81,43 @@ async function getQuery(page, results, orderBy, orderDir) {
 
         // Also get unrated albums
 
-        let sql = "(SELECT album.id AS albumId, albumName, " +
-            "JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists, " +
-            "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
-            "coverLink, releaseDate, genres, " +
+        let sql = `
+            WITH currentRatings AS
+            (SELECT score, dateOfRating, userId, normalization, albumId, rt1.id AS id
+            FROM rating rt1 JOIN user ON user.id = userId WHERE
+            rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId))
 
-            // fair average
-            "IF(COUNT(DISTINCT rating.userId) > 2, SUM(CASE WHEN album.id = rating.albumId THEN user.normalization * " +
-            "rating.score END)/COUNT(rating.id), NULL) AS fairAverageRating, " +
+            (SELECT album.id AS albumId, albumName,
+            JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
+            JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
+            coverLink, releaseDate, genres, addedDate,
 
-            // average
-            "AVG( CASE WHEN album.id = rating.albumId THEN rating.score END) AS averageRating, " +
+            -- fair average
+            IF(COUNT(DISTINCT currentRatings.userId) > 2, SUM(CASE WHEN album.id = currentRatings.albumId THEN user.normalization * 
+            currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating,
 
-            // controversy
-            "IF(COUNT(DISTINCT rating.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) as maxVariance " +
-            "FROM (SELECT VARIANCE(score) AS var " +
-            "FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
+            -- average
+            AVG( CASE WHEN album.id = currentRatings.albumId THEN currentRatings.score END) AS averageRating,
 
-            "addedDate " +
-            "FROM album JOIN albumToArtist ON album.id = albumToArtist.albumId " +
-            "JOIN artist ON artist.id = albumToArtist.artistId " +
-            "JOIN rating ON rating.albumId = album.id " +
-            "JOIN user ON rating.userId = user.id " +
-            "JOIN rating AS otherRating ON album.id = otherRating.albumId " +
-            "GROUP BY rating.albumId " +
-            "HAVING " + orderBy + " IS NOT NULL " +
-            "ORDER BY releaseDate ASC) " +
-            "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results + ";"
+            -- controversy
+            IF(COUNT(DISTINCT currentRatings.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) as maxVariance
+            FROM (SELECT VARIANCE(score) AS var
+            FROM currentRatings GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy
+
+            
+            FROM album JOIN albumToArtist ON album.id = albumToArtist.albumId
+            JOIN artist ON artist.id = albumToArtist.artistId
+
+            JOIN currentRatings
+            ON currentRatings.albumId = album.id
+
+            JOIN user ON currentRatings.userId = user.id
+            JOIN currentRatings AS otherRating ON album.id = otherRating.albumId
+            GROUP BY currentRatings.albumId
+            HAVING ${orderBy} IS NOT NULL
+            ORDER BY releaseDate ASC)
+            ORDER BY ${orderBy} ${orderDir} LIMIT ${(page - 1) * results}, ${results};
+            `;
 
         console.log(sql);
 
@@ -292,9 +302,10 @@ async function getAlbumData(albumId) {
             "FROM album " +
             "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
             "JOIN artist ON artist.id = artistId " +
-            "LEFT OUTER JOIN " + (
-                "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+            "JOIN " + (
+                "(SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id " +
+                "FROM rating rt1 JOIN user ON user.id = userId WHERE " +
+                "rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId)) currentRatings ") +
             "ON currentRatings.albumId = album.id " +
 
             "LEFT OUTER JOIN user ON currentRatings.userId = user.id " +
@@ -733,14 +744,15 @@ async function searchAlbums(query, page) {
                 "JOIN albumToArtist ON albumId = album.id " +
                 "JOIN artist ON artistId = artist.id " +
                 "WHERE " +
-                "MATCH(albumName) AGAINST('%" + query + "%' IN NATURAL LANGUAGE MODE) " +
-                "OR MATCH(artistName) AGAINST('%" + query + "%' IN NATURAL LANGUAGE MODE) " +
-                // "OR levenshtein(albumName, '%" + query + "%') <= 1 " +
-                // "OR levenshtein(artistName, '%" + query + "%') <= 1 " +
-                "OR SOUNDEX(albumName) = SOUNDEX('%" + query + "%') " +
-                "OR SOUNDEX(artistName) = SOUNDEX('%" + query + "%') " +
+                "(MATCH(albumName) AGAINST('" + query + "' IN NATURAL LANGUAGE MODE) > 1.5) " +
+                "OR (MATCH(artistName) AGAINST('" + query + "' IN NATURAL LANGUAGE MODE) > 1.5) " +
+                //"OR levenshtein(albumName, '" + query + "') <= 1 " +
+                //"OR levenshtein(artistName, '" + query + "') <= 1 " +
+                //"SOUNDEX(albumName) = SOUNDEX('" + query + "') " +
+                //"OR SOUNDEX(artistName) = SOUNDEX('" + query + "') " +
+                //"albumName LIKE '%" + query + "%' " +
                 "OR albumName LIKE '%" + query + "%' " +
-                // "OR artistName LIKE '%" + query + "%' " +
+                "OR artistName LIKE '%" + query + "%' " +
                 "GROUP BY albumId " +
                 // "LIMIT " + 5 * page + ", 5" +
                 ";"
@@ -818,8 +830,9 @@ async function getUserData(userId) {
             "VARIANCE(currentRatings.score) AS variance, COUNT(DISTINCT firstRatings.id) AS activity " +
             "FROM user " +
             "JOIN " + (
-                "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+                "(SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id " +
+                "FROM rating rt1 JOIN user ON user.id = userId WHERE " +
+                "rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId  AND rt2.userId = rt1.userId)) currentRatings ") +
             "ON currentRatings.userId = user.id " +
             "JOIN " + (
                 "(SELECT score, MIN(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
@@ -856,7 +869,7 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
             "FROM (" + (
                 "SELECT album.id AS albumId, albumName, coverLink, releaseDate, genres, " +
                 "JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists, " +
-                "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
+                "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, currentRatings.id AS id, " +
 
 
                 // controversy
@@ -882,14 +895,16 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
                 "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
                 "JOIN artist ON artist.id = artistId " +
                 "JOIN " + (
-                    "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                    "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+                    "(SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id " +
+                    "FROM rating rt1 JOIN user ON user.id = userId WHERE " +
+                    "rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId  AND rt2.userId = rt1.userId)) currentRatings ") +
                 "ON currentRatings.albumId = album.id " +
-                "GROUP BY currentRatings.albumId "
+                "GROUP BY album.id "
             ) + ") sq " +
             "JOIN rating ON rating.albumId = sq.albumId " +
 
             "WHERE rating.userId = " + userId + " " +
+            "AND rating.dateOfRating = (SELECT MAX(dateOfRating) FROM rating WHERE albumId = sq.albumId AND userId = " + userId + ") " +
             "HAVING " + orderBy + " IS NOT NULL " +
             "ORDER BY sq.releaseDate ASC) " +
             "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
@@ -1314,51 +1329,39 @@ const { get } = require('http');
 
 nodeCron.schedule('* * 4 * * *', async () => {
 
+
     randomizer = getRandomSeed();
 
     console.log("Updating normalization ...");
 
     try {
 
-        let sql = "SELECT AVG(averageScore) AS averageUserAverageScore FROM " +
-            "(SELECT AVG(score) as averageScore, MAX(dateOfRating) " +
-            "FROM rating JOIN user ON user.id = userId GROUP BY userId) AS averageScores;";
+        let sql = `
+            WITH currentRatings AS
+            (SELECT score, dateOfRating, userId, normalization, albumId, rt1.id AS id
+            FROM rating rt1 JOIN user ON user.id = userId WHERE
+            rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId))
+
+            SELECT userId, AVG(score) AS averageUserScore FROM currentRatings GROUP BY userId;
+            `
 
         console.log(sql);
 
-        let globalAverage = (await conn.then(function (conn) {
+        let averages = await conn.then(function (conn) {
             return conn.query(sql);
-        }))[0].averageUserAverageScore;
-
-        sql = "SELECT id FROM user;";
-
-        let userIds = await conn.then(function (conn) {
-            return conn.query(sql)
         });
 
-        for (let i = 1; i < userIds.length; i++) {
-            let sql = "SELECT AVG(score) AS averageScore FROM user " +
-                "JOIN " + (
-                    "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                    "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
-                "ON currentRatings.userId = " + userIds[i].id + ";";
+        const globalAverage = Object.values(averages).reduce((acc, current) => acc + current.averageUserScore, 0) / Object.values(averages).length;
 
-
-            let userAverage = (await conn.then(function (conn) {
-                return conn.query(sql)
-            }))[0].averageScore;
-
-            let normalization = globalAverage / userAverage;
-
-            sql = "UPDATE user SET normalization = " + normalization + " WHERE id = " + userIds[i].id + ";";
+        averages.forEach(async (average) => {
+            let sql = `UPDATE user SET normalization = ${globalAverage} / ${average.averageUserScore}  WHERE id = ${average.userId};`;
 
             console.log(sql);
 
             await conn.then(function (conn) {
-                return conn.query(sql)
+                return conn.query(sql);
             });
-
-        }
+        });
 
     } catch (err) {
         console.log(err);
@@ -1547,8 +1550,9 @@ function getArtistAlbums(artistId, page, results, orderBy, orderDir) {
             "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
             "JOIN artist ON artist.id = artistId " +
             "JOIN " + (
-                "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+                "(SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id " +
+                "FROM rating rt1 JOIN user ON user.id = userId WHERE " +
+                "rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId)) currentRatings ") +
             "ON currentRatings.albumId = album.id " +
             "GROUP BY albumId "
         ) + ") sq " +
@@ -1628,8 +1632,9 @@ async function getUserRemembers(userId, page, results, orderBy, orderDir) {
                 "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
                 "JOIN artist ON artist.id = artistId " +
                 "JOIN " + (
-                    "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                    "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+                    "(SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id " +
+                    "FROM rating rt1 JOIN user ON user.id = userId WHERE " +
+                    "rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId)) currentRatings ") +
                 "ON currentRatings.albumId = album.id " +
                 "GROUP BY currentRatings.albumId "
             ) + ") sq " +
@@ -1717,8 +1722,9 @@ async function getUserRecommends(userId, page, results, orderBy, orderDir) {
                 "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
                 "JOIN artist ON artist.id = artistId " +
                 "JOIN " + (
-                    "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                    "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) currentRatings ") +
+                    "(SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id " +
+                    "FROM rating rt1 JOIN user ON user.id = userId WHERE " +
+                    "rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId  AND rt2.userId = rt1.userId)) currentRatings ") +
                 "ON currentRatings.albumId = album.id " +
                 "GROUP BY currentRatings.albumId "
             ) + ") sq " +

@@ -15,19 +15,27 @@
     <link rel="icon" type="image/x-icon" href="/components/logo.png">
 </head>
 
-<searchbar-component></searchbar-component>
 
 
 <body>
 
-<ul id="album-ul"></ul>
+    <div id="loading">
+        <div class="spinner"></div>
+    </div>
 
-<!-- This lists the albums -->
-<script src="https://cdn.jsdelivr.net/npm/ejs@3.1.6/ejs.min.js"></script>
-<script>
-    var albums = <%- JSON.stringify(items) %>;
-</script>
-<script src="logs.js" type="application/javascript"></script>
+    <div id="content">
+        <searchbar-component></searchbar-component>
+
+        <ul id="album-ul"></ul>
+
+    </div>
+
+    <!-- This lists the albums -->
+    <script src="https://cdn.jsdelivr.net/npm/ejs@3.1.6/ejs.min.js"></script>
+    <script>
+        var albums = <%- JSON.stringify(items) %>;
+    </script>
+    <script src="logs.js" type="application/javascript"></script>
 
 </body>
 

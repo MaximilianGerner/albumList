@@ -13,35 +13,50 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 
-<searchbar-component></searchbar-component>
-
 
 <body>
-<h2><%= artistData[0].artistName%></h2>
 
-<img src=<%= artistData[0].coverLink %> width=200px height=200px>
+    <div id="loading">
+        <div class="spinner"></div>
+    </div>
 
-<p>Average Rating: <%= artistData[0].averageRating.toFixed(3) %></p>
+    <div id="content">
 
-<p>Released Albums: <%= artistData[0].numberOfAlbums %></p>
+        <searchbar-component></searchbar-component>
 
-<p>Genres: <%= artistData[0].genres %></p>
+        <h2>
+            <%= artistData[0].artistName%>
+        </h2>
 
-<p>Calculated Score: <%= artistData[0].calcScore.toFixed(3) %></p>
+        <img src=<%=artistData[0].coverLink %> width=200px height=200px>
 
-<h3>Albums:</h3>
+        <p>Average Rating: <%= artistData[0].averageRating.toFixed(3) %>
+        </p>
+
+        <p>Released Albums: <%= artistData[0].numberOfAlbums %>
+        </p>
+
+        <p>Genres: <%= artistData[0].genres %>
+        </p>
+
+        <p>Calculated Score: <%= artistData[0].calcScore.toFixed(3) %>
+        </p>
+
+        <h3>Albums:</h3>
+
+    </div>
 
 
 
-<!-- This lists the released albums -->
-<script src="https://cdn.jsdelivr.net/npm/ejs@3.1.6/ejs.min.js"></script>
-<script>
-    var artistId = <%= artistData[0].artistId %>;
-    var albums = <%- JSON.stringify(albums) %>;
-    var seed = <%= seed %>;
-</script>
-<script src="/components/albumList.js"></script>
-<script src=artist.js></script>
+    <!-- This lists the released albums -->
+    <script src="https://cdn.jsdelivr.net/npm/ejs@3.1.6/ejs.min.js"></script>
+    <script>
+        var artistId = <%= artistData[0].artistId %>;
+        var albums = <%- JSON.stringify(albums) %>;
+        var seed = <%= seed %>;
+    </script>
+    <script src="/components/albumList.js"></script>
+    <script src=artist.js></script>
 
 </body>
 

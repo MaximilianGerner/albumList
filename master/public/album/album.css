@@ -6,14 +6,12 @@
     display: flex;
 }
 
-
 #albumDetail {
     border-radius: 1em;
 
     margin: 30px 30% 0px 30%;
 
     width: 40%;
-
 
     display: flex;
     flex-direction: column;
@@ -47,7 +45,7 @@
 #artist {
     font-weight: regular;
     font-size: 1.2em;
-    margin: 0px 25px 5px 25px;
+    margin: 0px 25px 0px 25px;
     text-align: center;
 }
 
@@ -64,11 +62,11 @@
 .label {
     font-size: 0.9em;
     color: var(--detail-font-color);
-    margin: 6px 0px 5px 0px;
+    margin: 13px 0px 5px 0px;
 }
 
 #cover {
-    margin: 10px 0px 10px 0px;
+    margin: 18px 0px 5px 0px;
     width: 50%;
     height: auto;
     border-radius: 0.4em;
@@ -76,12 +74,12 @@
 
 #releaseDate {
     font-weight: bold;
-    margin: 0px 0px 10px 0px;
+    margin: 0px 0px 0px 0px;
 }
 
 #genres {
     font-style: italic;
-    margin: 0px 25px 10px 25px;
+    margin: 0px 25px 0px 25px;
     text-align: center;
 }
 
@@ -92,8 +90,8 @@
     background-color: var(--rating-background-color);
     width: fit-content;
     border-radius: 6px;
-    margin: 0px 0px 10px 0px;
-    color: var(--rating-color)
+    margin: 0px 0px 0px 0px;
+    color: var(--rating-color);
 }
 
 #horLine {
@@ -115,7 +113,7 @@
     width: 350px;
 }
 
-@media (max-width: 600px){
+@media (max-width: 600px) {
     #forms {
         width: 80%;
     }
@@ -246,21 +244,47 @@ input[type="number"] {
     font-weight: bold;
     font-size: 1em;
     color: var(--detail-font-color);
-    margin: 10px 0px 5px 0px;
+    padding: 20px 0px 5px 0px;
 }
 
-.rating {
+#ratings, #remembereds, #recommends {
     display: flex;
-    margin: 10px 0px 10px 0px;
     text-align: center;
     justify-content: space-evenly;
     align-items: center;
     align-content: center;
+    flex-wrap: wrap;
+    flex-flow: row wrap;
+    gap: 10px;
+    margin: 10px 50px 0px 50px;
+    
+}
+@media (max-width: 600px) {
+    #ratings, #remembereds, #recommends {
+        margin: 10px 15px 0px 15px;
+    }
+}
+
+.rating, .remember, .recommend {
+    background-color: var(--background-color);
+    color: var(--detail-font-color);
+    border-radius: 8px;
+    flex: 2 1 16%;
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+    padding: 8px;
+    width: auto;
 }
 
 .score {
+    margin: 0px 50px 0px 50px;
+    align-content: center;
     font-weight: bold;
-    margin: 0px 0px 5px 0px;
+    margin: 0px 0px 0px 0px;
     font-size: 1em;
     padding: 2px 4px 2px 4px;
     background-color: var(--rating-background-color);
@@ -269,4 +293,26 @@ input[type="number"] {
     color: var(--rating-color);
 }
 
-.controversy
+.ratingUser {
+    width: 100%;
+    margin: 0px 0px 5px 0px;
+    color: var(--detail-font-color);
+}
+
+
+.recommender, .recommendee {
+    width: 100%;
+    color: var(--font-color);
+}
+
+
+
+
+
+#oldRatings {
+    margin-bottom: 30px;
+}
+
+#dateAdded {
+    margin-bottom: 30px;
+}

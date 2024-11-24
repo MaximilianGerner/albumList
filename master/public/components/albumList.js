@@ -24,7 +24,7 @@ function topFunction() {
 }
 
 
-document.body.innerHTML += `
+document.getElementById("content").innerHTML += `
 
 <div class="filters">
     <select id="orderBy">
@@ -140,7 +140,7 @@ window.onscroll = function () {
 
     scrollFunction();
 
-    if ((window.innerHeight + window.scrollY) + 500 >= document.body.offsetHeight) {
+    if ((window.innerHeight + window.scrollY) + 1500 >= document.body.offsetHeight) {
 
         
         isLoading = true;

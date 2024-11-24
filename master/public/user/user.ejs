@@ -14,25 +14,43 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<searchbar-component></searchbar-component>
 
 
 <body>
-    <h2>
-        <%= user[0].userName%>
-    </h2>
 
-    <p>Average Rating: <%= user[0].averageRating.toFixed(3) %>
-    </p>
+    <div id="loading">
+        <div class="spinner"></div>
+    </div>
 
-    <p>Rated Albums: <%= user[0].numberOfRatings %>
-    </p>
+    <div id="content">
+        <searchbar-component></searchbar-component>
 
-    <p>Variance: <%= user[0].variance.toFixed(3) %>
-    </p>
+        <div id="userData">
+            <div id="userName">
+                <%= user[0].userName%>
+            </div>
 
-    <p>Number of new ratings in the last two weeks: <%= user[0].activity %>
-    </p>
+            <div class="label">Average Rating</div>
+            <div class="score albumFairRating"><bold>
+                <%= user[0].averageRating.toFixed(3) %>
+            </bold></div>
+
+            <div class="label">Rated Albums</div>
+            <div class="number">
+                <%= user[0].numberOfRatings %>
+            </div>
+
+            <div class="label">Variance</div>
+            <div class="number">
+            <%= user[0].variance.toFixed(3) %>
+        </div>
+
+        <div class="label">Number of New Ratings In The Last Two Weeks</div>
+        <div class="number">
+            <%= user[0].activity %>
+        </div>
+
+    </div>
 
     <div id="heads">
 
@@ -42,6 +60,7 @@
 
         <div id="recommendationsHead" onclick="displaymode(2)">Recommendations</div>
 
+    </div>
     </div>
 
     <!-- This lists the rated albums -->

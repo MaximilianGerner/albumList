@@ -1,9 +1,20 @@
+#searchbar {
+    background-color: var(--background-color);
+    align-items: normal;
+    margin-bottom: 5px;
+    position: sticky;
+    top: 0px;
+    border-width: 0px 0px 5px 0px;
+    border-color: var(--background-color);
+    border-style: solid;
+}
+
+
 #search-form {
   background-color: var(--background-color);
   display: flex;
   justify-content: space-between;
   align-items: normal;
-  margin-bottom: 20px;
   border: 0px;
   height: 60px;
   position: sticky;
@@ -66,6 +77,11 @@
   width: 40px;
 }
 
+#home-svg {
+    fill: var(--font-color);
+}
+
+
 #burger-menu {
   border: 0px;
   margin-top: 10px;
@@ -125,6 +141,9 @@
 
 #resultWindow {
   background-color: var(--standard-color);
+  position: sticky;
+  overflow-y: auto;
+  max-height: calc(100vh - 60px);
 }
 
 

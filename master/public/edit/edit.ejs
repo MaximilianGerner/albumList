@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Album List - Edit <%= albumData[0].albumName %></title>
+    <title>Album List - Edit <%= albumData[0].albumName %>
+    </title>
     <link rel="stylesheet" href="/style.css">
     <script src="/components/searchbar.js" type="application/javascript" defer></script>
     <script src="/components/cookies_check.js" type="application/javascript"></script>
@@ -13,51 +14,57 @@
     <link rel="icon" type="image/x-icon" href="/components/logo.png">
 </head>
 
-<searchbar-component></searchbar-component>
 
 
 <body>
-<form id="editForm">
-
-    <div id="detailTitle">Edit Album</div>
-
-    <div class="detailName">
-        Album Name: <input id="albumName" required value="<%= albumData[0].albumName %>">
+    <div id="loading">
+        <div class="spinner"></div>
     </div>
 
+    <div id="content">
+        <searchbar-component></searchbar-component>
+        <form id="editForm">
 
-    <div class="detailArtist">
-        <ul id="artistInputList">
-            <input class="artistInput" required value="<%= albumData[0].artists[0] %>">
-            <% for (var i = 1; i < albumData[0].artists.length; i++) { %>
-                <li>
-                    <input class="artistInput" required value="<%= albumData[0].artists[i] %>">
-                    <button type="button" onclick="removeArtist(this)">-</button>
-                </li>
-            <% } %>
-        </ul>
-        <button type="button" onclick="addArtistInput()">Add Artist</button>
-    </div>
+            <div id="detailTitle">Edit Album</div>
+
+            <div class="detailName">
+                Album Name: <input id="albumName" required value="<%= albumData[0].albumName %>">
+            </div>
 
 
-    <img src=<%= albumData[0].coverLink %> class="detailCover">
-    Cover Link: <input id="coverLink" required type="url" value="<%= albumData[0].coverLink %>">
+            <div class="detailArtist">
+                <ul id="artistInputList">
+                    <input class="artistInput" required value="<%= albumData[0].artists[0] %>">
+                    <% for (var i=1; i < albumData[0].artists.length; i++) { %>
+                        <li>
+                            <input class="artistInput" required value="<%= albumData[0].artists[i] %>">
+                            <button type="button" onclick="removeArtist(this)">-</button>
+                        </li>
+                        <% } %>
+                </ul>
+                <button type="button" onclick="addArtistInput()">Add Artist</button>
+            </div>
 
-    <div>
-        <p>Release Date: </p><input id="releaseDate" type="date" value="<%=
+
+            <img src=<%=albumData[0].coverLink %> class="detailCover">
+            Cover Link: <input id="coverLink" required type="url" value="<%= albumData[0].coverLink %>">
+
+            <div>
+                <p>Release Date: </p><input id="releaseDate" type="date" value="<%=
         (new Date(albumData[0].releaseDate)).toISOString().split('T')[0] %>">
-        <p>Artist genres: </p>
-        <input id="genres" type="text" required value="<%= albumData[0].genres %>"
+                <p>Artist genres: </p>
+                <input id="genres" type="text" required value="<%= albumData[0].genres %>" </div>
+
+                <button type="submit">Save Changes</button>
+        </form>
+
     </div>
 
-    <button type="submit">Save Changes</button>
-</form>
 
-
-<script src="edit.js" type="application/javascript"></script>
-<script>
-    var albumId = <%= albumData[0].id %>;
-</script>
+    <script src="edit.js" type="application/javascript"></script>
+    <script>
+        var albumId = <%= albumData[0].id %>;
+    </script>
 
 </body>
 
