@@ -825,23 +825,29 @@ async function getUserData(userId) {
 
     try {
 
-        let sql = "SELECT user.id AS id, userName, " +
-            "AVG(currentRatings.score) AS averageRating, COUNT(DISTINCT currentRatings.id) AS numberOfRatings, " +
-            "VARIANCE(currentRatings.score) AS variance, COUNT(DISTINCT firstRatings.id) AS activity " +
-            "FROM user " +
-            "JOIN " + (
-                "(SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id " +
-                "FROM rating rt1 JOIN user ON user.id = userId WHERE " +
-                "rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId  AND rt2.userId = rt1.userId)) currentRatings ") +
-            "ON currentRatings.userId = user.id " +
-            "JOIN " + (
-                "(SELECT score, MIN(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId HAVING date >= DATE_SUB(NOW(), INTERVAL 2 WEEK) " +
-                ") firstRatings ") +
-            "ON firstRatings.userId = user.id " +
-            "WHERE user.id = " + userId + " " +
-            "GROUP BY user.id " +
-            ";"
+        let sql = `
+            WITH currentRatings AS (
+                SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id 
+                FROM rating rt1 JOIN user ON user.id = userId WHERE 
+                rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId  AND rt2.userId = rt1.userId)
+            ),
+            firstRatings AS (
+                SELECT score, MIN(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id
+                FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId HAVING date > DATE_SUB(NOW(), INTERVAL 14 DAY)
+            )
+
+            SELECT user.id AS id, userName,
+            AVG(currentRatings.score) AS averageRating, COUNT(DISTINCT currentRatings.id) AS numberOfRatings,
+            VARIANCE(currentRatings.score) AS variance, COUNT(DISTINCT firstRatings.id) AS activity
+            FROM user
+            JOIN currentRatings
+            ON currentRatings.userId = user.id
+            LEFT OUTER JOIN firstRatings
+            ON firstRatings.userId = user.id
+            WHERE user.id = ${userId}
+            GROUP BY user.id
+            ;
+            `
 
         console.log(sql);
 
