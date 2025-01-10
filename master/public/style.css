@@ -279,13 +279,12 @@ scrollbar-color: var(--standard-color) var(--background-color); /* Black thumb, 
     border-radius: 50%;
     width: 70px;
     height: 70px;
-    animation: spin 1s infinite alternate;
-    animation-timing-function: ease-in-out;
+    animation: spin 1.2s cubic-bezier(0.5, 0.2, 0.5, 0.8) infinite;
 }
 
 @keyframes spin {
-    0% { transform: rotate(60deg); }
-    100% { transform: rotate(300deg); }
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 
 .loader {
