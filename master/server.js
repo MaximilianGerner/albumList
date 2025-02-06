@@ -108,11 +108,9 @@ async function getQuery(page, results, orderBy, orderDir) {
             FROM album JOIN albumToArtist ON album.id = albumToArtist.albumId
             JOIN artist ON artist.id = albumToArtist.artistId
 
-            JOIN currentRatings
-            ON currentRatings.albumId = album.id
-
-            JOIN user ON currentRatings.userId = user.id
-            JOIN currentRatings AS otherRating ON album.id = otherRating.albumId
+            LEFT OUTER JOIN currentRatings ON currentRatings.albumId = album.id
+            LEFT OUTER JOIN user ON currentRatings.userId = user.id
+            LEFT OUTER JOIN currentRatings AS otherRating ON album.id = otherRating.albumId
             GROUP BY currentRatings.albumId
             HAVING ${orderBy} IS NOT NULL
             ORDER BY releaseDate ASC)
@@ -145,32 +143,46 @@ app.get("/album/:albumId", (req, res) => {
 
             albumData.then(function (albumData) {
 
-                const newRatings = getNewestAlbumRatings(req.params.albumId);
+                const albumRatingData = getAlbumRatingData(req.params.albumId);
 
-                newRatings.then(function (newRatings) {
+                albumRatingData.then(function (albumRatingData) {
 
-                    const oldRatings = getAllAlbumRatings(req.params.albumId);
+                    const newRatings = getNewestAlbumRatings(req.params.albumId);
 
-                    oldRatings.then(function (oldRatings) {
+                    newRatings.then(function (newRatings) {
 
-                        const remembereds = getAlbumRemembereds(req.params.albumId);
+                        const oldRatings = getAllAlbumRatings(req.params.albumId);
 
-                        remembereds.then(function (remembereds) {
+                        oldRatings.then(function (oldRatings) {
 
-                            const recommends = getAlbumRecommends(req.params.albumId);
+                            const remembereds = getAlbumRemembereds(req.params.albumId);
 
-                            recommends.then(function (recommends) {
-                                console.log(newRatings);
-                                console.log(albumData);
-                                console.log(remembereds);
-                                console.log(recommends);
-                                res.render("album/album", {
-                                    albumData,
-                                    newRatings,
-                                    remembereds,
-                                    recommends,
-                                    users,
-                                    oldRatings
+                            remembereds.then(function (remembereds) {
+
+                                const recommends = getAlbumRecommends(req.params.albumId);
+
+                                recommends.then(function (recommends) {
+
+                                    const comments = getAlbumComments(req.params.albumId);
+
+                                    comments.then(function (comments) {
+
+                                        console.log(newRatings);
+                                        console.log(albumData);
+                                        console.log(remembereds);
+                                        console.log(recommends);
+                                        console.log(albumRatingData);
+                                        res.render("album/album", {
+                                            albumData,
+                                            albumRatingData,
+                                            newRatings,
+                                            remembereds,
+                                            recommends,
+                                            users,
+                                            oldRatings,
+                                            comments
+                                        });
+                                    });
                                 });
                             });
                         });
@@ -281,40 +293,72 @@ async function getAlbumData(albumId) {
 
     try {
 
-        let sql =
-            "SELECT album.id, albumName, " +
-            "JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists, " +
-            "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
-            "coverLink, releaseDate, genres, addedDate, " +
+        let sql = `        
+            SELECT album.id, albumName,
+            JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
+            JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
+            coverLink, releaseDate, genres, addedDate
 
-            // controversy
-            "IF(COUNT(DISTINCT currentRatings.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) " +
-            "AS maxVariance FROM (SELECT " +
-            "VARIANCE(score) AS var  FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
+            FROM album
+            JOIN albumToArtist ON album.id = albumToArtist.albumId
+            JOIN artist ON artist.id = artistId
 
-            // average
-            "AVG(currentRatings.score) AS averageRating, " +
+            WHERE album.id = ${albumId}
+            ;
+            `
 
-            // fair average
-            "IF(COUNT(DISTINCT currentRatings.userId) > 2, SUM(CASE WHEN album.id = currentRatings.albumId THEN user.normalization * " +
-            "currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating " +
+        console.log(sql);
 
-            "FROM album " +
-            "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
-            "JOIN artist ON artist.id = artistId " +
-            "JOIN " + (
-                "(SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id " +
-                "FROM rating rt1 JOIN user ON user.id = userId WHERE " +
-                "rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId)) currentRatings ") +
-            "ON currentRatings.albumId = album.id " +
+        // get average score
 
-            "LEFT OUTER JOIN user ON currentRatings.userId = user.id " +
-            "LEFT OUTER JOIN " + (
-                "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-                "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) otherRating ") +
-            "ON otherRating.albumId = album.id " +
-            "WHERE album.id = " + albumId + " " +
-            ";"
+        return await conn.then(function (conn) {
+            return conn.query(sql)
+        });
+
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+
+}
+
+async function getAlbumRatingData(albumId) {
+
+    try {
+
+        let sql = `
+            WITH currentRatings AS (
+                SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id 
+                FROM rating rt1 JOIN user ON user.id = userId WHERE 
+                rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId  AND rt2.userId = rt1.userId)
+            ),
+            otherRating AS (
+                SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id
+                FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId
+            )
+
+            -- controversy
+            SELECT IF(COUNT(DISTINCT currentRatings.userId) > 1, POWER(VARIANCE(otherRating.score)/
+            (SELECT MAX(var) AS maxVariance FROM (SELECT VARIANCE(score) AS var 
+            FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy,
+
+            -- average
+            AVG(currentRatings.score) AS averageRating,
+
+            -- fair average
+            IF(COUNT(DISTINCT currentRatings.userId) > 2, SUM(CASE WHEN album.id = currentRatings.albumId THEN user.normalization *
+            currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating
+
+            FROM album
+            JOIN albumToArtist ON album.id = albumToArtist.albumId
+            JOIN artist ON artist.id = artistId
+            JOIN currentRatings ON currentRatings.albumId = album.id
+
+            LEFT OUTER JOIN user ON currentRatings.userId = user.id
+            LEFT OUTER JOIN otherRating ON otherRating.albumId = album.id
+            WHERE album.id = ${albumId}
+            ;
+            `
 
         console.log(sql);
 
@@ -335,31 +379,22 @@ async function getAlbumData(albumId) {
 async function getNewestAlbumRatings(albumId) {
 
     try {
-        /*
-                let sql = "SELECT album.id, score, dateOfRating, userName, userId " +
-                    "FROM album " +
-                    "JOIN rating ON album.id = albumId " +
-                    "JOIN user ON user.id = userId " +
-                    "WHERE album.id = " + albumId + " " +
-                    "AND rating.id IN (SELECT id FROM rating WHERE dateOfRating = MAX(dateOfRating) GROUP BY albumId, userid)" +
-                    "ORDER BY dateOfRating DESC;"
-        
-                    */
+
 
 
         let sql = `
                 SELECT r.score AS score, r.dateOfRating AS dateOfRating, r.albumId AS albumId, userName, r.userId
                 FROM rating r
-                JOIN (
-                    SELECT albumId, userid, MAX(dateOfRating) AS maxDate
+        JOIN(
+            SELECT albumId, userid, MAX(dateOfRating) AS maxDate
                     FROM rating
                     GROUP BY albumId, userid
-                ) sub
+        ) sub
                 ON r.albumId = sub.albumId AND r.userid = sub.userid AND r.dateOfRating = sub.maxDate
                 JOIN user ON r.userid = user.id
                 WHERE r.albumId = ${albumId}
                 ORDER BY r.dateOfRating DESC;
-            `;
+        `;
 
         console.log(sql);
 
@@ -605,7 +640,7 @@ async function insertAlbum(json) {
 }
 
 
-app.post("/api/rateAlbum", async (req, res) => {
+app.post("/api/rateAlbum", (req, res) => {
 
     console.log(req.body);
 
@@ -826,19 +861,19 @@ async function getUserData(userId) {
     try {
 
         let sql = `
-            WITH currentRatings AS (
-                SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id 
+            WITH currentRatings AS(
+            SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id 
                 FROM rating rt1 JOIN user ON user.id = userId WHERE 
                 rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId  AND rt2.userId = rt1.userId)
             ),
-            firstRatings AS (
+            firstRatings AS(
                 SELECT score, MIN(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id
                 FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId HAVING date > DATE_SUB(NOW(), INTERVAL 14 DAY)
             )
 
             SELECT user.id AS id, userName,
             AVG(currentRatings.score) AS averageRating, COUNT(DISTINCT currentRatings.id) AS numberOfRatings,
-            VARIANCE(currentRatings.score) AS variance, COUNT(DISTINCT firstRatings.id) AS activity
+                VARIANCE(currentRatings.score) AS variance, COUNT(DISTINCT firstRatings.id) AS activity
             FROM user
             JOIN currentRatings
             ON currentRatings.userId = user.id
@@ -847,7 +882,7 @@ async function getUserData(userId) {
             WHERE user.id = ${userId}
             GROUP BY user.id
             ;
-            `
+        `
 
         console.log(sql);
 
@@ -1277,9 +1312,9 @@ async function removeRecommend(albumId, userId) {
 
 
 
-app.post("/api/login", (req, res) => {
+app.post("/api/login", async (req, res) => {
 
-    if (checkPassword(req.body.userId, req.body.password)) {
+    if (await checkPassword(req.body.userId, req.body.password)) {
 
         const sessionToken = encrypt(req.body.password);
 
@@ -1311,7 +1346,9 @@ async function checkPassword(userId, password) {
         return conn.query(sql)
     });
 
-    if (select.length) {
+    console.log(select);
+
+    if (select.length > 0) {
         return true;
     }
     else {
@@ -1349,7 +1386,7 @@ nodeCron.schedule('* * 4 * * *', async () => {
             rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId))
 
             SELECT userId, AVG(score) AS averageUserScore FROM currentRatings GROUP BY userId;
-            `
+        `
 
         console.log(sql);
 
@@ -1776,7 +1813,78 @@ function encrypt(userId) {
 }
 
 function decrypt(encrypted) {
+    console.log(decryptor.decrypt(encrypted, 'utf8'));
 
     return decryptor.decrypt(encrypted, 'utf8');
 
+}
+
+
+
+
+function getAlbumComments(albumId) {
+
+    return conn.then(async function (conn) {
+        return await conn.query("SELECT date, userId, userName AS name, text FROM comment JOIN user ON user.id = comment.userId WHERE albumId = " + albumId + " ORDER BY date ASC;")
+    });
+
+}
+
+
+
+app.post("/api/commentAlbum", (req, res) => {
+
+    console.log(req.body);
+
+    if (checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+
+        // Create some JSON data
+        let response = commentAlbum(req.body);
+
+        response.then(function (response) {
+            console.log(response)
+            res.setHeader("Content-Type", "text/plain");
+            res.send(response);
+        });
+    }
+    else {
+        console.log("Access denied for " + req.body.userId);
+
+        res.setHeader("Content-Type", "text/plain");
+        res.status(401);
+        res.send("Wrong password");
+    }
+});
+
+
+
+async function commentAlbum(json) {
+
+    try {
+
+        console.log(json);
+        console.log(json.text);
+
+        await conn.then(async function (conn) {
+            // Text
+
+            if (json.text) {
+
+                sql = "INSERT INTO comment (userId, albumId, text, date) " +
+                    "VALUES (" + json.userId + ", " + json.albumId + ", '" + json.text + "', NOW());";
+
+                return conn.query(sql);
+
+            }
+        });
+
+
+        return "400";
+
+    } catch (err) {
+
+        console.log(err);
+        return "401";
+
+    }
 }

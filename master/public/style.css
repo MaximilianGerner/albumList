@@ -55,7 +55,7 @@ li {
 
 .albumCover {
     padding: 0;
-    margin-right: 4px;
+    border-radius: 5px;
 }
 
 .albumName {
@@ -122,11 +122,11 @@ li {
 .listItemAlbum {
     background-color: var(--standard-color);
     margin: 10px 350px;
-    padding: 10px;
+    padding: 10px 15px;
     display: flex;
     flex-direction: row;
     align-items: center;
-    border-radius: 5px;
+    border-radius: 10px;
 }
 
 @media (max-width: 600px) {
@@ -140,8 +140,7 @@ li {
 }
 
 .albumData {
-    /*background-color: blueviolet;*/
-    padding-left: 7px;
+    padding-left: 11px;
 
     display: flex;
     flex-direction: column;
@@ -246,7 +245,7 @@ scrollbar-color: var(--standard-color) var(--background-color); /* Black thumb, 
     z-index: 99; /* Make sure it does not overlap */
     border: none; /* Remove borders */
     outline: none; /* Remove outline */
-    background-color: var(--standard-color); /* Set a dark background color */
+    background-color: var(--dark-color); /* Set a dark background color */
     color: var(--font-color); /* White text */
     cursor: pointer; /* Add a mouse pointer on hover */
     padding: 15px; /* Some padding */

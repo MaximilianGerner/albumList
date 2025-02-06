@@ -35,8 +35,10 @@
                 <div id="artist">
                     <% for (var i=0; i < albumData[0].artists.length; i++) { %>
                         <a href="/artist/<%= albumData[0].artistIds[i] %>">
-                            <%= albumData[0].artists[i] %></a><!--
-                    --><% if (i < albumData[0].artists.length - 1) { %>, <% } %>
+                            <%= albumData[0].artists[i] %>
+                        </a><!--
+                    -->
+                        <% if (i < albumData[0].artists.length - 1) { %>, <% } %>
                                 <% } %>
                 </div>
 
@@ -45,8 +47,8 @@
                 </div>
 
                 <div class="average score">
-                    <% if (albumData[0].averageRating !=null) { %>
-                        <%= albumData[0].averageRating.toFixed(3) %>
+                    <% if (albumRatingData[0].averageRating !=null) { %>
+                        <%= albumRatingData[0].averageRating.toFixed(3) %>
                             <% } else { %>
                                 —
                                 <% } %>
@@ -57,8 +59,8 @@
                 </div>
 
                 <div class="average score">
-                    <% if (albumData[0].fairAverageRating) { %>
-                        <%= albumData[0].fairAverageRating.toFixed(3) %>
+                    <% if (albumRatingData[0].fairAverageRating) { %>
+                        <%= albumRatingData[0].fairAverageRating.toFixed(3) %>
                             <% } else { %>
                                 —
                                 <% } %>
@@ -88,8 +90,8 @@
                     Controversy
                 </div>
                 <div class="controversy">
-                    <% if (albumData[0].controversy !=null) { %>
-                        <%= (albumData[0].controversy * 100).toFixed(2) %> %
+                    <% if (albumRatingData[0].controversy !=null) { %>
+                        <%= (albumRatingData[0].controversy * 100).toFixed(2) %> %
                             <% } else { %>
                                 —
                                 <% } %>
@@ -105,6 +107,7 @@
                         <div class="verLine"></div>
                         <input type="submit" id="rateButton" value="Rate">
                     </form>
+
 
 
 
@@ -124,7 +127,7 @@
                 </div>
 
 
-
+                <% if (newRatings.length> 0) { %>
                 <div class="dataTitle">Ratings</div>
                 <div id="ratings">
                     <% newRatings.forEach(function(rating) { %>
@@ -137,7 +140,8 @@
                             </div>
                         </div>
                         <% }); %>
-                    </div>
+                </div>
+                <% } %>
 
 
                 <% if (remembereds.length> 0) { %>
@@ -150,7 +154,7 @@
                                 </a>
                             </div>
                             <% }); %>
-                        </div>
+                    </div>
                     <% } %>
 
 
@@ -160,34 +164,70 @@
                                 <% recommends.forEach(function(recommend) { %>
                                     <div class="recommend">
                                         <div class="recommender"><a href="/user/<%= recommend.recommenderId %>">
-                                            <%= recommend.recommenderName %>
-                                        </a></div> to
+                                                <%= recommend.recommenderName %>
+                                            </a></div>to
                                         <div class="recommendee"><a href="/user/<%= recommend.recommendeeId %>">
-                                            <%= recommend.recommendeeName %>
-                                        </a></div>
+                                                <%= recommend.recommendeeName %>
+                                            </a></div>
                                     </div>
                                     <% }); %>
-                                </div>
+                            </div>
                             <% } %>
+
+
+                                <div class="dataTitle">Comments</div>
+                                <div id="comments">
+                                    <% if (comments.length> 0) { %>
+                                        <% comments.forEach(function(comment) { %>
+                                            <div class="comment">
+                                                <div class="commentName"><a href="/user/<%= comment.userId %>">
+                                                        <%= comment.name %>
+                                                    </a> <span class="commentDate">
+                                                        <%= (new Date(comment.date)).toLocaleDateString("de-DE") %>
+                                                    </span></div>
+                                                <div class="commentText">
+                                                    <%= comment.text %>
+                                                </div>
+                                            </div>
+                                            <% }); %>
+                                                <style>
+                                                    #commentForm {
+                                                        border: 0px solid;
+                                                        border-top-width: 4px;
+                                                        border-color: var(--standard-color);
+                                                        margin: 10px 0px 0px 0px !important;
+                                                    }
+                                                </style>
+                                                <% } %>
+                                                    <form id="commentForm" onsubmit="comment()">
+                                                        <input type="text" placeholder="Comment" id="commentInput"
+                                                            required>
+                                                    </form>
+                                </div>
 
 
 
 
                                 <% if (oldRatings.length> 0) { %>
-                                    <div class="dataTitle">Old Ratings</div>
-                                    <div id="oldRatings">
-                                        <% if (oldRatings) { %>
-                                            <% oldRatings.forEach(function(rating) { %>
-                                                <div>
-                                                    <a href="/user/<%= rating.userId %>">
-                                                        <%= rating.userName %>:
-                                                    </a>
-                                                    <%= rating.score %> on <%= (new
-                                                            Date(rating.dateOfRating)).toLocaleDateString("de-DE") %>
-                                                </div>
-                                                <% }); %>
-                                                    <% } %>
-                                            </div>
+                                    <details>
+                                        <summary class="dataTitle">
+                                            Old Ratings
+                                        </summary>
+                                        <div id="oldRatings">
+                                            <% if (oldRatings) { %>
+                                                <% oldRatings.forEach(function(rating) { %>
+                                                    <div>
+                                                        <a href="/user/<%= rating.userId %>">
+                                                            <%= rating.userName %>:
+                                                        </a>
+                                                        <%= rating.score %> on <%= (new
+                                                                Date(rating.dateOfRating)).toLocaleDateString("de-DE")
+                                                                %>
+                                                    </div>
+                                                    <% }); %>
+                                                        <% } %>
+                                        </div>
+                                    </details>
                                     <% } %>
 
                                         <span class="label">
@@ -207,11 +247,11 @@
 
     <script>
         var albumId = <%= albumData[0].id %>;
-        var rememberJson = <%- JSON.stringify(remembereds) %>;
-        var recommendJson = <%- JSON.stringify(recommends) %>;
+        var rememberJson = <% if (remembereds.length > 0) { %><%- JSON.stringify(remembereds) %><% } else { %> null <% } %>;
+        var recommendJson = <% if (recommends.length > 0) { %><%- JSON.stringify(recommends) %><% } else { %> null <% } %>;
     </script>
 
-    <script src="album.js" type="application/javascript"></script>
+    <script src="album.js" type="application/javascript" defer></script>
 
 </body>
 

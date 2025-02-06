@@ -7,30 +7,34 @@
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <title>Album List - Login</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="login.css">
   <link rel="icon" type="image/x-icon" href="/components/logo.png">
 </head>
 
 
 <body>
-  <h2>Login</h2>
+
 
   <form id="login-form">
-    <select name="users" id="users" onchange="onChange()">
-      <option value="0|guest">
-        Guest
-      </option>
-      <% for(var i=1; i < users.length; i++) { %>
-
-        <option value="<%= users[i].id %>|<%= users[i].username %>">
-          <%= users[i].username %>
+    <!--<h2 id="title">Login</h2>-->
+    <div id="innerDiv">
+      <select name="users" id="users" onchange="onChange()">
+        <option id="option" value="0|guest">
+          Guest
         </option>
+        <% for(var i=1; i < users.length; i++) { %>
 
-        <% } %>
-    </select>
+          <option id="option" value="<%= users[i].id %>|<%= users[i].username %>">
+            <%= users[i].username %>
+          </option>
 
-    <input type="password" id="password" name="password" placeholder="Password">
+          <% } %>
+      </select>
 
-    <button type="submit" onclick="setCookies()">Login</button>
+      <input type="password" id="password" name="password" placeholder="Password">
+
+      <button id="submit" type="submit" onclick="setCookies()">Login</button>
+    </div>
   </form>
 
 
@@ -74,7 +78,17 @@
           },
           body: JSON.stringify({ userId, password })
         })
-          .then(response => response.text())
+          .then(response => {
+            if (response.status === 401) {
+              // Handle 401 Unauthorized
+              alert('Wrong password');
+              window.location.href = '/login'; // Redirect to login page
+            } else if (response.ok) {
+              return response.text();
+            } else {
+              throw new Error("Something went wrong");
+            }
+          })
           .then(function (response) {
 
             if (response) {
@@ -85,7 +99,9 @@
               window.location.replace("/");
             }
 
-          }).catch((err) => alert("Couldn't login! (" + err + ")"));
+          }).catch(err => {
+            alert("Couldn't login! (" + err + ")")
+          });
       }
     }
 

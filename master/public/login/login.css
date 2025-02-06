@@ -1,0 +1,106 @@
+body,
+html {
+    height: 80%;
+    width: 100%;
+    padding: 0px;
+    margin: 0px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+}
+
+::-webkit-scrollbar {
+    width: 0px;
+}
+
+#login-form {
+    top: 50%;
+    bottom: 50%;
+
+    align-items: center;
+
+    align-content: center;
+
+    display: flex;
+
+    border-radius: 1em;
+
+    width: 270px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+
+    background-color: var(--standard-color);
+
+    padding: 40px 10px;
+
+}
+
+#innerDiv {
+    border-radius: 6px;
+
+    align-items: center;
+
+    align-content: center;
+
+    display: flex;
+
+    border-radius: 1em;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+
+}
+
+#submit,
+#password,
+#users {
+    width: 200px;
+    height: 45px;
+    font-size:1.0em;
+    border-width: 0px;
+    border-color: var(--standard-color);
+    background-color: var(--background-color);
+    border-style: solid;
+    padding: 3px 8px;
+    color: var(--font-color);
+    outline: none;
+}
+
+#users {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom: 4px solid var(--standard-color);
+}
+
+
+#password {
+    box-sizing: border-box;
+    color: var(--detail-font-color);
+    padding: 3px 11px;
+}
+
+#submit {
+    font-weight: bold;
+    font-size: 1.1em;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    border-top: 4px solid var(--standard-color);
+}
+
+#submit:hover {
+    background-color: var(--dark-color);
+}
+
+#users:hover {
+    background-color: var(--dark-color);
+}
+
+#password:hover {
+    background-color: var(--dark-color);
+}

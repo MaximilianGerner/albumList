@@ -5,6 +5,7 @@ if (userId == 0) {
 
 var userId = getCookie("userId");
 
+
 function rate() {
     let rating = document.getElementById("rateInput").value;
 
@@ -77,7 +78,6 @@ document.getElementById('recommendForm').addEventListener('submit', function (ev
     window.location.reload();
 });
 
-document.getElementsByTagName("option")[userId - 2].setAttribute("selected", "true");
 
 function recommend() {
 
@@ -105,12 +105,13 @@ function recommend() {
 
 }
 
-
-for (let remember of rememberJson) {
-    if (remember.userId == userId) {
-        document.getElementById("rememberButton").innerHTML = "Remove Remember";
-        document.getElementById("rememberButton").setAttribute("onclick", "removeRemember()");
-        break;
+if (rememberJson != null) {
+    for (let remember of rememberJson) {
+        if (remember.userId == userId) {
+            document.getElementById("rememberButton").innerHTML = "Remove Remember";
+            document.getElementById("rememberButton").setAttribute("onclick", "removeRemember()");
+            break;
+        }
     }
 }
 
@@ -141,15 +142,16 @@ function removeRemember() {
 
 }
 
-
-for (let recommend of recommendJson) {
-    if (recommend.recommendeeId == userId) {
-        let but = document.createElement("button");
-        but.innerHTML = "Remove Recommended";
-        but.setAttribute("onclick", "removeRecommend()");
-        but.setAttribute("id", "removeRecommendButton");
-        document.getElementById("recommendForm").nextElementSibling.appendChild(but);
-        break;
+if (recommendJson != null) {
+    for (let recommend of recommendJson) {
+        if (recommend.recommendeeId == userId) {
+            let but = document.createElement("button");
+            but.innerHTML = "Remove Recommended";
+            but.setAttribute("onclick", "removeRecommend()");
+            but.setAttribute("id", "removeRecommendButton");
+            document.getElementById("recommendForm").nextElementSibling.appendChild(but);
+            break;
+        }
     }
 }
 
@@ -188,10 +190,44 @@ if (userId == 0) {
 
     document.getElementById("recommendForm").style.display = "none";
 
-    // document.getElementById("removeRecommendButton").style.display = "none";
-
     document.getElementById("rateForm").style.display = "none";
 
     document.getElementById("editButton").style.display = "none";
 
+    document.getElementById("commentForm").style.display = "none";
+
+}
+else {
+    document.getElementsByTagName("option")[userId - 2].setAttribute("selected", "true");
+}
+
+
+function comment() {
+    let text = document.getElementById("commentInput").value;
+
+    let data = {
+        albumId: albumId,
+        userId: userId,
+        text: text,
+        sessionToken: getCookie("sessionToken")
+    };
+
+    console.log(JSON.stringify(data));
+
+    if (text == "") {
+        alert("Invalid comment!");
+    } else {
+        fetch("/api/commentAlbum", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        })
+            .then(response => response.json())
+            .then(function (json) {
+                console.log(json);
+                document.getElementById("commentInput").setAttribute("value", "");
+            }).catch((err) => alert("Couldn't upload comment! (" + err + ")"));
+    }
 }

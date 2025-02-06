@@ -9,7 +9,7 @@
 #albumDetail {
     border-radius: 1em;
 
-    margin: 30px 30% 0px 30%;
+    margin: 30px 30% 30px 30%;
 
     width: 40%;
 
@@ -247,7 +247,9 @@ input[type="number"] {
     padding: 20px 0px 5px 0px;
 }
 
-#ratings, #remembereds, #recommends {
+#ratings,
+#remembereds,
+#recommends {
     display: flex;
     text-align: center;
     justify-content: space-evenly;
@@ -257,15 +259,11 @@ input[type="number"] {
     flex-flow: row wrap;
     gap: 10px;
     margin: 10px 50px 0px 50px;
-    
-}
-@media (max-width: 600px) {
-    #ratings, #remembereds, #recommends {
-        margin: 10px 15px 0px 15px;
-    }
 }
 
-.rating, .remember, .recommend {
+.rating,
+.remember,
+.recommend {
     background-color: var(--background-color);
     color: var(--detail-font-color);
     border-radius: 8px;
@@ -299,20 +297,94 @@ input[type="number"] {
     color: var(--detail-font-color);
 }
 
-
-.recommender, .recommendee {
+.recommender,
+.recommendee {
     width: 100%;
     color: var(--font-color);
 }
 
+#comments {
+    background-color: var(--background-color);
+    border-radius: 8px;
+    max-width: 100%;
+    width: fit-content;
+    margin: 10px 50px 0px 50px;
+}
 
+.comment {
+    color: var(--detail-font-color);
+    padding: 3px 13px;
+    width: fit-content;
+}
 
+.commentName {
+    color: var(--font-color);
+    margin: 6px 0px 4px 0px;
+}
 
+.commentText {
+    color: var(--detail-font-color);
+    padding: 0px 7px;
+    margin: 3px 0px 3px 0px;
+    width: fit-content;
+    overflow-wrap: break-word;
+    font-size: 0.95em;
+}
+
+.commentDate {
+    color: var(--detail-font-color);
+    font-size: 0.7em;
+}
+
+#commentForm {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    color: var(--detail-font-color);
+    /*border style in ejs because its conditional*/
+    padding: 10px;
+    width: calc(100% - 20px);
+}
+
+#commentInput {
+    background-color: var(--background-color);
+    color: var(--detail-font-color);
+    border-width: 0px;
+    outline: none;
+    font-size: 1em;
+    width: calc(100% - 20px);
+}
 
 #oldRatings {
     margin-bottom: 30px;
+    text-align: center;
 }
 
 #dateAdded {
     margin-bottom: 30px;
+}
+
+@media (max-width: 600px) {
+    #ratings,
+    #remembereds,
+    #recommends,
+    #comments {
+        margin: 10px 15px 0px 15px;
+    }
+
+    #cover {
+        width: 70%;
+    }
+}
+
+summary {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+
+#editButton {
+    color: var(--detail-font-color);
+    font-size: 0.8em;;
 }
