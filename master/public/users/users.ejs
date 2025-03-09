@@ -11,20 +11,26 @@
     <script src="/components/searchbar.js" type="application/javascript" defer></script>
     <script src="/components/cookies_check.js" type="application/javascript"></script>
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="users.css">
 </head>
 
 <searchbar-component></searchbar-component>
 
 
 <body>
-    <h2>Users</h2>
-    <ul>
-        <% for (let i=1; i < users.length; i++) { %>
-            <li><a href="/user/<%= users[i].id %>">
-                    <%= users[i].userName %>
-                </a></li>
-            <% } %>
-    </ul>
+    <div id="loading"></div>
+    <div id="content">
+        <div id="users">
+            <div id="usersHeader">Users</div>
+            <ul id="usersList">
+                <% for (let i=1; i < users.length; i++) { %>
+                    <li class="usersListItem"><a href="/user/<%= users[i].id %>">
+                            <%= users[i].userName %>
+                        </a></li>
+                    <% } %>
+            </ul>
+        </div>
+    </div>
 
 
 </body>

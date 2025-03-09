@@ -41,11 +41,13 @@ except mariadb.Error as e:
 # Get Cursor
 cur = conn.cursor()
 
-amOfAlbums = 2738;
+amOfAlbums = 2887;
 
 with open('/share/projects/albumList/sql/data.tsv', mode='r') as file:
     csvFile = csv.reader(file, delimiter="\t")
 
+    cur.execute("DELETE FROM comment")
+    cur.execute("ALTER TABLE comment AUTO_INCREMENT = 0")
     cur.execute("DELETE FROM recommend")
     cur.execute("ALTER TABLE recommend AUTO_INCREMENT = 0")
     cur.execute("DELETE FROM remember")

@@ -3,7 +3,8 @@
 
 
 
-window.addEventListener('load', function() {
+
+window.addEventListener('load', function () {
     document.getElementById('loading').style.display = 'none';
     document.getElementById('content').style.display = 'block';
 });
@@ -63,7 +64,7 @@ class Searchbar extends HTMLElement {
             </button>
     </form>
 
-    <button type="button" onclick="showMenu(); return false;" id="burger-menu">
+    <button type="button" onclick="showMenu()" id="burger-menu">
         <img src="/components/burger-menu.png" height=30px width=30px id="burger-icon">
     </button>
 
@@ -76,14 +77,12 @@ class Searchbar extends HTMLElement {
     </div>
 
 <div id="menu">
-    <ul>
-        <li><a href="/user/` + getCookie('userId') + `">Me</a></li>
-        <li><a href="/artists">Artists</a></li>
-        <li><a href="/users">Users</a></li>
-        <li><a href="/logs">Logs</a></li>
-        <li><a href="/stats">Statistics</a></li>
-        <li><a href="/login" onclick="logout()">Logout</a></li>
-    </ul>
+        <a class="menuItem" href="/user/` + getCookie('userId') + `">Me</a>
+        <a class="menuItem" href="/artists">Artists</a>
+        <a class="menuItem" href="/users">Users</a>
+        <a class="menuItem" href="/logs">Logs</a>
+        <a class="menuItem" href="/stats">Statistics</a>
+        <a class="menuItem" href="/login" onclick="logout()">Logout</a>
 </div>
 
 
@@ -113,7 +112,11 @@ window.onload = function () {
 
 function appendMoreResults(query, searchPage) {
 
-    fetch("/api/searchAlbum?q=" + query + "&p=" + searchPage)
+    let numOfAlbums = Math.max(Math.round(document.getElementById("resultWindow").clientWidth / 350), 3);
+
+    console.log(numOfAlbums);
+
+    fetch("/api/searchAlbum?q=" + query + "&p=" + searchPage + "&n=" + numOfAlbums)
         .then(res => res.json())
         .then(function (json) {
             // console.log(json);
@@ -149,6 +152,7 @@ function appendMoreResults(query, searchPage) {
 
                 image.setAttribute("onerror", "this.src='/components/loading.gif';");
                 image.setAttribute("src", album.coverLink);
+                image.setAttribute("class", "resultCover");
                 image.setAttribute("width", "40%");
 
                 a.appendChild(image);
@@ -165,8 +169,8 @@ function appendMoreResults(query, searchPage) {
 
         });
 
-        let div = document.getElementById("resultWindow");
-        div.scrollTop = div.scrollHeight + 100;
+    let div = document.getElementById("resultWindow");
+    div.scrollTop = div.scrollHeight + 100;
 
 }
 
@@ -178,6 +182,7 @@ function showSearchWindow() {
     if (query) {
 
         document.getElementById("editAlbum").innerHTML = "";
+        document.getElementById("editAlbum").setAttribute("style", "display: none;");
 
         const div = document.getElementById("resultWindow");
         div.innerHTML = "";
@@ -219,24 +224,51 @@ function editAlbum(id) {
             }).then(response => response.json()).then(async function (json) {
 
 
-                const coverArtInput = document.createElement("input");
-                coverArtInput.setAttribute("name", "coverArtInput");
-                coverArtInput.setAttribute("value", json.images[1].url);
-                coverArtInput.setAttribute("onchange",
-                    "document.getElementById('coverArt').setAttribute('src', this.value)");
-                form.appendChild(coverArtInput);
+                form.setAttribute("style", "display: flex;");
+
+
+                const editCover = document.createElement("div");
+                editCover.setAttribute("id", "editCover");
+                form.appendChild(editCover);
+
 
                 const coverArt = document.createElement("img");
                 coverArt.setAttribute("id", "coverArt");
                 coverArt.setAttribute("src", json.images[1].url);
-                form.appendChild(coverArt);
+                coverArt.setAttribute("id", "coverArt");
+                editCover.appendChild(coverArt);
+
+
+                const coverArtInput = document.createElement("input");
+                coverArtInput.setAttribute("autocomplete", "off");
+                coverArtInput.setAttribute("name", "coverArtInput");
+                coverArtInput.setAttribute("value", json.images[1].url);
+                coverArtInput.setAttribute("id", "coverArtInput");
+                coverArtInput.setAttribute("onchange", "document.getElementById('coverArt').setAttribute('src', this.value)");
+                editCover.appendChild(coverArtInput);
+
+
+
+
+
+
+
+
+
+
+
+                const editDetails = document.createElement("div");
+                editDetails.setAttribute("id", "editDetails");
+                form.appendChild(editDetails);
 
 
                 const nameInput = document.createElement("input");
+                nameInput.setAttribute("autocomplete", "off");
                 nameInput.setAttribute("name", "nameInput");
                 nameInput.setAttribute("type", "text");
                 nameInput.setAttribute("value", json.name);
-                form.appendChild(nameInput);
+                nameInput.setAttribute("id", "nameInput");
+                editDetails.appendChild(nameInput);
 
 
                 const artistsList = document.createElement("ul");
@@ -249,14 +281,16 @@ function editAlbum(id) {
                     artistInput.setAttribute("value", json.artists[i].name);
                     artistsList.appendChild(artistInput);
                 }
-                form.appendChild(artistsList);
+                editDetails.appendChild(artistsList);
 
 
                 const releaseDateInput = document.createElement("input");
+                releaseDateInput.setAttribute("autocomplete", "off");
                 releaseDateInput.setAttribute("name", "releaseDateInput");
                 releaseDateInput.setAttribute("type", "date");
                 releaseDateInput.setAttribute("value", json["release_date"]);
-                form.appendChild(releaseDateInput);
+                releaseDateInput.setAttribute("id", "releaseDateInput");
+                editDetails.appendChild(releaseDateInput);
 
 
                 await fetch("/api/getAccessToken")
@@ -286,12 +320,13 @@ function editAlbum(id) {
                                 genresInput.setAttribute("type", "text");
                                 genresInput.setAttribute("placeholder", "genres");
                                 genresInput.setAttribute("value", genres);
-                                form.appendChild(genresInput);
+                                editDetails.appendChild(genresInput);
 
                             })
                     });
 
                 const ratingInput = document.createElement("input");
+                ratingInput.setAttribute("autocomplete", "off");
                 ratingInput.setAttribute("name", "ratingInput");
                 ratingInput.setAttribute("type", "number");
                 ratingInput.setAttribute("step", "0.1");
@@ -299,28 +334,29 @@ function editAlbum(id) {
                 ratingInput.setAttribute("max", "10");
                 ratingInput.setAttribute("min", "0");
                 ratingInput.autofocus = true;
-                form.appendChild(ratingInput);
+                ratingInput.setAttribute("id", "ratingInput");
+                editDetails.appendChild(ratingInput);
 
 
                 const rememberCheck = document.createElement("input");
+                rememberCheck.setAttribute("autocomplete", "off");
                 rememberCheck.setAttribute("name", "rememberCheck");
                 rememberCheck.setAttribute("id", "rememberCheck");
                 rememberCheck.setAttribute("type", "checkbox");
-                form.appendChild(rememberCheck);
+                editDetails.appendChild(rememberCheck);
 
                 const rememberLabel = document.createElement("label");
                 rememberLabel.setAttribute("for", "rememberCheck");
                 rememberLabel.innerHTML = "remember";
-                form.appendChild(rememberLabel);
+                rememberLabel.setAttribute("id", "rememberLabel");
+                editDetails.appendChild(rememberLabel);
 
 
                 const addButton = document.createElement("button");
                 addButton.setAttribute("type", "submit");
                 addButton.innerHTML = "Add";
-                form.appendChild(addButton);
-
-                const hr = document.createElement("hr");
-                form.appendChild(hr);
+                addButton.setAttribute("id", "addButton");
+                editDetails.appendChild(addButton);
 
             })
     });
@@ -373,6 +409,7 @@ function editAlbum(id) {
             .then(function (json) {
                 console.log(json);
                 document.getElementById("editAlbum").innerHTML = "";
+                document.getElementById("editAlbum").style.display = "none";
                 document.getElementById("search-input").setAttribute("value", "");
             }).catch((err) => alert("Couldn't upload album! (" + err + ")"));
 
@@ -383,13 +420,59 @@ function editAlbum(id) {
 
 
 }
+/*
+var menu_open = false;
 
 
 function showMenu() {
     var x = document.getElementById("menu");
-    if (x.style.display === "block") {
+    if (menu_open) {
         x.style.display = "none";
+        menu_open = false;
+
     } else {
-        x.style.display = "block";
+        x.style.display = "flex";
+
+        // Select the menu element
+        const menu = document.querySelector('#menu');
+
+        // Event listener to close the menu when clicking outside
+        document.addEventListener('click', function (event) {
+            console.log(event.target);
+            if (menu_open && !menu.contains(event.target)) {
+                document.getElementById("menu").style.display = "none";
+            }
+        });
+
+        menu_open = true;
+
     }
 }
+*/
+
+
+
+
+var menu_open = false;
+
+// Function to show or hide the menu
+function showMenu() {
+    var x = document.getElementById("menu");
+    if (menu_open) {
+        x.style.display = "none";
+        menu_open = false;
+    } else {
+        x.style.display = "flex";
+        menu_open = true;
+    }
+}
+
+// Event listener to handle clicks outside the menu
+document.addEventListener('click', function (event) {
+    const menu = document.querySelector('#menu');
+    const button = document.querySelector('#burger-menu'); // Assuming your button has an id "menuButton"
+    if (menu_open && !menu.contains(event.target) && !button.contains(event.target)) {
+        menu.style.display = "none";
+        menu_open = false;
+    }
+});

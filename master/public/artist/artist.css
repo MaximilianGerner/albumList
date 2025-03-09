@@ -1,0 +1,48 @@
+#artistData {
+    background-color: var(--standard-color);
+    border-radius: 10px;
+    text-align: center;
+    margin: 0px 650px 20px 650px;
+    padding: 10px 0px 20px 0px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+@media (max-width: 600px) {
+    #artistData {
+        margin: 0px 20px 20px 20px;
+    }
+}
+
+#artistCover {
+    border-radius: 8px;
+}
+
+.number, .score {
+    font-weight: bold;
+    font-size: 1em;
+    padding: 4px 6px 4px 6px;
+    background-color: var(--rating-background-color);
+    width: fit-content;
+    border-radius: 6px;
+    margin: 0px 0px 0px 0px;
+    color: var(--rating-color);
+}
+
+.label {
+    font-size: 0.9em;
+    color: var(--detail-font-color);
+    margin: 13px 0px 5px 0px;
+}
+
+#albumsHeader {
+    display: flex;
+    justify-content: center;
+    justify-items: center;
+    font-size: 1.3em;
+    font-weight: bold;
+    color: var(--font-color);
+    margin: 0px 0px 10px 0px;
+}

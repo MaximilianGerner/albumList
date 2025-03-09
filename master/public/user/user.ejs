@@ -11,7 +11,7 @@
     <script src="/components/searchbar.js" type="application/javascript" defer></script>
     <script src="/components/cookies_check.js" type="application/javascript"></script>
     <link rel="stylesheet" href="/style.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="user.css">
 </head>
 
 
@@ -45,8 +45,8 @@
             <%= user[0].variance.toFixed(3) %>
         </div>
 
-        <div class="label">Number of New Ratings In The Last Two Weeks</div>
-        <div class="number">
+        <div class="label" title="Number of new ratings in the last two weeks">Activity</div>
+        <div class="number" title="Number of new ratings in the last two weeks">
             <%= user[0].activity %>
         </div>
 

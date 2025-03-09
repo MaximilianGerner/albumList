@@ -1,0 +1,41 @@
+#content {
+    display: flex;
+    justify-content: center;
+    justify-items: center;
+}
+
+#users {
+    background-color: var(--standard-color);
+    border-radius: 10px;
+    text-align: center;
+    margin: 0px 650px 20px 650px;
+    padding: 10px 0px 20px 0px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 300px;
+    height: fit-content;
+}
+
+@media (max-width: 600px) {
+    #users {
+        margin: 0px 20px 20px 20px;
+    }
+}
+
+#usersHeader {
+    font-weight: bold;
+    font-size: 1.2em;
+    color: var(--font-color);
+    padding: 10px 0px 5px 0px;
+}
+
+
+#usersList {
+    padding: 0px;
+}
+
+.usersListItem {
+    margin: 5px;
+}

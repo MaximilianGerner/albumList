@@ -22,14 +22,16 @@ var albumListItemTemplate =
 
                     <div class="ratings">
 
-                        <% if (album.score) { %>
                             <div class="ratedBy">
                                 <%= album.userName %>
                             </div>
                             <div class="userRating">
+                            <% if (album.score) { %>
                                 <%= album.score.toFixed(1) %>
+                                <% } else { %>
+                                <%= album.text %>
+                                <% } %>
                             </div>
-                        <% } %>
 
                     </div>
 
@@ -74,7 +76,7 @@ async function loadMoreContent() {
             console.log(json);
 
             json.forEach(album => {
-                document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, {album: album});
+                document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
             })
         });
 
@@ -85,7 +87,7 @@ async function loadMoreContent() {
 
 
 albums.forEach((album) => {
-    document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, {album: album});
+    document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
 });
 
 

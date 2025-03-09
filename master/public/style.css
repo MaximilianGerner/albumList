@@ -1,33 +1,50 @@
 /* root/default variables */
 :root {
-    --font-color: #222222;
-    --detail-font-color: #4c4c4c;
-    --background-color: #f3f0ed;
-    --standard-color: #d8d2ce;
-    --dark-medium-color: #c4beba;
-    --dark-color: #c4beba;
-    --light-color: #e8e8e8;
-    --rating-color: #eeeeee;
-    --rating-background-color: #5a5a5a;
+    --font-color: hsl(0, 0%, 13%);
+    --detail-font-color: hsl(0, 0%, 30%);
+    --rating-color: hsl(0, 0%, 93%);
+
+
+
+    --background-color: hsl(24, 20%, 94%);
+    --standard-color: hsl(24, 11%, 83%);
+    --dark-medium-color: hsl(24, 8%, 75%);
+    --dark-color: hsl(24, 8%, 75%);
+    --light-color: hsl(0, 0%, 91%);
+    --rating-background-color: hsl(0, 0%, 35%);
 }
 
 /* dark theme */
 @media (prefers-color-scheme: dark) {
     :root {
-        --font-color: #eeeeee;
-        --detail-font-color: #aaaaaa;
-        --background-color: #111111;
-        --standard-color: #222222;
-        --dark-medium-color: #1d1d1d;
-        --dark-color: #181818;
-        --light-color: #444444;
-        --rating-color: #eeeeee;
-        --rating-background-color: #444444;
+        --font-color: hsl(0, 0%, 93%);
+        --detail-font-color: hsl(0, 0%, 67%);
+        --rating-color: hsl(0, 0%, 93%);
+
+
+
+        --background-color: hsl(240, 2%, 8%);
+        --standard-color: hsl(240, 3%, 14%);
+        --dark-medium-color: hsl(240, 3.33%, 11%);
+        --dark-color: hsl(240, 3%, 21%);
+        --light-color: hsl(240, 5%, 9%);
+        --rating-background-color: hsl(240, 4%, 27%);
+    }
+}
+
+:root {
+    --outer-margin: 25%;
+}
+
+@media (max-width: 600px) {
+    :root {
+        --outer-margin: 20px;
     }
 }
 
 html,
 body {
+    scroll-behavior: smooth;
     all: unset;
     width: 100%;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
@@ -42,15 +59,21 @@ a {
     text-decoration: none;
 }
 
+a:hover {
+    transform: scale(1.04);
+    display: inline-block;
+    transform-origin: center;
+}
+
 li {
     list-style-type: none;
 }
 
 ::selection {
-    background: var(--light-color); /* WebKit/Blink Browsers */
+    background: var(--dark-color); /* WebKit/Blink Browsers */
 }
 ::-moz-selection {
-    background: var(--light-color); /* Gecko Browsers */
+    background: var(--dark-color); /* Gecko Browsers */
 }
 
 .albumCover {
@@ -88,8 +111,14 @@ li {
     font-weight: bold;
     padding: 3px;
     background-color: var(--light-color);
-    width: fit-content;
     border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ratedBy {
+    min-width: fit-content;
 }
 
 .ratings {
@@ -121,22 +150,42 @@ li {
 
 .listItemAlbum {
     background-color: var(--standard-color);
-    margin: 10px 350px;
+    margin: 10px var(--outer-margin);
     padding: 10px 15px;
     display: flex;
     flex-direction: row;
     align-items: center;
     border-radius: 10px;
-}
-
-@media (max-width: 600px) {
-    .listItemAlbum {
-        margin: 5px 20px 0px 20px;
-    }
+    position: relative;
+    z-index: 0;
 }
 
 .listItemAlbum:hover {
     background-color: var(--dark-medium-color);
+
+    animation-name: scaleUp;
+    animation-duration: 0.15s; /* Duration of the animation */
+    animation-timing-function: ease-in-out; /* Smooth scaling effect */
+    animation-iteration-count: 1; /* Repeat indefinitely */
+    animation-fill-mode: forwards;
+    position: relative;
+    z-index: 0;
+}
+
+/* Define the keyframes for scaling */
+@keyframes scaleUp {
+    from {
+        transform: scale(1);
+        transform-origin: center;
+
+        z-index: 0;
+    }
+    to {
+        transform: scale(1.008);
+        transform-origin: center;
+
+        z-index: 0;
+    }
 }
 
 .albumData {
@@ -144,6 +193,8 @@ li {
 
     display: flex;
     flex-direction: column;
+
+    max-width: calc(100% - 120px);
 }
 
 /* SEARCH BAR */
@@ -151,16 +202,10 @@ li {
 /* ORDER */
 
 .filters {
-    margin: 5px 350px 0px 350px;
+    margin: 5px var(--outer-margin) 0px var(--outer-margin);
     background-color: var(--background-color);
     white-space: nowrap; /* Prevents line breaks */
     overflow-x: auto; /* Adds horizontal scroll */
-}
-
-@media (max-width: 600px) {
-    .filters {
-        margin: 5px 20px 0px 20px;
-    }
 }
 
 .filters * {
@@ -257,7 +302,6 @@ scrollbar-color: var(--standard-color) var(--background-color); /* Black thumb, 
     background-color: var(--dark-medium-color); /* Darker background on hover */
 }
 
-
 #loading {
     position: fixed;
     width: 100%;
@@ -282,8 +326,12 @@ scrollbar-color: var(--standard-color) var(--background-color); /* Black thumb, 
 }
 
 @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
 .loader {

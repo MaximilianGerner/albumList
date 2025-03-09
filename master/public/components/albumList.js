@@ -96,7 +96,7 @@ var albumListItemTemplate =
                     <% } else if (album.averageRating) { %>
                         <div class="albumRating score">(<%= album.averageRating.toFixed(2) %>)
                     <% } else { %>
-                        NA
+                        <div class="albumRating score">NA
                     <% } %>
                 </div>
                 

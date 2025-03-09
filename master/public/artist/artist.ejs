@@ -11,6 +11,8 @@
     <script src="/components/searchbar.js" type="application/javascript" defer></script>
     <script src="/components/cookies_check.js" type="application/javascript"></script>
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="artist.css">
+
 </head>
 
 
@@ -24,25 +26,37 @@
 
         <searchbar-component></searchbar-component>
 
-        <h2>
+        <div id="artistData">
+
+        <h2 id="artistName">
             <%= artistData[0].artistName%>
         </h2>
 
-        <img src=<%=artistData[0].coverLink %> width=200px height=200px>
+        <img src=<%=artistData[0].coverLink %>  id="artistCover" width=200px height=200px>
 
-        <p>Average Rating: <%= artistData[0].averageRating.toFixed(3) %>
-        </p>
+        <div class="label">Average Rating</div>
+        <div class="score">
+            <%= artistData[0].averageRating.toFixed(3) %>
+        </div>
 
-        <p>Released Albums: <%= artistData[0].numberOfAlbums %>
-        </p>
+        <div class="label">Released Albums</div>
+        <div class="number">
+            <%= artistData[0].numberOfAlbums %>
+        </div>
 
-        <p>Genres: <%= artistData[0].genres %>
-        </p>
+        <div class="label">Genres</div>
+        <div class="artistGenres">
+            <%= artistData[0].genres %>
+        </div>
 
-        <p>Calculated Score: <%= artistData[0].calcScore.toFixed(3) %>
-        </p>
+        <div class="label">Calculated Score</div>
+        <div class="number">
+            <%= artistData[0].calcScore.toFixed(3) %>
+        </div>
 
-        <h3>Albums:</h3>
+        </div>
+
+        <div id="albumsHeader"><div>Albums</div></div>
 
     </div>
 

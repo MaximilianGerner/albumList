@@ -35,10 +35,9 @@
                 <div id="artist">
                     <% for (var i=0; i < albumData[0].artists.length; i++) { %>
                         <a href="/artist/<%= albumData[0].artistIds[i] %>">
-                            <%= albumData[0].artists[i] %>
-                        </a><!--
-                    -->
-                        <% if (i < albumData[0].artists.length - 1) { %>, <% } %>
+                            <%= albumData[0].artists[i] %><!--
+                        --></a><!--
+                    --><% if (i < albumData[0].artists.length - 1) { %>, <% } %>
                                 <% } %>
                 </div>
 
@@ -200,7 +199,7 @@
                                                 </style>
                                                 <% } %>
                                                     <form id="commentForm" onsubmit="comment()">
-                                                        <input type="text" placeholder="Comment" id="commentInput"
+                                                        <input type="text" placeholder="Comment" id="commentInput" autocomplete="off"
                                                             required>
                                                     </form>
                                 </div>
