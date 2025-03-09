@@ -97,7 +97,7 @@ async function getQuery(page, results, orderBy, orderDir) {
             currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating,
 
             -- average
-            AVG( CASE WHEN album.id = currentRatings.albumId THEN currentRatings.score END) AS averageRating,
+            AVG(CASE WHEN album.id = currentRatings.albumId THEN currentRatings.score END) AS averageRating,
 
             -- controversy
             IF(COUNT(DISTINCT currentRatings.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) as maxVariance
@@ -108,10 +108,10 @@ async function getQuery(page, results, orderBy, orderDir) {
             FROM album JOIN albumToArtist ON album.id = albumToArtist.albumId
             JOIN artist ON artist.id = albumToArtist.artistId
 
-            LEFT OUTER JOIN currentRatings ON currentRatings.albumId = album.id
-            LEFT OUTER JOIN user ON currentRatings.userId = user.id
-            LEFT OUTER JOIN currentRatings AS otherRating ON album.id = otherRating.albumId
-            GROUP BY currentRatings.albumId
+            LEFT JOIN currentRatings ON currentRatings.albumId = album.id
+            LEFT JOIN user ON currentRatings.userId = user.id
+            LEFT JOIN currentRatings AS otherRating ON album.id = otherRating.albumId
+            GROUP BY album.id
             HAVING ${orderBy} IS NOT NULL
             ORDER BY releaseDate ASC)
             ORDER BY ${orderBy} ${orderDir} LIMIT ${(page - 1) * results}, ${results};
@@ -508,6 +508,10 @@ const client = Client.create({
         clientID: "your_spotify_client_id", // Your spotify application client id.
         clientSecret: "your_spotify_client_secret", // Your spotify application client secret.
     },
+    onRefresh() {
+        console.log(`Token has been refreshed. New token: ${client.token}!`);
+    },
+    cacheSettings: true
 });
 
 
@@ -753,7 +757,7 @@ app.get("/api/searchAlbum", async (req, res) => {
     try {
         res.setHeader("Content-Type", "application/json");
 
-        let items = await searchAlbums(req.query.q, req.query.p);
+        let items = await searchAlbums(req.query.q, req.query.p, req.query.n);
 
         // console.log(items);
 
@@ -765,9 +769,7 @@ app.get("/api/searchAlbum", async (req, res) => {
 });
 
 
-async function searchAlbums(query, page) {
-
-    const numOfAlbums = 5;
+async function searchAlbums(query, page, numOfAlbums) {
 
     try {
 
@@ -1154,7 +1156,7 @@ async function editAlbum(json) {
 
 app.get("/logs", (req, res) => {
 
-    const items = getLatestRatings(1, 40);
+    const items = getLatestRatingsAndComments(1, 40);
 
     items.then(function (items) {
         console.log(items);
@@ -1170,7 +1172,7 @@ app.get("/api/loadLogAlbums", async (req, res) => {
 
         let page = req.query.p;
 
-        const items = await getLatestRatings(page, 40);
+        const items = await getLatestRatingsAndComments(page, 40);
 
         console.log(items);
 
@@ -1183,24 +1185,35 @@ app.get("/api/loadLogAlbums", async (req, res) => {
 });
 
 
-async function getLatestRatings(page, results) {
+async function getLatestRatingsAndComments(page, results) {
 
     try {
 
-        let sql = "(SELECT subquery.albumId AS albumId, subquery.albumName AS albumName, dateOfRating, " +
-            "score, coverLink, releaseDate, genres, userName, artists, artistIds FROM " +
+        let sql = `
+            WITH subquery AS (SELECT JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
+            JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
+            album.id AS albumId, albumName, genres, releaseDate, coverLink
+            FROM album JOIN albumToArtist ON album.id = albumId
+            JOIN artist ON artist.id = artistId
+            GROUP BY album.id)
+        
+            (SELECT subquery.albumId AS albumId, subquery.albumName AS albumName, dateOfRating AS date,
+            score, Null as text, coverLink, releaseDate, genres, userName, artists, artistIds FROM subquery
 
-            "(SELECT JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists, " +
-            "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
-            "album.id AS albumId, albumName, genres, releaseDate, coverLink " +
-            "FROM album JOIN albumToArtist ON album.id = albumId " +
-            "JOIN artist ON artist.id = artistId " +
-            "GROUP BY album.id) subquery " +
+            JOIN rating ON rating.albumId = subquery.albumId
+            JOIN user ON user.id = userId
 
-            "JOIN rating ON rating.albumId = subquery.albumId " +
-            "JOIN user ON user.id = userId " +
-            "ORDER BY releaseDate ASC) " +
-            "ORDER BY dateOfRating DESC LIMIT " + ((page - 1) * results) + ", " + results + ";"
+            UNION
+
+            SELECT subquery.albumId AS albumId, subquery.albumName AS albumName, date,
+            Null as score, text, coverLink, releaseDate, genres, userName, artists, artistIds FROM subquery
+
+            JOIN comment ON comment.albumId = subquery.albumId
+            JOIN user ON user.id = userId
+            ORDER BY releaseDate ASC
+            )
+            ORDER BY date DESC LIMIT ${(page - 1) * results}, ${results};
+            `;
 
         console.log(sql);
 
@@ -1516,9 +1529,9 @@ function getArtistData(id) {
     let sql = "SELECT artist.id AS artistId, artistName, AVG(score) * (2 - POWER(1.05, -COUNT(DISTINCT rating.id))) AS calcScore, " +
         "AVG(score) AS averageRating, COUNT(DISTINCT album.id) AS numberOfAlbums, " +
         "genres, coverLink FROM artist " +
-        "JOIN albumToArtist ON albumToArtist.artistId = artist.id " +
-        "JOIN album ON album.id = albumToArtist.albumId " +
-        "JOIN " + (
+        "LEFT JOIN albumToArtist ON albumToArtist.artistId = artist.id " +
+        "LEFT JOIN album ON album.id = albumToArtist.albumId " +
+        "LEFT JOIN " + (
             "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
             "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) rating ") +
         "ON rating.albumId = album.id " +
@@ -1559,52 +1572,55 @@ app.get("/api/loadArtistAlbums", async (req, res) => {
 function getArtistAlbums(artistId, page, results, orderBy, orderDir) {
 
 
-    let sql =
-        "(SELECT sq.albumId, sq.albumName, " +
-        "sq.artists, sq.artistIds, sq.coverLink, sq.releaseDate, sq.genres, sq.controversy, " +
-        "sq.fairAverageRating, sq.averageRating " +
-
-        "FROM (" + (
-            "SELECT album.id AS albumId, albumName, coverLink, releaseDate, genres, " +
-            "JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists, " +
-            "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
+    let sql = `
+        WITH currentRatings AS
+        (SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id
+        FROM rating rt1 JOIN user ON user.id = userId WHERE
+        rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId))
+        
 
 
-            // controversy
-            "IF(COUNT(currentRatings.userId) > 1, POWER(VARIANCE(currentRatings.score) / (SELECT MAX(var) " +
-            "AS maxVariance FROM (SELECT VARIANCE(score) AS var " +
-            "FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy, " +
-            //"1 AS controversy, " +
+        (SELECT sq.albumId, sq.albumName,
+        sq.artists, sq.artistIds, sq.coverLink, sq.releaseDate, sq.genres, sq.controversy,
+        sq.fairAverageRating, sq.averageRating
+
+        FROM (
+            SELECT album.id AS albumId, albumName, coverLink, releaseDate, genres, 
+            JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
+            JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
 
 
-            // average
-            "AVG(currentRatings.score) AS averageRating, " +
+            -- controversy
+            IF(COUNT(currentRatings.userId) > 1, POWER(VARIANCE(currentRatings.score) / (SELECT MAX(var)
+            AS maxVariance FROM (SELECT VARIANCE(score) AS var
+            FROM rating GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy,
+            -- 1 AS controversy,
 
 
-            // fair average
-            "IF(COUNT(DISTINCT currentRatings.userId) > 2, SUM(CASE WHEN album.id = currentRatings.albumId " +
-            "THEN currentRatings.normalization * " +
-            "currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating " +
-            //"1 AS fairAverageRating " +
+            -- average
+            AVG(currentRatings.score) AS averageRating,
+
+
+            -- fair average
+            IF(COUNT(DISTINCT currentRatings.userId) > 2, SUM(CASE WHEN album.id = currentRatings.albumId
+            THEN currentRatings.normalization *
+            currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating
+            -- 1 AS fairAverageRating
 
 
 
-            "FROM album " +
-            "JOIN albumToArtist ON album.id = albumToArtist.albumId " +
-            "JOIN artist ON artist.id = artistId " +
-            "JOIN " + (
-                "(SELECT score, dateOfRating AS date, userId, normalization, albumId, rt1.id AS id " +
-                "FROM rating rt1 JOIN user ON user.id = userId WHERE " +
-                "rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId)) currentRatings ") +
-            "ON currentRatings.albumId = album.id " +
-            "GROUP BY albumId "
-        ) + ") sq " +
+            FROM album
+            LEFT JOIN albumToArtist ON album.id = albumToArtist.albumId
+            LEFT JOIN artist ON artist.id = artistId
+            LEFT JOIN currentRatings ON currentRatings.albumId = album.id
+            GROUP BY albumId
+        ) sq
 
-        "WHERE sq.artistIds REGEXP '[[:<:]]" + artistId + "[[:>:]]' " +
-        "HAVING " + orderBy + " IS NOT NULL " +
-        "ORDER BY sq.releaseDate ASC) " +
-        "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
-        ";"
+        WHERE sq.artistIds REGEXP '[[:<:]]${artistId}[[:>:]]'
+        HAVING ${orderBy} IS NOT NULL
+        ORDER BY sq.releaseDate ASC)
+        ORDER BY ${orderBy} ${orderDir} LIMIT ${((page - 1) * results)}, ${results}
+        ;`;
 
     console.log(sql);
 
@@ -1888,3 +1904,22 @@ async function commentAlbum(json) {
 
     }
 }
+
+
+app.get("/stats", (req, res) => {
+
+    console.log("login");
+
+    try {
+
+        const users = getAllUsers();
+
+        users.then(function (users) {
+            console.log(users);
+            res.render("stats/stats", { users });
+        });
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+});
