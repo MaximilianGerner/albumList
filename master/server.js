@@ -75,62 +75,6 @@ https.createServer(options, app).listen(port, () => {
 
 
 
-async function getQuery(page, results, orderBy, orderDir) {
-
-    try {
-
-        // Also get unrated albums
-
-        let sql = `
-            WITH currentRatings AS
-            (SELECT score, dateOfRating, userId, normalization, albumId, rt1.id AS id
-            FROM rating rt1 JOIN user ON user.id = userId WHERE
-            rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId))
-
-            (SELECT album.id AS albumId, albumName,
-            JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
-            JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
-            coverLink, releaseDate, genres, addedDate,
-
-            -- fair average
-            IF(COUNT(DISTINCT currentRatings.userId) > 2, SUM(CASE WHEN album.id = currentRatings.albumId THEN user.normalization * 
-            currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating,
-
-            -- average
-            AVG(CASE WHEN album.id = currentRatings.albumId THEN currentRatings.score END) AS averageRating,
-
-            -- controversy
-            IF(COUNT(DISTINCT currentRatings.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) as maxVariance
-            FROM (SELECT VARIANCE(score) AS var
-            FROM currentRatings GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy
-
-            
-            FROM album JOIN albumToArtist ON album.id = albumToArtist.albumId
-            JOIN artist ON artist.id = albumToArtist.artistId
-
-            LEFT JOIN currentRatings ON currentRatings.albumId = album.id
-            LEFT JOIN user ON currentRatings.userId = user.id
-            LEFT JOIN currentRatings AS otherRating ON album.id = otherRating.albumId
-            GROUP BY album.id
-            HAVING ${orderBy} IS NOT NULL
-            ORDER BY releaseDate ASC)
-            ORDER BY ${orderBy} ${orderDir} LIMIT ${(page - 1) * results}, ${results};
-            `;
-
-        console.log(sql);
-
-        return await conn.then(function (conn) {
-            return conn.query(sql)
-        });
-
-    } catch (err) {
-        console.log(err);
-        return null;
-    }
-
-}
-
-
 app.get("/album/:albumId", (req, res) => {
 
     try {
@@ -289,6 +233,813 @@ app.get("/api/loadUserAlbums", async (req, res) => {
 });
 
 
+
+
+
+
+
+// API
+
+const clientId = process.env.CLIENT_ID;
+const clientSecret = process.env.CLIENT_SECRET;
+
+var { Client } = require("spotify-api.js");
+var client = Client.create({
+    token: {
+        clientID: clientId, // Your spotify application client id.
+        clientSecret: clientSecret, // Your spotify application client secret.
+    },
+    onRefresh() {
+        console.log(`Token has been refreshed. New token: ${client.token}!`);
+    },
+    retryOnRateLimit: true,
+    cacheSettings: true
+});
+
+
+app.get("/api/getAccessToken", async (req, res) => {
+    try {
+        res.setHeader("Content-Type", "text/plain");
+
+        console.log((await client).token);
+
+        res.send((await client).token);
+
+    } catch (err) {
+        console.log(err);
+    }
+});
+
+app.post("/api/insertAlbum", async (req, res) => {
+
+    console.log(req.body);
+
+    if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+
+        res.setHeader("Content-Type", "text/plain");
+        res.send("Unauthorized");
+        return;
+    }
+
+    // Create some JSON data
+    let response = insertAlbum(req.body);
+
+    response.then(function (response) {
+        console.log(response)
+        res.setHeader("Content-Type", "text/plain");
+        res.send(response);
+    });
+});
+
+
+
+
+app.post("/api/rateAlbum", (req, res) => {
+
+    console.log(req.body);
+
+    if (checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+
+        // Create some JSON data
+        removeRemember(req.body.albumId, req.body.userId);
+        let response = rateAlbum(req.body);
+
+        response.then(function (response) {
+            console.log(response)
+            res.setHeader("Content-Type", "text/plain");
+            res.send(response);
+        });
+    }
+    else {
+        console.log("Access denied for " + req.body.userId);
+
+        res.setHeader("Content-Type", "text/plain");
+        res.status(401);
+        res.send("Wrong password");
+    }
+});
+
+
+
+
+app.post("/api/rememberAlbum", async (req, res) => {
+
+    if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+
+        res.setHeader("Content-Type", "text/plain");
+        res.send("Unauthorized");
+        return;
+    }
+
+    // Create some JSON data
+    let response = rememberAlbum(req.body);
+
+    response.then(function (response) {
+        console.log(response)
+        res.setHeader("Content-Type", "text/plain");
+        res.send(response);
+    });
+});
+
+
+
+
+
+app.get("/api/searchAlbum", async (req, res) => {
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let items = await searchAlbums(req.query.q, req.query.p, req.query.n);
+
+        // console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+});
+
+
+
+
+
+
+
+
+app.get("/api/loadAlbums", async (req, res) => {
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let page = req.query.p;
+
+        const items = await getQuery(page, 40, req.query.orderBy, req.query.orderDir);
+
+        // console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+});
+
+
+app.post("/api/recommendAlbum", async (req, res) => {
+    try {
+
+
+        if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+
+            res.setHeader("Content-Type", "text/plain");
+            res.send("Unauthorized");
+            return;
+        }
+
+        res.setHeader("Content-Type", "application/json");
+
+        const items = await recommendAlbum(req.body);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+});
+
+
+
+
+
+app.post("/api/updateAlbum", async (req, res) => {
+
+    console.log(req.body);
+
+    // Create some JSON data
+    let response = editAlbum(req.body);
+
+    response.then(function (response) {
+        console.log(response)
+        res.setHeader("Content-Type", "text/plain");
+        res.sendStatus(response);
+    });
+});
+
+
+async function editAlbum(json) {
+
+    try {
+        let albumId = json.albumId;
+
+        // Update album
+        await conn.then(async function (conn) {
+
+            let sql = "UPDATE album SET " +
+                "albumName = '" + json.albumName + "', " +
+                "releaseDate = '" + json.releaseDate + "', " +
+                "coverLink = '" + json.coverLink + "', " +
+                "genres = '" + json.genres + "' " +
+                "WHERE id = " + albumId + ";";
+
+            return conn.query(sql);
+
+        });
+
+
+        // Delete all artists from this album
+        await conn.then(async function (conn) {
+
+            let sql = "DELETE FROM albumToArtist WHERE albumId = " + albumId + ";";
+
+            console.log(sql);
+
+            return conn.query(sql);
+        });
+
+        for (let artist of json.artists) {
+
+            // search for artist in db
+            var artistId = (await conn.then(async function (conn) {
+
+                let sql = "SELECT id FROM artist WHERE artistName = '" + artist + "';";
+
+                // console.log(sql);
+
+                return conn.query(sql);
+
+            }))[0];
+
+            // console.log(artistId);
+
+            // if not found, add them
+            if (!artistId) {
+                console.log("artist not found");
+
+                artistId = (await conn.then(async function (conn) {
+
+                    let sql = "INSERT INTO artist(artistName) VALUES('" + artist + "');";
+
+                    console.log(sql);
+
+                    return conn.query(sql, { title: 'test' }, function (err, result, fields) {
+                        return result;
+                    });
+
+                })).insertId;
+
+                console.log(artistId);
+            } else {
+                artistId = artistId.id;
+            }
+
+            // connect them with the album
+            conn.then(async function (conn) {
+
+                let sql = "INSERT INTO albumToArtist(albumId, artistId) VALUES(" + albumId + ", " + artistId + ");";
+
+                console.log(sql);
+
+                return conn.query(sql);
+            }).then();
+
+        }
+
+        return 200;
+
+    } catch (err) {
+        return err;
+    }
+
+}
+
+app.get("/logs", (req, res) => {
+
+    const items = getLatestRatingsAndComments(1, 40);
+
+    items.then(function (items) {
+        console.log(items);
+        res.render("logs/logs", { items });
+    });
+});
+
+
+app.get("/api/loadLogAlbums", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let page = req.query.p;
+
+        const items = await getLatestRatingsAndComments(page, 40);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
+
+
+
+
+
+
+
+app.post("/api/removeRemember", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        const items = await removeRemember(req.body.albumId, req.body.userId);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
+
+
+
+
+
+
+
+
+app.post("/api/removeRecommend", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        const items = await removeRecommend(req.body.albumId, req.body.userId);
+
+        console.log(items);
+
+        res.send(items);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
+
+
+
+
+
+
+
+
+
+app.post("/api/login", async (req, res) => {
+
+    if (await checkPassword(req.body.userId, req.body.password)) {
+
+        const sessionToken = encrypt(req.body.password);
+
+        res.setHeader("Content-Type", "text/plain");
+        res.status(200);
+        res.send(sessionToken);
+    }
+
+
+    else {
+        console.log("Access denied for " + req.body.userId);
+
+        res.setHeader("Content-Type", "text/plain");
+        res.status(401);
+        res.send("Wrong password");
+    }
+
+});
+
+
+
+async function checkPassword(userId, password) {
+
+    let sql = "SELECT * FROM user WHERE id = '" + userId + "' AND password = '" + password + "';";
+
+    console.log(sql);
+
+    let select = await conn.then(function (conn) {
+        return conn.query(sql)
+    });
+
+    console.log(select);
+
+    if (select.length > 0) {
+        return true;
+    }
+    else {
+        return false;
+    }
+}
+
+
+
+
+
+
+
+
+var randomizer = getRandomSeed();
+
+
+// Update normalization
+const nodeCron = require('node-cron');
+const { get } = require('http');
+
+nodeCron.schedule('* * 4 * * *', async () => {
+
+
+    randomizer = getRandomSeed();
+
+    console.log("Updating normalization ...");
+
+    try {
+
+        let sql = `
+            WITH currentRatings AS
+            (SELECT score, dateOfRating, userId, normalization, albumId, rt1.id AS id
+            FROM rating rt1 JOIN user ON user.id = userId WHERE
+            rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId))
+
+            SELECT userId, AVG(score) AS averageUserScore FROM currentRatings GROUP BY userId;
+        `
+
+        console.log(sql);
+
+        let averages = await conn.then(function (conn) {
+            return conn.query(sql);
+        });
+
+        const globalAverage = Object.values(averages).reduce((acc, current) => acc + current.averageUserScore, 0) / Object.values(averages).length;
+
+        averages.forEach(async (average) => {
+            let sql = `UPDATE user SET normalization = ${globalAverage} / ${average.averageUserScore}  WHERE id = ${average.userId};`;
+
+            console.log(sql);
+
+            await conn.then(function (conn) {
+                return conn.query(sql);
+            });
+        });
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
+
+
+
+
+app.get("/users", async (req, res) => {
+
+    let users = getUsers();
+
+    users.then(function (users) {
+        console.log(users);
+        res.render("users/users", { users });
+    });
+});
+
+
+
+
+
+
+app.get("/artists", async (req, res) => {
+
+    let seed = getRandomSeed() * randomizer;
+
+    let artists = getArtists(1, 40, "RAND(" + seed + ")", "ASC");
+
+    artists.then(function (artists) {
+        console.log(artists);
+        res.render("artists/artists", { artists, seed });
+    });
+});
+
+
+app.get("/api/loadArtists", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let artists = await getArtists(req.query.p, 40, req.query.orderBy, req.query.orderDir);
+
+        console.log(artists);
+
+        res.send(artists);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+
+});
+
+
+
+
+
+
+
+app.get("/artist/:artistId", async (req, res) => {
+
+    let seed = getRandomSeed() * randomizer;
+
+    let artistId = req.params.artistId;
+
+    let artistData = getArtistData(artistId);
+
+    let albums = getArtistAlbums(artistId, 1, 40, "RAND(" + seed + ")", "ASC");
+
+    artistData.then(function (artistData) {
+
+        albums.then(function (albums) {
+            console.log(albums);
+            res.render("artist/artist", { artistData, albums, seed });
+        });
+    });
+});
+
+
+
+
+app.get("/api/loadArtistAlbums", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let page = req.query.p;
+        let orderBy = req.query.orderBy;
+        let orderDir = req.query.orderDir;
+        let artistId = req.query.artistId;
+
+        let artistAlbums = await getArtistAlbums(artistId, page, 40, orderBy, orderDir);
+
+        console.log(artistAlbums);
+
+        res.send(artistAlbums);
+
+    } catch (err) {
+        console.log(err);
+    }
+
+});
+
+
+
+
+
+app.get("/api/loadUserRemembers", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let page = req.query.p;
+        let userId = req.query.userId;
+        let orderBy = req.query.orderBy;
+        let orderDir = req.query.orderDir;
+
+        const rememberdAlbums = await getUserRemembers(userId, page, 40, orderBy, orderDir);
+
+        console.log(rememberdAlbums);
+        res.send(rememberdAlbums)
+
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+});
+
+
+
+
+
+
+app.get("/api/loadUserRecommends", async (req, res) => {
+
+    try {
+        res.setHeader("Content-Type", "application/json");
+
+        let page = req.query.p;
+        let userId = req.query.userId;
+        let orderBy = req.query.orderBy;
+        let orderDir = req.query.orderDir;
+
+        const recommendedAlbums = await getUserRecommends(userId, page, 40, orderBy, orderDir);
+
+        console.log(recommendedAlbums);
+        res.send(recommendedAlbums)
+
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+});
+
+
+
+
+
+
+function getRandomSeed() {
+    return Math.floor(Math.random() * 100);
+}
+
+const NodeRSA = require('node-rsa');
+const encryptor = new NodeRSA(process.env.RSA_PUB);
+const decryptor = new NodeRSA(process.env.RSA_PRIV);
+
+function encrypt(userId) {
+
+    // Encrypt a string using the public key
+    const encrypted = encryptor.encrypt(userId, 'base64');
+    console.log("Encrypted: " + encrypted);
+    return encrypted;
+
+}
+
+function decrypt(encrypted) {
+    console.log(decryptor.decrypt(encrypted, 'utf8'));
+
+    return decryptor.decrypt(encrypted, 'utf8');
+
+}
+
+
+
+
+function getAlbumComments(albumId) {
+
+    return conn.then(async function (conn) {
+        return await conn.query("SELECT date, userId, userName AS name, text FROM comment JOIN user ON user.id = comment.userId WHERE albumId = " + albumId + " ORDER BY date ASC;")
+    });
+
+}
+
+
+
+app.post("/api/commentAlbum", (req, res) => {
+
+    console.log(req.body);
+
+    if (checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+
+        // Create some JSON data
+        let response = commentAlbum(req.body);
+
+        response.then(function (response) {
+            console.log(response)
+            res.setHeader("Content-Type", "text/plain");
+            res.send(response);
+        });
+    }
+    else {
+        console.log("Access denied for " + req.body.userId);
+
+        res.setHeader("Content-Type", "text/plain");
+        res.status(401);
+        res.send("Wrong password");
+    }
+});
+
+
+
+
+
+
+app.get("/stats", (req, res) => {
+
+    console.log("login");
+
+    try {
+
+        const users = getAllUsers();
+
+        users.then(function (users) {
+            console.log(users);
+            res.render("stats/stats", { users });
+        });
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function getQuery(page, results, orderBy, orderDir) {
+
+    try {
+
+        // Also get unrated albums
+
+        let sql = `
+            WITH currentRatings AS
+            (SELECT score, dateOfRating, userId, normalization, albumId, rt1.id AS id
+            FROM rating rt1 JOIN user ON user.id = userId WHERE
+            rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId))
+
+            (SELECT album.id AS albumId, albumName,
+            JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
+            JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
+            coverLink, releaseDate, genres, addedDate,
+
+            -- fair average
+            IF(COUNT(DISTINCT currentRatings.userId) > 2, SUM(CASE WHEN album.id = currentRatings.albumId THEN user.normalization * 
+            currentRatings.score END)/COUNT(currentRatings.id), NULL) AS fairAverageRating,
+
+            -- average
+            AVG(CASE WHEN album.id = currentRatings.albumId THEN currentRatings.score END) AS averageRating,
+
+            -- controversy
+            IF(COUNT(DISTINCT currentRatings.userId) > 1, POWER(VARIANCE(otherRating.score)/(SELECT MAX(var) as maxVariance
+            FROM (SELECT VARIANCE(score) AS var
+            FROM currentRatings GROUP BY albumId) AS variances), 1/2.5), NULL) AS controversy
+
+            
+            FROM album JOIN albumToArtist ON album.id = albumToArtist.albumId
+            JOIN artist ON artist.id = albumToArtist.artistId
+
+            LEFT JOIN currentRatings ON currentRatings.albumId = album.id
+            LEFT JOIN user ON currentRatings.userId = user.id
+            LEFT JOIN currentRatings AS otherRating ON album.id = otherRating.albumId
+            GROUP BY album.id
+            HAVING ${orderBy} IS NOT NULL
+            ORDER BY releaseDate ASC)
+            ORDER BY ${orderBy} ${orderDir} LIMIT ${(page - 1) * results}, ${results};
+            `;
+
+        console.log(sql);
+
+        return await conn.then(function (conn) {
+            return conn.query(sql)
+        });
+
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+
+}
+
+
+
 async function getAlbumData(albumId) {
 
     try {
@@ -321,6 +1072,8 @@ async function getAlbumData(albumId) {
     }
 
 }
+
+
 
 async function getAlbumRatingData(albumId) {
 
@@ -498,56 +1251,7 @@ async function getAllUsers() {
 }
 
 
-// API
 
-
-const { Client } = require("spotify-api.js");
-const client = Client.create({
-    refreshToken: true,
-    token: {
-        clientID: "your_spotify_client_id", // Your spotify application client id.
-        clientSecret: "your_spotify_client_secret", // Your spotify application client secret.
-    },
-    onRefresh() {
-        console.log(`Token has been refreshed. New token: ${client.token}!`);
-    },
-    cacheSettings: true
-});
-
-
-app.get("/api/getAccessToken", async (req, res) => {
-    try {
-        res.setHeader("Content-Type", "text/plain");
-
-        // console.log((await client).token);
-
-        res.send((await client).token);
-
-    } catch (err) {
-        console.log(err);
-    }
-});
-
-app.post("/api/insertAlbum", async (req, res) => {
-
-    console.log(req.body);
-
-    if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
-
-        res.setHeader("Content-Type", "text/plain");
-        res.send("Unauthorized");
-        return;
-    }
-
-    // Create some JSON data
-    let response = insertAlbum(req.body);
-
-    response.then(function (response) {
-        console.log(response)
-        res.setHeader("Content-Type", "text/plain");
-        res.send(response);
-    });
-});
 
 async function insertAlbum(json) {
 
@@ -644,30 +1348,6 @@ async function insertAlbum(json) {
 }
 
 
-app.post("/api/rateAlbum", (req, res) => {
-
-    console.log(req.body);
-
-    if (checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
-
-        // Create some JSON data
-        removeRemember(req.body.albumId, req.body.userId);
-        let response = rateAlbum(req.body);
-
-        response.then(function (response) {
-            console.log(response)
-            res.setHeader("Content-Type", "text/plain");
-            res.send(response);
-        });
-    }
-    else {
-        console.log("Access denied for " + req.body.userId);
-
-        res.setHeader("Content-Type", "text/plain");
-        res.status(401);
-        res.send("Wrong password");
-    }
-});
 
 async function rateAlbum(json) {
 
@@ -706,24 +1386,6 @@ async function rateAlbum(json) {
 }
 
 
-app.post("/api/rememberAlbum", async (req, res) => {
-
-    if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
-
-        res.setHeader("Content-Type", "text/plain");
-        res.send("Unauthorized");
-        return;
-    }
-
-    // Create some JSON data
-    let response = rememberAlbum(req.body);
-
-    response.then(function (response) {
-        console.log(response)
-        res.setHeader("Content-Type", "text/plain");
-        res.send(response);
-    });
-});
 
 
 async function rememberAlbum(json) {
@@ -753,20 +1415,6 @@ async function rememberAlbum(json) {
 }
 
 
-app.get("/api/searchAlbum", async (req, res) => {
-    try {
-        res.setHeader("Content-Type", "application/json");
-
-        let items = await searchAlbums(req.query.q, req.query.p, req.query.n);
-
-        // console.log(items);
-
-        res.send(items);
-
-    } catch (err) {
-        console.log(err);
-    }
-});
 
 
 async function searchAlbums(query, page, numOfAlbums) {
@@ -817,31 +1465,40 @@ async function searchAlbums(query, page, numOfAlbums) {
                 offset = page * numOfAlbums - allItems.length;
             }
 
+            for(let i = 0; i < 5; i++) {
+                try {
+                    await fetch("https://api.spotify.com/v1/search?q=" + query +
+                        "&type=album&offset=" + offset + "&limit=" + limit,
+                        {
+                            method: 'GET', headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": "Bearer " + (await client).token
+                            }
+                        }).then(response => response.json()).then(function (json) {
 
-            await fetch("https://api.spotify.com/v1/search?q=" + query +
-                "&type=album&offset=" + offset + "&limit=" + limit,
-                {
-                    method: 'GET', headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + (await client).token
-                    }
-                }).then(response => response.json()).then(function (json) {
+                            json.albums.items.forEach(function (album) {
 
+                                let new_item = {
+                                    albumName: album.name,
+                                    coverLink: album.images[1].url,
+                                    albumId: album.id,
+                                    artists: [album.artists[0].name],
+                                    internal_src: false
+                                };
 
-                    json.albums.items.forEach(function (album) {
+                                selection.push(new_item);
 
-                        let new_item = {
-                            albumName: album.name,
-                            coverLink: album.images[1].url,
-                            albumId: album.id,
-                            artists: [album.artists[0].name],
-                            internal_src: false
-                        };
+                            })
+                        });
 
-                        selection.push(new_item);
+                        break;
 
-                    })
-                })
+                } catch (err) {
+                    console.log("refreshing token ...");
+            
+                    (await client).token = (await client).auth.getApiToken(clientId, clientSecret);
+                }
+            }
 
             console.log(selection);
 
@@ -856,6 +1513,8 @@ async function searchAlbums(query, page, numOfAlbums) {
 
     }
 }
+
+
 
 
 async function getUserData(userId) {
@@ -967,47 +1626,7 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
 }
 
 
-app.get("/api/loadAlbums", async (req, res) => {
-    try {
-        res.setHeader("Content-Type", "application/json");
 
-        let page = req.query.p;
-
-        const items = await getQuery(page, 40, req.query.orderBy, req.query.orderDir);
-
-        // console.log(items);
-
-        res.send(items);
-
-    } catch (err) {
-        console.log(err);
-    }
-});
-
-
-app.post("/api/recommendAlbum", async (req, res) => {
-    try {
-
-
-        if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
-
-            res.setHeader("Content-Type", "text/plain");
-            res.send("Unauthorized");
-            return;
-        }
-
-        res.setHeader("Content-Type", "application/json");
-
-        const items = await recommendAlbum(req.body);
-
-        console.log(items);
-
-        res.send(items);
-
-    } catch (err) {
-        console.log(err);
-    }
-});
 
 
 async function recommendAlbum(json) {
@@ -1053,136 +1672,7 @@ async function recommendAlbum(json) {
 }
 
 
-app.post("/api/updateAlbum", async (req, res) => {
 
-    console.log(req.body);
-
-    // Create some JSON data
-    let response = editAlbum(req.body);
-
-    response.then(function (response) {
-        console.log(response)
-        res.setHeader("Content-Type", "text/plain");
-        res.sendStatus(response);
-    });
-});
-
-
-async function editAlbum(json) {
-
-    try {
-        let albumId = json.albumId;
-
-        // Update album
-        await conn.then(async function (conn) {
-
-            let sql = "UPDATE album SET " +
-                "albumName = '" + json.albumName + "', " +
-                "releaseDate = '" + json.releaseDate + "', " +
-                "coverLink = '" + json.coverLink + "', " +
-                "genres = '" + json.genres + "' " +
-                "WHERE id = " + albumId + ";";
-
-            return conn.query(sql);
-
-        });
-
-
-        // Delete all artists from this album
-        await conn.then(async function (conn) {
-
-            let sql = "DELETE FROM albumToArtist WHERE albumId = " + albumId + ";";
-
-            console.log(sql);
-
-            return conn.query(sql);
-        });
-
-        for (let artist of json.artists) {
-
-            // search for artist in db
-            var artistId = (await conn.then(async function (conn) {
-
-                let sql = "SELECT id FROM artist WHERE artistName = '" + artist + "';";
-
-                // console.log(sql);
-
-                return conn.query(sql);
-
-            }))[0];
-
-            // console.log(artistId);
-
-            // if not found, add them
-            if (!artistId) {
-                console.log("artist not found");
-
-                artistId = (await conn.then(async function (conn) {
-
-                    let sql = "INSERT INTO artist(artistName) VALUES('" + artist + "');";
-
-                    console.log(sql);
-
-                    return conn.query(sql, { title: 'test' }, function (err, result, fields) {
-                        return result;
-                    });
-
-                })).insertId;
-
-                console.log(artistId);
-            } else {
-                artistId = artistId.id;
-            }
-
-            // connect them with the album
-            conn.then(async function (conn) {
-
-                let sql = "INSERT INTO albumToArtist(albumId, artistId) VALUES(" + albumId + ", " + artistId + ");";
-
-                console.log(sql);
-
-                return conn.query(sql);
-            }).then();
-
-        }
-
-        return 200;
-
-    } catch (err) {
-        return err;
-    }
-
-}
-
-app.get("/logs", (req, res) => {
-
-    const items = getLatestRatingsAndComments(1, 40);
-
-    items.then(function (items) {
-        console.log(items);
-        res.render("logs/logs", { items });
-    });
-});
-
-
-app.get("/api/loadLogAlbums", async (req, res) => {
-
-    try {
-        res.setHeader("Content-Type", "application/json");
-
-        let page = req.query.p;
-
-        const items = await getLatestRatingsAndComments(page, 40);
-
-        console.log(items);
-
-        res.send(items);
-
-    } catch (err) {
-        console.log(err);
-    }
-
-});
 
 
 async function getLatestRatingsAndComments(page, results) {
@@ -1230,22 +1720,8 @@ async function getLatestRatingsAndComments(page, results) {
 
 
 
-app.post("/api/removeRemember", async (req, res) => {
 
-    try {
-        res.setHeader("Content-Type", "application/json");
 
-        const items = await removeRemember(req.body.albumId, req.body.userId);
-
-        console.log(items);
-
-        res.send(items);
-
-    } catch (err) {
-        console.log(err);
-    }
-
-});
 
 
 async function removeRemember(albumId, userId) {
@@ -1277,22 +1753,14 @@ async function removeRemember(albumId, userId) {
 
 
 
-app.post("/api/removeRecommend", async (req, res) => {
 
-    try {
-        res.setHeader("Content-Type", "application/json");
 
-        const items = await removeRecommend(req.body.albumId, req.body.userId);
 
-        console.log(items);
 
-        res.send(items);
 
-    } catch (err) {
-        console.log(err);
-    }
 
-});
+
+
 
 
 async function removeRecommend(albumId, userId) {
@@ -1325,118 +1793,6 @@ async function removeRecommend(albumId, userId) {
 
 
 
-app.post("/api/login", async (req, res) => {
-
-    if (await checkPassword(req.body.userId, req.body.password)) {
-
-        const sessionToken = encrypt(req.body.password);
-
-        res.setHeader("Content-Type", "text/plain");
-        res.status(200);
-        res.send(sessionToken);
-    }
-
-
-    else {
-        console.log("Access denied for " + req.body.userId);
-
-        res.setHeader("Content-Type", "text/plain");
-        res.status(401);
-        res.send("Wrong password");
-    }
-
-});
-
-
-
-async function checkPassword(userId, password) {
-
-    let sql = "SELECT * FROM user WHERE id = '" + userId + "' AND password = '" + password + "';";
-
-    console.log(sql);
-
-    let select = await conn.then(function (conn) {
-        return conn.query(sql)
-    });
-
-    console.log(select);
-
-    if (select.length > 0) {
-        return true;
-    }
-    else {
-        return false;
-    }
-}
-
-
-
-
-
-
-
-
-var randomizer = getRandomSeed();
-
-
-// Update normalization
-const nodeCron = require('node-cron');
-const { get } = require('http');
-
-nodeCron.schedule('* * 4 * * *', async () => {
-
-
-    randomizer = getRandomSeed();
-
-    console.log("Updating normalization ...");
-
-    try {
-
-        let sql = `
-            WITH currentRatings AS
-            (SELECT score, dateOfRating, userId, normalization, albumId, rt1.id AS id
-            FROM rating rt1 JOIN user ON user.id = userId WHERE
-            rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId))
-
-            SELECT userId, AVG(score) AS averageUserScore FROM currentRatings GROUP BY userId;
-        `
-
-        console.log(sql);
-
-        let averages = await conn.then(function (conn) {
-            return conn.query(sql);
-        });
-
-        const globalAverage = Object.values(averages).reduce((acc, current) => acc + current.averageUserScore, 0) / Object.values(averages).length;
-
-        averages.forEach(async (average) => {
-            let sql = `UPDATE user SET normalization = ${globalAverage} / ${average.averageUserScore}  WHERE id = ${average.userId};`;
-
-            console.log(sql);
-
-            await conn.then(function (conn) {
-                return conn.query(sql);
-            });
-        });
-
-    } catch (err) {
-        console.log(err);
-    }
-
-});
-
-
-
-
-app.get("/users", async (req, res) => {
-
-    let users = getUsers();
-
-    users.then(function (users) {
-        console.log(users);
-        res.render("users/users", { users });
-    });
-});
 
 
 function getUsers() {
@@ -1446,38 +1802,6 @@ function getUsers() {
     });
 }
 
-
-
-app.get("/artists", async (req, res) => {
-
-    let seed = getRandomSeed() * randomizer;
-
-    let artists = getArtists(1, 40, "RAND(" + seed + ")", "ASC");
-
-    artists.then(function (artists) {
-        console.log(artists);
-        res.render("artists/artists", { artists, seed });
-    });
-});
-
-
-app.get("/api/loadArtists", async (req, res) => {
-
-    try {
-        res.setHeader("Content-Type", "application/json");
-
-        let artists = await getArtists(req.query.p, 40, req.query.orderBy, req.query.orderDir);
-
-        console.log(artists);
-
-        res.send(artists);
-
-    } catch (err) {
-        console.log(err);
-    }
-
-
-});
 
 
 
@@ -1504,24 +1828,6 @@ function getArtists(page, results, orderBy, orderDir) {
 
 
 
-app.get("/artist/:artistId", async (req, res) => {
-
-    let seed = getRandomSeed() * randomizer;
-
-    let artistId = req.params.artistId;
-
-    let artistData = getArtistData(artistId);
-
-    let albums = getArtistAlbums(artistId, 1, 40, "RAND(" + seed + ")", "ASC");
-
-    artistData.then(function (artistData) {
-
-        albums.then(function (albums) {
-            console.log(albums);
-            res.render("artist/artist", { artistData, albums, seed });
-        });
-    });
-});
 
 
 function getArtistData(id) {
@@ -1546,27 +1852,9 @@ function getArtistData(id) {
     });
 }
 
-app.get("/api/loadArtistAlbums", async (req, res) => {
 
-    try {
-        res.setHeader("Content-Type", "application/json");
 
-        let page = req.query.p;
-        let orderBy = req.query.orderBy;
-        let orderDir = req.query.orderDir;
-        let artistId = req.query.artistId;
 
-        let artistAlbums = await getArtistAlbums(artistId, page, 40, orderBy, orderDir);
-
-        console.log(artistAlbums);
-
-        res.send(artistAlbums);
-
-    } catch (err) {
-        console.log(err);
-    }
-
-});
 
 
 function getArtistAlbums(artistId, page, results, orderBy, orderDir) {
@@ -1631,26 +1919,6 @@ function getArtistAlbums(artistId, page, results, orderBy, orderDir) {
 }
 
 
-app.get("/api/loadUserRemembers", async (req, res) => {
-
-    try {
-        res.setHeader("Content-Type", "application/json");
-
-        let page = req.query.p;
-        let userId = req.query.userId;
-        let orderBy = req.query.orderBy;
-        let orderDir = req.query.orderDir;
-
-        const rememberdAlbums = await getUserRemembers(userId, page, 40, orderBy, orderDir);
-
-        console.log(rememberdAlbums);
-        res.send(rememberdAlbums)
-
-    } catch (err) {
-        console.log(err);
-        return null;
-    }
-});
 
 
 async function getUserRemembers(userId, page, results, orderBy, orderDir) {
@@ -1721,26 +1989,12 @@ async function getUserRemembers(userId, page, results, orderBy, orderDir) {
 
 
 
-app.get("/api/loadUserRecommends", async (req, res) => {
 
-    try {
-        res.setHeader("Content-Type", "application/json");
 
-        let page = req.query.p;
-        let userId = req.query.userId;
-        let orderBy = req.query.orderBy;
-        let orderDir = req.query.orderDir;
 
-        const recommendedAlbums = await getUserRecommends(userId, page, 40, orderBy, orderDir);
 
-        console.log(recommendedAlbums);
-        res.send(recommendedAlbums)
 
-    } catch (err) {
-        console.log(err);
-        return null;
-    }
-});
+
 
 
 async function getUserRecommends(userId, page, results, orderBy, orderDir) {
@@ -1811,67 +2065,6 @@ async function getUserRecommends(userId, page, results, orderBy, orderDir) {
 
 
 
-function getRandomSeed() {
-    return Math.floor(Math.random() * 100);
-}
-
-const NodeRSA = require('node-rsa');
-const encryptor = new NodeRSA(process.env.RSA_PUB);
-const decryptor = new NodeRSA(process.env.RSA_PRIV);
-
-function encrypt(userId) {
-
-    // Encrypt a string using the public key
-    const encrypted = encryptor.encrypt(userId, 'base64');
-    console.log("Encrypted: " + encrypted);
-    return encrypted;
-
-}
-
-function decrypt(encrypted) {
-    console.log(decryptor.decrypt(encrypted, 'utf8'));
-
-    return decryptor.decrypt(encrypted, 'utf8');
-
-}
-
-
-
-
-function getAlbumComments(albumId) {
-
-    return conn.then(async function (conn) {
-        return await conn.query("SELECT date, userId, userName AS name, text FROM comment JOIN user ON user.id = comment.userId WHERE albumId = " + albumId + " ORDER BY date ASC;")
-    });
-
-}
-
-
-
-app.post("/api/commentAlbum", (req, res) => {
-
-    console.log(req.body);
-
-    if (checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
-
-        // Create some JSON data
-        let response = commentAlbum(req.body);
-
-        response.then(function (response) {
-            console.log(response)
-            res.setHeader("Content-Type", "text/plain");
-            res.send(response);
-        });
-    }
-    else {
-        console.log("Access denied for " + req.body.userId);
-
-        res.setHeader("Content-Type", "text/plain");
-        res.status(401);
-        res.send("Wrong password");
-    }
-});
-
 
 
 async function commentAlbum(json) {
@@ -1887,9 +2080,9 @@ async function commentAlbum(json) {
             if (json.text) {
 
                 sql = "INSERT INTO comment (userId, albumId, text, date) " +
-                    "VALUES (" + json.userId + ", " + json.albumId + ", '" + json.text + "', NOW());";
+                "VALUES (" + json.userId + ", " + json.albumId + ", ?, NOW());";
 
-                return conn.query(sql);
+                return conn.query(sql, [json.text]);
 
             }
         });
@@ -1904,22 +2097,3 @@ async function commentAlbum(json) {
 
     }
 }
-
-
-app.get("/stats", (req, res) => {
-
-    console.log("login");
-
-    try {
-
-        const users = getAllUsers();
-
-        users.then(function (users) {
-            console.log(users);
-            res.render("stats/stats", { users });
-        });
-    } catch (err) {
-        console.log(err);
-        return null;
-    }
-});
