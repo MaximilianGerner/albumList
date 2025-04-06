@@ -4,14 +4,27 @@
     --detail-font-color: hsl(0, 0%, 30%);
     --rating-color: hsl(0, 0%, 93%);
 
-
-
+/* warm themed 
     --background-color: hsl(24, 20%, 94%);
     --standard-color: hsl(24, 11%, 83%);
     --dark-medium-color: hsl(24, 8%, 75%);
     --dark-color: hsl(24, 8%, 75%);
-    --light-color: hsl(0, 0%, 91%);
+    --light-color: hsl(24, 8%, 91%);
+    
+
+/* white themed */
+    --background-color: hsl(24, 0%, 100%);
+    --standard-color: hsl(24, 0%, 90%);
+    --dark-medium-color: hsl(24, 0%, 87%);
+    --dark-color: hsl(24, 0%, 83%);
+    --light-color: hsl(24, 0%, 97%);
+/**/
     --rating-background-color: hsl(0, 0%, 35%);
+
+
+
+
+    --width-threshold: 1400px;
 }
 
 /* dark theme */
@@ -20,7 +33,6 @@
         --font-color: hsl(0, 0%, 93%);
         --detail-font-color: hsl(0, 0%, 67%);
         --rating-color: hsl(0, 0%, 93%);
-
 
 
         --background-color: hsl(240, 2%, 8%);
@@ -33,21 +45,29 @@
 }
 
 :root {
-    --outer-margin: 25%;
+    --outer-margin: 30%;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1400px) {
+    :root {
+        --outer-margin: 20%;
+    }
+}
+
+@media (max-width: 800px) {
     :root {
         --outer-margin: 20px;
     }
 }
+
+
 
 html,
 body {
     scroll-behavior: smooth;
     all: unset;
     width: 100%;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-family: Verdana, Geneva, Tahoma, sans-serif !important;
     background-color: var(--background-color);
     color: var(--font-color);
     overflow-y: scroll;
@@ -60,9 +80,8 @@ a {
 }
 
 a:hover {
-    transform: scale(1.04);
-    display: inline-block;
-    transform-origin: center;
+    text-shadow: -.05pt -.05pt 0 var(--font-color), 
+    .05pt .05pt var(--font-color);
 }
 
 li {
@@ -79,16 +98,28 @@ li {
 .albumCover {
     padding: 0;
     border-radius: 5px;
+    height: 100pt;
+    width: 100pt;
 }
 
 .albumName {
     font-size: 1.1em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* number of lines to show */
+            line-clamp: 2; 
+    -webkit-box-orient: vertical;
 }
 
 .albumArtist {
     font-size: 1.1em;
     font-size: min(3.5vw, 1.1em);
     font-weight: bold;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* number of lines to show */
+            line-clamp: 2; 
+    -webkit-box-orient: vertical;
 }
 
 .albumFairRating,
@@ -146,6 +177,11 @@ li {
     /*background-color: darkseagreen;*/
     font-size: 0.8em;
     color: var(--detail-font-color);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* number of lines to show */
+            line-clamp: 2; 
+    -webkit-box-orient: vertical;
 }
 
 .listItemAlbum {

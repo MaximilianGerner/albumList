@@ -231,3 +231,24 @@ function comment() {
             }).catch((err) => alert("Couldn't upload comment! (" + err + ")"));
     }
 }
+
+
+function calcHeight(value) {
+    let numberOfLineBreaks = (value.match(/\n/g) || []).length;
+    // min-height + lines x line-height + padding + border
+    let newHeight = 1 + numberOfLineBreaks;
+    return newHeight;
+}
+
+let textarea = document.querySelector("#commentInput");
+textarea.addEventListener("keyup", () => {
+    if( textarea.scrollWidth <= x) {
+        textarea.style.height = "auto";
+    }
+    else
+
+
+    element.style.height = (25+element.scrollHeight)+"px";
+
+    textarea.setAttribute("rows", calcHeight(textarea.value));
+});

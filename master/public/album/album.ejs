@@ -199,8 +199,7 @@
                                                 </style>
                                                 <% } %>
                                                     <form id="commentForm" onsubmit="comment()">
-                                                        <input type="text" placeholder="Comment" id="commentInput" autocomplete="off"
-                                                            required>
+                                                        <textarea placeholder="Comment" rows=1 id="commentInput" autocomplete="off" required></textarea>
                                                     </form>
                                 </div>
 
@@ -237,6 +236,9 @@
                                             <%= (new Date(albumData[0].addedDate)).toLocaleDateString("de-DE") %>
                                         </div>
 
+                                        <div id="searchYoutube">
+                                           <a class="searchLink" target="_blank" href="https://open.spotify.com/search/<%= albumData[0].albumName.replace(' ', '%20') %>%20<%= albumData[0].artists[0].replace(' ', '%20') %>">Spotify</a> | <a class="searchLink" target="_blank" href="https://music.youtube.com/search?q=<%= albumData[0].albumName.replace(' ', '+') %>+<%= albumData[0].artists[0].replace(' ', '+') %>">YoutubeMusic</a>
+                                        </div>
             </div>
 
         </div>

@@ -90,6 +90,10 @@
     margin: 10px;
 }
 
+.searchResult:hover {
+    text-shadow: none;
+}
+
 #searchResults {
     list-style-type: none;
     margin: 0px;
@@ -174,7 +178,7 @@
     padding: 40px 0px 100% 0;
     right: 0px;
     font-size: 1em;
-    width: 30%;
+    width: 10%;
     min-width: 300px;
     border-radius: 10px 0px 0px 10px;
     border: solid 10px var(--background-color);
@@ -201,16 +205,20 @@
     padding: 20px;
     border-radius: 10px;
     background-color: var(--standard-color);
+    gap: 6%;
+    flex-wrap: wrap;
+    flex-grow: 1;
 }
 
 #editCover {
     display: flex;
     justify-content: center;
     align-content: center;
-    width: 18%;
+    width: 25%;
     border-radius: 6px;
     flex-direction: column;
-    margin: 15px;
+    margin: 8px;
+    min-width: 30%;
 }
 
 #coverArt {
@@ -233,7 +241,7 @@
 #editDetails {
     display: flex;
     flex-direction: column;
-    margin: 15px;
+    margin: 8px;
     font: inherit;
     gap: 5px;
     min-width: 40%;
@@ -246,10 +254,15 @@
     border: 0px;
     border-style: solid;
     border-color: var(--background-color);
-    border-width: 2px;
     padding: 10px;
     font: inherit;
-    flex-grow: 1;    
+    flex-grow: 1;
+    outline: none;
+}
+
+#editDetails input:hover,
+#editDetails input:focus {
+    background-color: var(--dark-medium-color);
 }
 
 #editDetails ul {
@@ -258,4 +271,48 @@
     padding: 0px;
     justify-content: left;
     gap: 5px;
+    margin: 0px;
+}
+
+#buttonsAdd {
+    color: var(--font-color);
+    border-width: 0px;
+    font: inherit;
+    flex-grow: 1;
+}
+
+#rememberButtonAdd,
+#addButton {
+    width: 50%;
+    padding: 10px;
+    background-color: var(--background-color);
+    outline: none;
+    border-color: var(--standard-color);
+    font: inherit;
+    border-style: solid;
+}
+
+#rememberButtonAdd:hover,
+#addButton:hover {
+    background-color: var(--light-color);
+}
+
+#rememberButtonAdd {
+    border-radius: 6px 0px 0px 6px;
+    border-right-width: 3px;
+    border-top-width: 0px;
+    border-left-width: 0px;
+    border-bottom-width: 0px;
+}
+
+#addButton {
+    border-radius: 0px 6px 6px 0px;
+    border-right-width: 0px;
+    border-top-width: 0px;
+    border-left-width: 3px;
+    border-bottom-width: 0px;
+}
+
+#burger-icon {
+    fill: var(--font-color);
 }

@@ -2,7 +2,7 @@
     background-color: var(--standard-color);
     border-radius: 10px;
     text-align: center;
-    margin: 0px 650px 20px 650px;
+    margin: 0px var(--outer-margin) 20px var(--outer-margin);
     padding: 10px 0px 20px 0px;
     display: flex;
     flex-direction: column;
@@ -10,7 +10,7 @@
     align-items: center;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 800px) {
     #artistData {
         margin: 0px 20px 20px 20px;
     }
