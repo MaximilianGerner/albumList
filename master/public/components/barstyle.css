@@ -29,6 +29,7 @@
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
+    font-family: inherit;
 }
 
 #search-input,
@@ -38,7 +39,6 @@
     border: none;
     height: 40px;
     margin: 0px;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
     font-size: 1em;
     padding: 0px 15px;
     color: var(--font-color);
@@ -120,12 +120,17 @@
     border-radius: 5px;
 }
 
+#searchButtonDiv{
+    display: flex;
+}
+
 #moreBut {
     border: 0px;
     border-top: 5px;
     border-style: solid;
-    margin: 0px;
-    width: 100%;
+    padding: 10px 48%;
+
+
     text-align: center;
 
     font-size: 34pt;
@@ -135,7 +140,22 @@
     cursor: pointer;
 }
 
+#closeBut {
+    border: 0px;
+    border-top: 5px;
+    border-style: solid;
+    padding: 15px;
+    width: 2%;
+    text-align: center;
+
+    color: var(--detail-font-color);
+    border-color: var(--background-color);
+
+    cursor: pointer;
+}
+
 #moreBut:hover,
+#closeBut:hover,
 .searchResult:hover {
     transform: scale(1);
     background-color: var(--dark-medium-color);
@@ -183,6 +203,7 @@
     border-radius: 10px 0px 0px 10px;
     border: solid 10px var(--background-color);
     z-index: 10;
+    border-right: 0px;
 }
 
 .menuItem {
@@ -191,11 +212,17 @@
     padding: 10px 100% 10px 10px;
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
-    font-weight: bold;
+    font-weight: normal;
 }
 
 .menuItem:hover {
+    text-shadow: none;
     background-color: var(--dark-medium-color);
+    animation-name: scaleUp;
+    animation-duration: 0.15s; /* Duration of the animation */
+    animation-timing-function: ease-in-out; /* Smooth scaling effect */
+    animation-iteration-count: 1; /* Repeat indefinitely */
+    animation-fill-mode: forwards;
 }
 
 #editAlbum {

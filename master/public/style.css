@@ -1,3 +1,25 @@
+@font-face {
+    font-family: "Computer Modern";
+    src: url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.eot");
+    src: url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.eot?#iefix")format("embedded-opentype"),
+    url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.woff2")format("woff2"),
+    url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.woff")format("woff"),
+    url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.ttf")format("truetype"),
+    url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.svg#Computer Modern")format("svg");
+}
+
+
+@font-face {
+    font-family: "Palatino Linotype";
+    src: url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.eot");
+    src: url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.eot?#iefix")format("embedded-opentype"),
+    url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.woff2")format("woff2"),
+    url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.woff")format("woff"),
+    url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.ttf")format("truetype"),
+    url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.svg#Palatino Linotype W02")format("svg");
+}
+
+
 /* root/default variables */
 :root {
     --font-color: hsl(0, 0%, 13%);
@@ -14,8 +36,8 @@
 
 /* white themed */
     --background-color: hsl(24, 0%, 100%);
-    --standard-color: hsl(24, 0%, 90%);
-    --dark-medium-color: hsl(24, 0%, 87%);
+    --standard-color: hsl(24, 0%, 91.5%);
+    --dark-medium-color: hsl(24, 0%, 89%);
     --dark-color: hsl(24, 0%, 83%);
     --light-color: hsl(24, 0%, 97%);
 /**/
@@ -68,6 +90,8 @@ body {
     all: unset;
     width: 100%;
     font-family: Verdana, Geneva, Tahoma, sans-serif !important;
+    font-family: "Computer Modern", Georgia, Palatino, "Palatino Linotype", FreeSerif, serif !important;
+    font-family: "Palatino Linotype", FreeSerif, serif !important;
     background-color: var(--background-color);
     color: var(--font-color);
     overflow-y: scroll;
@@ -187,7 +211,7 @@ li {
 .listItemAlbum {
     background-color: var(--standard-color);
     margin: 10px var(--outer-margin);
-    padding: 10px 15px;
+    padding: 10px 15px 10px 10px;
     display: flex;
     flex-direction: row;
     align-items: center;

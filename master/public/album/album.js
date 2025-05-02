@@ -241,14 +241,26 @@ function calcHeight(value) {
 }
 
 let textarea = document.querySelector("#commentInput");
-textarea.addEventListener("keyup", () => {
-    if( textarea.scrollWidth <= x) {
-        textarea.style.height = "auto";
+textarea.addEventListener("keyup", (event) => {
+
+    if (event.keyCode == 13 && !event.shiftKey) {
+        textarea.value = textarea.value.slice(0, textarea.value.length - 1);
+        comment();
+        document.getElementById("commentForm").submit();
     }
-    else
+
+    function getLongestLine(text) {
+        return text.split('\n').reduce((longest, current) => {
+            return current.length > longest.length ? current : longest;
+        }, "");
+    }
+
+    textarea.cols = Math.max(getLongestLine(textarea.value).length + 2, 20);
 
 
-    element.style.height = (25+element.scrollHeight)+"px";
+
+    //element.style.height = (25+element.scrollHeight)+"px";
 
     textarea.setAttribute("rows", calcHeight(textarea.value));
 });
+

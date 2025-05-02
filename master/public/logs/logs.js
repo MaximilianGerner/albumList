@@ -5,7 +5,7 @@ var albumListItemTemplate =
 
                 <div class="albumCover">
                     <div class="loader"></div>
-                    <img src=<%= album.coverLink %> width=100px height=100px>
+                    <img class="albumCover" src=<%= album.coverLink %>>
                 </div>
 
                 <ul class="albumData">

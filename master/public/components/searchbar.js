@@ -58,7 +58,7 @@ class Searchbar extends HTMLElement {
     </svg></a>
 
     <form id="search-combo" onsubmit="showSearchWindow()">
-            <input type="text" id="search-input" placeholder="Search ..." autocomplete="off" aria-autocomplete="none" required>
+            <input type="text" id="search-input" placeholder="Search …" autocomplete="off" aria-autocomplete="none" required>
             <button type="submit" id="search-button">
                 <img src="/components/search-icon.png" height=25px width=25px id="search-icon">
             </button>
@@ -199,12 +199,22 @@ function showSearchWindow() {
 
         div.appendChild(ul);
 
+        const searchButtonDiv = document.createElement('div');
+        searchButtonDiv.setAttribute("id", "searchButtonDiv")
 
-        const moreBut = document.createElement("p");
-        moreBut.setAttribute("onclick", "appendMoreResults('" + query + "', 1)");
-        moreBut.setAttribute("id", "moreBut");
-        moreBut.innerHTML = "+";
-        div.appendChild(moreBut);
+        div.appendChild(searchButtonDiv);
+
+        searchButtonDiv.innerHTML += `<svg id="moreBut" onclick="appendMoreResults" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <line x1="50" y1="10" x2="50" y2="90" stroke="currentColor" stroke-width="10" fill="currentColor"/>
+        <line x1="10" y1="50" x2="90" y2="50" stroke="currentColor" stroke-width="10" fill="currentColor"/>
+    </svg>`;
+
+        searchButtonDiv.innerHTML += `<svg id="closeBut" onclick="document.getElementById('resultWindow').innerHTML='';" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <line x1="10" y1="10" x2="90" y2="90" stroke="currentColor" stroke-width="10" fill="currentColor"/>
+        <line x1="90" y1="10" x2="10" y2="90" stroke="currentColor" stroke-width="10" fill="currentColor"/>
+    </svg>`;
+
+    
 
     } else {
         // Display a message if the input is empty

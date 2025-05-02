@@ -1465,7 +1465,7 @@ async function searchAlbums(query, page, numOfAlbums) {
                 offset = page * numOfAlbums - allItems.length;
             }
 
-            for(let i = 0; i < 5; i++) {
+            for (let i = 0; i < 5; i++) {
                 try {
                     await fetch("https://api.spotify.com/v1/search?q=" + query +
                         "&type=album&offset=" + offset + "&limit=" + limit,
@@ -1491,12 +1491,24 @@ async function searchAlbums(query, page, numOfAlbums) {
                             })
                         });
 
-                        break;
+                    break;
 
                 } catch (err) {
                     console.log("refreshing token ...");
-            
-                    (await client).token = (await client).auth.getApiToken(clientId, clientSecret);
+
+                    //(await client).token = (await client).auth.getApiToken(clientId, clientSecret);
+
+                    client = Client.create({
+                        token: {
+                            clientID: clientId, // Your spotify application client id.
+                            clientSecret: clientSecret, // Your spotify application client secret.
+                        },
+                        onRefresh() {
+                            console.log(`Token has been refreshed. New token: ${client.token}!`);
+                        },
+                        retryOnRateLimit: true,
+                        cacheSettings: true
+                    });
                 }
             }
 
@@ -2080,7 +2092,7 @@ async function commentAlbum(json) {
             if (json.text) {
 
                 sql = "INSERT INTO comment (userId, albumId, text, date) " +
-                "VALUES (" + json.userId + ", " + json.albumId + ", ?, NOW());";
+                    "VALUES (" + json.userId + ", " + json.albumId + ", ?, NOW());";
 
                 return conn.query(sql, [json.text]);
 

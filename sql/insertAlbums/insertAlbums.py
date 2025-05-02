@@ -41,7 +41,7 @@ except mariadb.Error as e:
 # Get Cursor
 cur = conn.cursor()
 
-amOfAlbums = 2887;
+amOfAlbums = 2967;
 
 with open('/share/projects/albumList/sql/data.tsv', mode='r') as file:
     csvFile = csv.reader(file, delimiter="\t")
