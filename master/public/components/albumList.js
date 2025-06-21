@@ -77,11 +77,11 @@ var albumListItemTemplate =
         </div>
 
         <ul class="albumData">
-            <div class="albumName">
+            <div class="albumName serif">
                 <%= album.albumName %>
             </div>
 
-            <div class="albumArtist">
+            <div class="albumArtist serif">
                 <% for (var i = 0; i < album.artists.length; i++) { %>
                     <a href="/artist/<%= album.artistIds[i] %>"><%= album.artists[i] %></a><!--
                     --><% if (i < album.artists.length - 1) { %>, <% } %>
@@ -109,11 +109,11 @@ var albumListItemTemplate =
 
             </div>
 
-            <div class="albumDate">
+            <div class="albumDate serif">
                 <%= (new Date(album.releaseDate)).toLocaleDateString("de-DE") %>
             </div>
 
-            <div class="albumGenre">
+            <div class="albumGenre serif">
                 <%= album.genres %>
             </div>
         </ul>
@@ -142,7 +142,7 @@ window.onscroll = function () {
 
     if ((window.innerHeight + window.scrollY) + 1500 >= document.body.offsetHeight) {
 
-        
+
         isLoading = true;
 
         console.log("You've reached the bottom of the page!");
@@ -153,9 +153,9 @@ window.onscroll = function () {
             isLoading = false;
             assignColors();
         });
-        
+
         // Simulate network delay
         return new Promise(resolve => setTimeout(resolve, 1000));
-        
+
     }
 };

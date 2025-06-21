@@ -2,7 +2,7 @@
     background-color: var(--standard-color);
     border-radius: 10px;
     text-align: center;
-    margin: 0px 650px 20px 650px;
+    margin: 0px var(--outer-margin) 20px var(--outer-margin);
     padding: 10px 0px 20px 0px;
     display: flex;
     flex-direction: column;
@@ -45,7 +45,7 @@
     grid-template-columns: repeat(3, 1fr);
     justify-content: space-evenly;
     align-items: center;
-    margin: 0px 350px 0px 350px;
+    margin: 0px var(--outer-margin) 0px var(--outer-margin);
 }
 
 @media (max-width: 600px) {

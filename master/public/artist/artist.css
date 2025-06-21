@@ -3,7 +3,7 @@
     border-radius: 10px;
     text-align: center;
     margin: 0px var(--outer-margin) 20px var(--outer-margin);
-    padding: 10px 0px 20px 0px;
+    padding: 10px 10px 20px 10px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -45,4 +45,16 @@
     font-weight: bold;
     color: var(--font-color);
     margin: 0px 0px 10px 0px;
+}
+
+.artistGenres{
+    font-style: italic;
+}
+
+#title {
+    margin: 40px 0px 0px 0px;
+    font-weight: bold;
+    font-size: 0.9em;
+    color: var(--detail-font-color);
+    margin: 0px 0px 8px 0px;
 }

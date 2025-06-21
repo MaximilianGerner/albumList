@@ -1819,18 +1819,21 @@ function getUsers() {
 
 function getArtists(page, results, orderBy, orderDir) {
 
-    let sql = "SELECT artistName, AVG(score) * (2 - POWER(1.05, -COUNT(DISTINCT rating.id))) AS calcScore, " +
-        "AVG(score) AS averageRating, artist.id AS artistId, " +
-        "genres, coverLink FROM artist " +
-        "JOIN albumToArtist ON albumToArtist.artistId = artist.id " +
-        "JOIN album ON album.id = albumToArtist.albumId " +
-        "JOIN " + (
-            "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-            "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) rating ") +
-        "ON rating.albumId = album.id " +
-        "GROUP BY artist.id " +
-        "ORDER BY " + orderBy + " " + orderDir + " " +
-        "LIMIT " + ((page - 1) * results) + ", " + results + ";";
+    let sql = `
+        SELECT artistName, 
+        AVG(score) * (1.3 - POWER(1.05, -COUNT(DISTINCT rating.id))) AS calcScore,
+        AVG(score) AS averageRating, artist.id AS artistId,
+        genres, coverLink FROM artist
+        JOIN albumToArtist ON albumToArtist.artistId = artist.id
+        JOIN album ON album.id = albumToArtist.albumId
+        JOIN (
+            SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id
+            FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId
+        ) rating ON rating.albumId = album.id
+        GROUP BY artist.id
+        ORDER BY ${orderBy} ${orderDir}
+        LIMIT ${(page - 1) * results}, ${results};
+    `;
 
 
     return conn.then(function (conn) {
@@ -1844,17 +1847,23 @@ function getArtists(page, results, orderBy, orderDir) {
 
 function getArtistData(id) {
 
-    let sql = "SELECT artist.id AS artistId, artistName, AVG(score) * (2 - POWER(1.05, -COUNT(DISTINCT rating.id))) AS calcScore, " +
-        "AVG(score) AS averageRating, COUNT(DISTINCT album.id) AS numberOfAlbums, " +
-        "genres, coverLink FROM artist " +
-        "LEFT JOIN albumToArtist ON albumToArtist.artistId = artist.id " +
-        "LEFT JOIN album ON album.id = albumToArtist.albumId " +
-        "LEFT JOIN " + (
-            "(SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id " +
-            "FROM rating JOIN user ON user.id = userId GROUP BY userId, albumId) rating ") +
-        "ON rating.albumId = album.id " +
-        "WHERE artist.id = " + id + " " +
-        "GROUP BY artist.id;";
+    let sql = `
+        SELECT artist.id AS artistId, artistName, 
+        AVG(score) * (1.3 - POWER(1.05, -COUNT(DISTINCT rating.id))) AS calcScore,
+        AVG(score) AS averageRating, COUNT(DISTINCT album.id) AS numberOfAlbums,
+        genres, coverLink 
+        FROM artist 
+        LEFT JOIN albumToArtist ON albumToArtist.artistId = artist.id 
+        LEFT JOIN album ON album.id = albumToArtist.albumId 
+        LEFT JOIN (
+            SELECT score, MAX(dateOfRating) AS date, userId, normalization, albumId, rating.id AS id 
+            FROM rating 
+            JOIN user ON user.id = userId 
+            GROUP BY userId, albumId
+        ) rating ON rating.albumId = album.id 
+        WHERE artist.id = ${id} 
+        GROUP BY artist.id;
+    `;
 
     console.log(sql);
 

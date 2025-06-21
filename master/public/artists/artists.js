@@ -41,8 +41,8 @@ var artistListItemTemplate =
     <div onclick="window.location.href='/artist/<%= artist.artistId %>';" class="listItemAlbum">
 
         <div class="albumCover">
-            <div class="loader"></div>
-            <img src=<%= artist.coverLink %> onload="imageLoaded(this)" width=100px height=100px>
+            <div class="loader albumCover"></div>
+            <img class="albumCover" src=<%= artist.coverLink %> onload="imageLoaded(this)" width=100px height=100px>
         </div>
 
         <ul class="albumData">
@@ -134,4 +134,31 @@ async function loadMoreContent() {
 
     // Simulate network delay
     return new Promise(resolve => setTimeout(resolve, 1000));
+}
+
+
+function scrollFunction() {
+
+    const topButton = document.getElementById("topBtn");
+
+    if (document.documentElement.scrollTop > 1000) {
+        topButton.style.display = "block";
+    } else {
+        topButton.style.display = "none";
+    }
+
+}
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.body.innerHTML += '<button id="topBtn" onclick="topFunction()"><i class="fas fa-arrow-up"></i></button>';
+    document.head.innerHTML += '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">';
+});
+
+
+// When the user clicks on the button, scroll to the top of the document
+function topFunction() {
+    document.getElementById("topBtn").style.display = "none";
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }

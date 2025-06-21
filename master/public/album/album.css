@@ -55,7 +55,6 @@
 .average {
     font-weight: bold;
     margin: 0px 0px 5px 0px;
-    font-size: 1.2em;
     padding: 4px 6px 4px 6px;
     background-color: var(--light-color);
     width: fit-content;
@@ -84,6 +83,7 @@
     font-style: italic;
     margin: 0px 25px 0px 25px;
     text-align: center;
+    margin: 
 }
 
 .controversy {
@@ -124,6 +124,17 @@
 
 #rateForm,
 #recommendForm,
+#rememberButton,
+#users,
+#recommendButton,
+#rateInput,
+#rateButton {
+    font-size: 11.2pt;
+
+}
+
+#rateForm,
+#recommendForm,
 #rememberButton {
     display: flex;
     flex-direction: row;
@@ -152,7 +163,6 @@
     border-style: none;
     width: 100%;
     height: 100%;
-    font-size: 1.1em;
     text-align: center;
     font-family: inherit;
 }
@@ -204,23 +214,19 @@ input[type="number"] {
 #rememberButton {
     display: block;
     text-align: center;
-    font-size: 1.1em;
 }
 
 #rememberButton:hover {
     background-color: var(--dark-color);
 }
 
-#recommendForm {
-
-}
+#recommendForm {}
 
 #users,
 #recommendButton {
     display: block;
     text-align: center;
     justify-content: center;
-    font-size: 1.1em;
     background-color: var(--background-color);
     color: var(--detail-font-color);
     font-weight: bold;
@@ -285,12 +291,8 @@ input[type="number"] {
 }
 
 .score {
-    margin: 0px 50px 0px 50px;
     align-content: center;
     font-weight: bold;
-    margin: 0px 0px 0px 0px;
-    font-size: 1em;
-    padding: 2px 4px 2px 4px;
     background-color: var(--rating-background-color);
     width: fit-content;
     border-radius: 6px;
@@ -315,6 +317,7 @@ input[type="number"] {
     max-width: 100%;
     width: fit-content;
     margin: 10px 50px 0px 50px;
+    max-width: calc(100% - 50px);
 }
 
 .comment {
@@ -333,7 +336,7 @@ input[type="number"] {
     padding: 0px 7px;
     margin: 3px 0px 3px 0px;
     width: fit-content;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     font-size: 0.95em;
 }
 
@@ -357,9 +360,9 @@ input[type="number"] {
     border-width: 0px;
     outline: none;
     font-size: 1em;
-    min-width: calc(100% - 20px);
     resize: none;
     font: inherit;
+    width: calc(100% - 20px);
 }
 
 #oldRatings {

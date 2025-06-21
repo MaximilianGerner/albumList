@@ -70,6 +70,7 @@ html {
     padding: 3px 8px;
     color: var(--font-color);
     outline: none;
+    font: inherit;
 }
 
 #users {
@@ -86,7 +87,6 @@ html {
 }
 
 #submit {
-    font-weight: bold;
     font-size: 1.1em;
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;

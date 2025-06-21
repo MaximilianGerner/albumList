@@ -28,7 +28,8 @@
 
         <div id="artistData">
 
-        <h2 id="artistName">
+        <div id="title">Artist</div>
+        <h2 id="artistName"  class="serif">
             <%= artistData[0].artistName%>
         </h2>
 
@@ -45,12 +46,12 @@
         </div>
 
         <div class="label">Genres</div>
-        <div class="artistGenres">
+        <div class="artistGenres serif">
             <%= artistData[0].genres %>
         </div>
 
         <div class="label">Calculated Score</div>
-        <div class="number">
+        <div class="number score">
             <%= artistData[0].calcScore.toFixed(3) %>
         </div>
 

@@ -128,7 +128,7 @@
     border: 0px;
     border-top: 5px;
     border-style: solid;
-    padding: 10px 48%;
+    padding: 10px calc(50% - 75px / 2);
 
 
     text-align: center;
@@ -136,6 +136,8 @@
     font-size: 34pt;
     color: var(--detail-font-color);
     border-color: var(--background-color);
+
+    width: 75px;
 
     cursor: pointer;
 }
@@ -145,7 +147,7 @@
     border-top: 5px;
     border-style: solid;
     padding: 15px;
-    width: 2%;
+    width: 75px;
     text-align: center;
 
     color: var(--detail-font-color);
@@ -165,8 +167,8 @@
     background-color: var(--standard-color);
     position: sticky;
     overflow-y: auto;
-    max-height: calc(100vh - 60px);
     border-radius: 15px;
+    max-height: calc(100vh - 120px);
 }
 
 .searchAlbumTitle,
@@ -317,6 +319,7 @@
     border-color: var(--standard-color);
     font: inherit;
     border-style: solid;
+    color: var(--font-color);
 }
 
 #rememberButtonAdd:hover,

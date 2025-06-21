@@ -2,10 +2,10 @@
     font-family: "Computer Modern";
     src: url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.eot");
     src: url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.eot?#iefix")format("embedded-opentype"),
-    url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.woff2")format("woff2"),
-    url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.woff")format("woff"),
-    url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.ttf")format("truetype"),
-    url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.svg#Computer Modern")format("svg");
+        url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.woff2")format("woff2"),
+        url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.woff")format("woff"),
+        url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.ttf")format("truetype"),
+        url("https://db.onlinewebfonts.com/t/9f3d829723fd31a970ee9b52e8944bbb.svg#Computer Modern")format("svg");
 }
 
 
@@ -13,12 +13,120 @@
     font-family: "Palatino Linotype";
     src: url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.eot");
     src: url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.eot?#iefix")format("embedded-opentype"),
-    url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.woff2")format("woff2"),
-    url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.woff")format("woff"),
-    url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.ttf")format("truetype"),
-    url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.svg#Palatino Linotype W02")format("svg");
+        url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.woff2")format("woff2"),
+        url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.woff")format("woff"),
+        url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.ttf")format("truetype"),
+        url("https://db.onlinewebfonts.com/t/6a0482275e06b01d85575eb3b9894566.svg#Palatino Linotype W02")format("svg");
 }
 
+
+@font-face {
+    font-family: "Cheltenham";
+    src: url("https://db.onlinewebfonts.com/t/415c1cffdc1ffdf955cdd328ad4a4c87.eot");
+    src: url("https://db.onlinewebfonts.com/t/415c1cffdc1ffdf955cdd328ad4a4c87.eot?#iefix")format("embedded-opentype"),
+        url("https://db.onlinewebfonts.com/t/415c1cffdc1ffdf955cdd328ad4a4c87.woff2")format("woff2"),
+        url("https://db.onlinewebfonts.com/t/415c1cffdc1ffdf955cdd328ad4a4c87.woff")format("woff"),
+        url("https://db.onlinewebfonts.com/t/415c1cffdc1ffdf955cdd328ad4a4c87.ttf")format("truetype"),
+        url("https://db.onlinewebfonts.com/t/415c1cffdc1ffdf955cdd328ad4a4c87.svg#Cheltenham")format("svg");
+}
+
+
+@font-face {
+    font-family: "Times New Roman";
+    src: url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.eot");
+    src: url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.eot?#iefix")format("embedded-opentype"),
+        url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.woff2")format("woff2"),
+        url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.woff")format("woff"),
+        url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.ttf")format("truetype"),
+        url("https://db.onlinewebfonts.com/t/32441506567156636049eb850b53f02a.svg#Times New Roman")format("svg");
+}
+
+/* latin-ext */
+@font-face {
+    font-family: 'Libre Baskerville';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/librebaskerville/v16/kmKhZrc3Hgbbcjq75U4uslyuy4kn0qNcWx8QDP2V.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin */
+@font-face {
+    font-family: 'Libre Baskerville';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/librebaskerville/v16/kmKhZrc3Hgbbcjq75U4uslyuy4kn0qNcWxEQDA.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* latin-ext */
+@font-face {
+    font-family: 'Libre Baskerville';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/librebaskerville/v16/kmKnZrc3Hgbbcjq75U4uslyuy4kn0qNXaxMICA.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin */
+@font-face {
+    font-family: 'Libre Baskerville';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/librebaskerville/v16/kmKnZrc3Hgbbcjq75U4uslyuy4kn0qNZaxM.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* latin-ext */
+@font-face {
+    font-family: 'Libre Baskerville';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/librebaskerville/v16/kmKiZrc3Hgbbcjq75U4uslyuy4kn0qviTgY5KcCsww.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin */
+@font-face {
+    font-family: 'Libre Baskerville';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/librebaskerville/v16/kmKiZrc3Hgbbcjq75U4uslyuy4kn0qviTgY3KcA.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* latin-ext */
+@font-face {
+    font-family: 'Baskervville';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/baskervville/v16/YA9Ur0yU4l_XOrogbkun3kQQvpmptvY.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin */
+@font-face {
+    font-family: 'Baskervville';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/baskervville/v16/YA9Ur0yU4l_XOrogbkun3kQQsJmp.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Georgia';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Georgia'), url('https://fonts.cdnfonts.com/s/19225/Georgia-PersonalUse.woff') format('woff');
+}
 
 /* root/default variables */
 :root {
@@ -26,7 +134,7 @@
     --detail-font-color: hsl(0, 0%, 30%);
     --rating-color: hsl(0, 0%, 93%);
 
-/* warm themed 
+    /* warm themed 
     --background-color: hsl(24, 20%, 94%);
     --standard-color: hsl(24, 11%, 83%);
     --dark-medium-color: hsl(24, 8%, 75%);
@@ -40,7 +148,7 @@
     --dark-medium-color: hsl(24, 0%, 89%);
     --dark-color: hsl(24, 0%, 83%);
     --light-color: hsl(24, 0%, 97%);
-/**/
+    /**/
     --rating-background-color: hsl(0, 0%, 35%);
 
 
@@ -87,15 +195,30 @@
 html,
 body {
     scroll-behavior: smooth;
+    background-color: var(--background-color) !important;
     all: unset;
     width: 100%;
-    font-family: Verdana, Geneva, Tahoma, sans-serif !important;
-    font-family: "Computer Modern", Georgia, Palatino, "Palatino Linotype", FreeSerif, serif !important;
-    font-family: "Palatino Linotype", FreeSerif, serif !important;
-    background-color: var(--background-color);
     color: var(--font-color);
     overflow-y: scroll;
     cursor: default;
+    font-family: serif !important;
+    font-family: Verdana, Geneva, Tahoma, sans-serif !important;
+
+    font-size: 12pt;
+
+
+}
+
+.serif {
+    font-family: FreeSerif !important;
+    /* font-family: "Computer Modern" !important;
+    font-family: "Palatino Linotype" !important;
+    font-family: Baskervville !important;
+    font-family: Cheltenham !important;
+    font-family: "Times New Roman" !important;
+
+    font-family: Times !important;
+    font-family: Georgia !important; */
 }
 
 a {
@@ -104,8 +227,8 @@ a {
 }
 
 a:hover {
-    text-shadow: -.05pt -.05pt 0 var(--font-color), 
-    .05pt .05pt var(--font-color);
+    text-shadow: -.05pt -.05pt 0 var(--font-color),
+        .05pt .05pt var(--font-color);
 }
 
 li {
@@ -113,10 +236,13 @@ li {
 }
 
 ::selection {
-    background: var(--dark-color); /* WebKit/Blink Browsers */
+    background: var(--dark-color);
+    /* WebKit/Blink Browsers */
 }
+
 ::-moz-selection {
-    background: var(--dark-color); /* Gecko Browsers */
+    background: var(--dark-color);
+    /* Gecko Browsers */
 }
 
 .albumCover {
@@ -126,29 +252,38 @@ li {
     width: 100pt;
 }
 
+@media (max-width: 800px) {
+    .albumCover {
+        height: 80pt;
+        width: 80pt;
+    }
+}
+
 .albumName {
-    font-size: 1.1em;
+    font-size: 1.3em;
     overflow: hidden;
     display: -webkit-box;
-    -webkit-line-clamp: 2; /* number of lines to show */
-            line-clamp: 2; 
+    -webkit-line-clamp: 2;
+    /* number of lines to show */
+    line-clamp: 2;
     -webkit-box-orient: vertical;
 }
 
 .albumArtist {
-    font-size: 1.1em;
+    font-size: 1.2em;
     font-size: min(3.5vw, 1.1em);
     font-weight: bold;
     overflow: hidden;
     display: -webkit-box;
-    -webkit-line-clamp: 2; /* number of lines to show */
-            line-clamp: 2; 
+    -webkit-line-clamp: 2;
+    /* number of lines to show */
+    line-clamp: 2;
     -webkit-box-orient: vertical;
 }
 
 .albumFairRating,
 .albumRating {
-    font-size: 1.1em;
+    font-size: 1em;
     padding: 3px;
     background-color: var(--light-color);
     width: fit-content;
@@ -183,29 +318,43 @@ li {
     margin-top: 4px;
 }
 
-.score {
+.score,
+.number {
     text-align: center;
     color: var(--rating-color);
     background-color: var(--rating-background-color);
     min-width: 20px;
+    padding: 4px 5px;
+    font-size: 1.2em;
+    font-family: serif !important;
+}
+
+@media (max-width: 800px) {
+
+    .score,
+    .number {
+        font-size: 1em;
+    }
 }
 
 .albumDate {
     /*background-color: darkgrey;*/
-    font-size: 0.8em;
+    font-size: 0.9em;
     margin-top: 5px;
     color: var(--detail-font-color);
 }
 
 .albumGenre {
     /*background-color: darkseagreen;*/
-    font-size: 0.8em;
+    font-size: 0.9em;
     color: var(--detail-font-color);
     overflow: hidden;
     display: -webkit-box;
-    -webkit-line-clamp: 2; /* number of lines to show */
-            line-clamp: 2; 
+    -webkit-line-clamp: 2;
+    /* number of lines to show */
+    line-clamp: 2;
     -webkit-box-orient: vertical;
+    font-style: italic;
 }
 
 .listItemAlbum {
@@ -224,9 +373,12 @@ li {
     background-color: var(--dark-medium-color);
 
     animation-name: scaleUp;
-    animation-duration: 0.15s; /* Duration of the animation */
-    animation-timing-function: ease-in-out; /* Smooth scaling effect */
-    animation-iteration-count: 1; /* Repeat indefinitely */
+    animation-duration: 0.15s;
+    /* Duration of the animation */
+    animation-timing-function: ease-in-out;
+    /* Smooth scaling effect */
+    animation-iteration-count: 1;
+    /* Repeat indefinitely */
     animation-fill-mode: forwards;
     position: relative;
     z-index: 0;
@@ -240,6 +392,7 @@ li {
 
         z-index: 0;
     }
+
     to {
         transform: scale(1.008);
         transform-origin: center;
@@ -264,8 +417,10 @@ li {
 .filters {
     margin: 5px var(--outer-margin) 0px var(--outer-margin);
     background-color: var(--background-color);
-    white-space: nowrap; /* Prevents line breaks */
-    overflow-x: auto; /* Adds horizontal scroll */
+    white-space: nowrap;
+    /* Prevents line breaks */
+    overflow-x: auto;
+    /* Adds horizontal scroll */
 }
 
 .filters * {
@@ -302,22 +457,29 @@ li {
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--background-color); /* Dark grey track */
+    background: var(--background-color);
+    /* Dark grey track */
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: var(--standard-color); /* Black thumb */
+    background-color: var(--standard-color);
+    /* Black thumb */
     border-radius: 10px;
-    border: 5px solid var(--background-color); /* Dark grey border to give it a nice padding effect */
+    border: 5px solid var(--background-color);
+    /* Dark grey border to give it a nice padding effect */
 }
+
 ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--detail-font-color); /* Black thumb */
-    border: 4px solid var(--background-color); /* Dark grey border to give it a nice padding effect */
+    background-color: var(--detail-font-color);
+    /* Black thumb */
+    border: 4px solid var(--background-color);
+    /* Dark grey border to give it a nice padding effect */
 }
 
 /* Firefox */
 scrollbar-width: thin;
-scrollbar-color: var(--standard-color) var(--background-color); /* Black thumb, dark grey track */
+scrollbar-color: var(--standard-color) var(--background-color);
+/* Black thumb, dark grey track */
 
 /* Edge, IE */
 ::-ms-scrollbar {
@@ -335,31 +497,46 @@ scrollbar-color: var(--standard-color) var(--background-color); /* Black thumb, 
 }
 
 ::-ms-scrollbar-thumb:hover {
-    background-color: var(--detail-font-color); /* Black thumb */
-    border: 4px solid var(--background-color); /* Dark grey border to give it a nice padding effect */
+    background-color: var(--detail-font-color);
+    /* Black thumb */
+    border: 4px solid var(--background-color);
+    /* Dark grey border to give it a nice padding effect */
 }
 
 /* Style the button */
 #topBtn {
     width: 50px;
     height: 50px;
-    display: none; /* Hidden by default */
-    position: fixed; /* Fixed/sticky position */
-    bottom: 30px; /* Place the button at the bottom-left corner */
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    /* Fixed/sticky position */
+    bottom: 30px;
+    /* Place the button at the bottom-left corner */
     right: 30px;
-    z-index: 99; /* Make sure it does not overlap */
-    border: none; /* Remove borders */
-    outline: none; /* Remove outline */
-    background-color: var(--dark-color); /* Set a dark background color */
-    color: var(--font-color); /* White text */
-    cursor: pointer; /* Add a mouse pointer on hover */
-    padding: 15px; /* Some padding */
-    border-radius: 10px; /* Rounded corners */
-    font-size: 18px; /* Increase font size */
+    z-index: 99;
+    /* Make sure it does not overlap */
+    border: none;
+    /* Remove borders */
+    outline: none;
+    /* Remove outline */
+    background-color: var(--dark-color);
+    /* Set a dark background color */
+    color: var(--font-color);
+    /* White text */
+    cursor: pointer;
+    /* Add a mouse pointer on hover */
+    padding: 15px;
+    /* Some padding */
+    border-radius: 10px;
+    /* Rounded corners */
+    font-size: 18px;
+    /* Increase font size */
 }
 
 #topBtn:hover {
-    background-color: var(--dark-medium-color); /* Darker background on hover */
+    background-color: var(--dark-medium-color);
+    /* Darker background on hover */
 }
 
 #loading {
@@ -389,6 +566,7 @@ scrollbar-color: var(--standard-color) var(--background-color); /* Black thumb, 
     0% {
         transform: rotate(0deg);
     }
+
     100% {
         transform: rotate(360deg);
     }

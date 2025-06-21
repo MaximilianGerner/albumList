@@ -28,11 +28,11 @@
 
                 <div id="title">Album</div>
 
-                <div id="name">
+                <div id="name" class="serif">
                     <%= albumData[0].albumName %>
                 </div>
 
-                <div id="artist">
+                <div id="artist" class="serif">
                     <% for (var i=0; i < albumData[0].artists.length; i++) { %>
                         <a href="/artist/<%= albumData[0].artistIds[i] %>">
                             <%= albumData[0].artists[i] %><!--
@@ -71,7 +71,7 @@
                     Release Date
                 </div>
 
-                <div id="releaseDate">
+                <div id="releaseDate"  class="serif">
                     <%= (new Date(albumData[0].releaseDate)).toLocaleDateString("de-DE") %>
                 </div>
 
@@ -80,7 +80,7 @@
                 <div class="label">
                     Genres
                 </div>
-                <div id="genres">
+                <div id="genres" class="serif">
                     <%= albumData[0].genres %>
                 </div>
 
@@ -131,7 +131,7 @@
                 <div id="ratings">
                     <% newRatings.forEach(function(rating) { %>
                         <div class="rating" title="<%= (new Date(rating.dateOfRating)).toLocaleDateString('de-DE') %>">
-                            <div class="ratingUser"><a href="/user/<%= rating.userId %>">
+                            <div class="ratingUser serif"><a href="/user/<%= rating.userId %>">
                                     <%= rating.userName %>
                                 </a></div>
                             <div class="score">
@@ -147,7 +147,7 @@
                     <div class="dataTitle">Remembered</div>
                     <div id="remembereds">
                         <% remembereds.forEach(function(remembered) { %>
-                            <div class="remember">
+                            <div class="remember serif">
                                 <a href="/user/<%= remembered.userId %>">
                                     <%= remembered.userName %>
                                 </a>
@@ -159,13 +159,13 @@
 
                         <% if (recommends.length> 0) { %>
                             <div class="dataTitle">Recommends</div>
-                            <div id="recommends">
+                            <div id="recommends" >
                                 <% recommends.forEach(function(recommend) { %>
                                     <div class="recommend">
-                                        <div class="recommender"><a href="/user/<%= recommend.recommenderId %>">
+                                        <div class="recommender serif"><a href="/user/<%= recommend.recommenderId %>">
                                                 <%= recommend.recommenderName %>
                                             </a></div>to
-                                        <div class="recommendee"><a href="/user/<%= recommend.recommendeeId %>">
+                                        <div class="recommendee serif"><a href="/user/<%= recommend.recommendeeId %>">
                                                 <%= recommend.recommendeeName %>
                                             </a></div>
                                     </div>
@@ -178,7 +178,7 @@
                                 <div id="comments">
                                     <% if (comments.length> 0) { %>
                                         <% comments.forEach(function(comment) { %>
-                                            <div class="comment">
+                                            <div class="comment serif">
                                                 <div class="commentName"><a href="/user/<%= comment.userId %>">
                                                         <%= comment.name %>
                                                     </a> <span class="commentDate">
@@ -232,7 +232,7 @@
                                             Date added
                                         </span>
 
-                                        <div id="dateAdded">
+                                        <div id="dateAdded"  class="serif">
                                             <%= (new Date(albumData[0].addedDate)).toLocaleDateString("de-DE") %>
                                         </div>
 

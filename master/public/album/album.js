@@ -255,8 +255,8 @@ textarea.addEventListener("keyup", (event) => {
         }, "");
     }
 
-    textarea.cols = Math.max(getLongestLine(textarea.value).length + 2, 20);
-
+    textarea.cols = Math.min(Math.max(getLongestLine(textarea.value).length + 1, 20), 90);
+    textarea.rows = Math.floor(Math.max(getLongestLine(textarea.value).length + 1, 20) / 90);
 
 
     //element.style.height = (25+element.scrollHeight)+"px";
