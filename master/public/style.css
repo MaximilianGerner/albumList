@@ -133,6 +133,7 @@
     --font-color: hsl(0, 0%, 13%);
     --detail-font-color: hsl(0, 0%, 30%);
     --rating-color: hsl(0, 0%, 93%);
+    --rating-color-damped: hsl(0, 0%, 88%);
 
     /* warm themed 
     --background-color: hsl(24, 20%, 94%);
@@ -162,7 +163,6 @@
     :root {
         --font-color: hsl(0, 0%, 93%);
         --detail-font-color: hsl(0, 0%, 67%);
-        --rating-color: hsl(0, 0%, 93%);
 
 
         --background-color: hsl(240, 2%, 8%);
@@ -291,6 +291,10 @@ li {
     text-align: center;
 }
 
+.albumRating {
+    color: var(--rating-color-damped) !important;
+}
+
 .albumFairRating {
     font-weight: bold;
 }
@@ -326,7 +330,7 @@ li {
     min-width: 20px;
     padding: 4px 5px;
     font-size: 1.2em;
-    font-family: serif !important;
+    /* font-family: serif !important; */
 }
 
 @media (max-width: 800px) {
