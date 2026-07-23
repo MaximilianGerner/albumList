@@ -12,7 +12,7 @@ const path = __dirname;
 
 
 const dotenv = require('dotenv')
-dotenv.config({ path: path + "/.env" });
+dotenv.config({ path: path + "../.env" });
 
 // sql
 const mariadb = require('mariadb');
