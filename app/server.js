@@ -12,16 +12,26 @@ const path = __dirname;
 
 
 const dotenv = require('dotenv')
-dotenv.config({ path: path + "../.env" });
+dotenv.config({ path: path + "/../.env" });
 
 // sql
+
+console.log("================================================")
+console.log({
+    host: "db",
+    user: "root",
+    password: process.env.MYSQL_ROOT_PASSWORD,
+    connectionLimit: 5,
+    database: process.env.MYSQL_DATABASE
+})
+
 const mariadb = require('mariadb');
 const pool = mariadb.createPool({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
+    host: "db",
+    user: "root",
+    password: process.env.MYSQL_ROOT_PASSWORD,
     connectionLimit: 5,
-    database: process.env.DB_NAME
+    database: process.env.MYSQL_DATABASE
 });
 
 const conn = pool.getConnection();
@@ -859,8 +869,12 @@ function getRandomSeed() {
 }
 
 const NodeRSA = require('node-rsa');
-const encryptor = new NodeRSA(process.env.RSA_PUB);
-const decryptor = new NodeRSA(process.env.RSA_PRIV);
+
+const encryptor = new NodeRSA.default();
+encryptor.importKey(process.env.RSA_PUB, 'public');
+
+const decryptor = new NodeRSA.default();
+decryptor.importKey(process.env.RSA_PRIV, 'private');
 
 function encrypt(userId) {
 
