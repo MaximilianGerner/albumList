@@ -15,19 +15,9 @@ const dotenv = require('dotenv')
 dotenv.config({ path: path + "/../.env" });
 
 // sql
-
-console.log("================================================")
-console.log({
-    host: "db",
-    user: "root",
-    password: process.env.MYSQL_ROOT_PASSWORD,
-    connectionLimit: 5,
-    database: process.env.MYSQL_DATABASE
-})
-
 const mariadb = require('mariadb');
 const pool = mariadb.createPool({
-    host: "db",
+    host: "192.168.1.150",
     user: "root",
     password: process.env.MYSQL_ROOT_PASSWORD,
     connectionLimit: 5,
@@ -48,6 +38,7 @@ const options = {
     key: fs.readFileSync(path + '/.ssl/myserver.key'), // Change this to your key file if separate
     cert: fs.readFileSync(path + '/.ssl/ssl.pem') // Your certificate file
 }
+
 
 app.use(express.static(path + "/public"));
 
@@ -399,7 +390,7 @@ app.post("/api/recommendAlbum", async (req, res) => {
     try {
 
 
-        if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+        if (!checkPassword(req.body.recommenderId, decrypt(req.body.sessionToken))) {
 
             res.setHeader("Content-Type", "text/plain");
             res.send("Unauthorized");
@@ -1350,7 +1341,7 @@ async function insertAlbum(json) {
             });
 
         }
-        return "400";
+        return "200";
 
     } catch
     (err) {
@@ -1389,7 +1380,7 @@ async function rateAlbum(json) {
         });
 
 
-        return "400";
+        return "200";
 
     } catch (err) {
 
@@ -1418,7 +1409,7 @@ async function rememberAlbum(json) {
         });
 
 
-        return "400";
+        return "200";
 
     } catch (err) {
 
@@ -1687,7 +1678,7 @@ async function recommendAlbum(json) {
         });
 
 
-        return "400";
+        return "200";
 
     } catch (err) {
 
@@ -1764,7 +1755,7 @@ async function removeRemember(albumId, userId) {
         });
 
 
-        return "400";
+        return "200";
 
     } catch (err) {
 
@@ -1803,7 +1794,7 @@ async function removeRecommend(albumId, userId) {
         });
 
 
-        return "400";
+        return "200";
 
     } catch (err) {
 
@@ -2123,7 +2114,7 @@ async function commentAlbum(json) {
         });
 
 
-        return "400";
+        return "200";
 
     } catch (err) {
 
