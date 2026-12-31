@@ -10,6 +10,11 @@ document.getElementById("rateForm").addEventListener("submit", function (event) 
     event.preventDefault();
 });
 
+document.getElementById("commentForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    comment();
+});
+
 function rate() {
     let rating = document.getElementById("rateInput").value;
 
@@ -241,10 +246,14 @@ function comment() {
             },
             body: JSON.stringify(data)
         })
-            .then(response => response.json())
-            .then(function (json) {
-                console.log(json);
-                document.getElementById("commentInput").setAttribute("value", "");
+            .then(response => response.text())
+            .then(function (response) {
+                console.log(response);
+                if (response === "200") {
+                    window.location.reload();
+                } else {
+                    alert("Couldn't upload comment!");
+                }
             }).catch((err) => alert("Couldn't upload comment! (" + err + ")"));
     }
 }
@@ -258,13 +267,14 @@ function calcHeight(value) {
 }
 
 let textarea = document.querySelector("#commentInput");
-textarea.addEventListener("keyup", (event) => {
-
-    if (event.keyCode == 13 && !event.shiftKey) {
-        textarea.value = textarea.value.slice(0, textarea.value.length - 1);
+textarea.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
         comment();
-        document.getElementById("commentForm").submit();
     }
+});
+
+textarea.addEventListener("keyup", (event) => {
 
     function getLongestLine(text) {
         return text.split('\n').reduce((longest, current) => {

@@ -43,6 +43,7 @@ const port = 8000;
 const SESSION_COOKIE = "session";
 const SESSION_DAYS = 30;
 const SESSION_MAX_AGE = SESSION_DAYS * 24 * 60 * 60 * 1000;
+const COOKIE_SECURE = process.env.COOKIE_SECURE !== "false";
 
 const SCRYPT_N = 32768;
 const SCRYPT_R = 8;
@@ -891,21 +892,21 @@ function setSessionCookies(res, token, user) {
 
     res.cookie(SESSION_COOKIE, token, {
         httpOnly: true,
-        secure: true,
+        secure: COOKIE_SECURE,
         sameSite: "lax",
         maxAge: SESSION_MAX_AGE,
         path: "/"
     });
 
     res.cookie("userId", String(user.id), {
-        secure: true,
+        secure: COOKIE_SECURE,
         sameSite: "lax",
         maxAge: SESSION_MAX_AGE,
         path: "/"
     });
 
     res.cookie("userName", user.userName, {
-        secure: true,
+        secure: COOKIE_SECURE,
         sameSite: "lax",
         maxAge: SESSION_MAX_AGE,
         path: "/"
@@ -917,19 +918,19 @@ function clearSessionCookies(res) {
 
     res.clearCookie(SESSION_COOKIE, {
         httpOnly: true,
-        secure: true,
+        secure: COOKIE_SECURE,
         sameSite: "lax",
         path: "/"
     });
 
     res.clearCookie("userId", {
-        secure: true,
+        secure: COOKIE_SECURE,
         sameSite: "lax",
         path: "/"
     });
 
     res.clearCookie("userName", {
-        secure: true,
+        secure: COOKIE_SECURE,
         sameSite: "lax",
         path: "/"
     });

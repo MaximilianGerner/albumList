@@ -29,6 +29,7 @@ Copy `.env.example` to `.env` and set:
 | `MYSQL_ROOT_PASSWORD` | MariaDB root password |
 | `MYSQL_DATABASE` | Database name, e.g. `AlbumList` |
 | `PROXY_BIND` | Host address for the proxy port, default `127.0.0.1` (set to a Tailscale IP to allow tailnet access) |
+| `COOKIE_SECURE` | `true` by default; set `false` only for plain HTTP on a private network/Tailscale |
 | `CLIENT_ID` | Spotify application client ID |
 | `CLIENT_SECRET` | Spotify application client secret |
 | `CLOUDFLARE_TUNNEL_TOKEN` | Optional, only for the `tunnel` Compose profile |
