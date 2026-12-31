@@ -31,8 +31,11 @@ function assignColors() {
 
 
 function logout() {
-    document.cookie = "userId=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
-    document.cookie = "userName=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
+    fetch("/api/logout", { method: "POST" }).finally(function () {
+        document.cookie = "userId=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
+        document.cookie = "userName=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
+        window.location.replace("/login");
+    });
 }
 
 
@@ -86,7 +89,7 @@ class Searchbar extends HTMLElement {
         <a class="menuItem" href="/users">Users</a>
         <a class="menuItem" href="/logs">Logs</a>
         <!-- <a class="menuItem" href="/stats">Statistics</a> -->
-        <a class="menuItem" href="/login" onclick="logout()">Logout</a>
+        <a class="menuItem" href="/login" onclick="logout(); return false;">Logout</a>
 </div>
 
 
@@ -111,21 +114,52 @@ window.onload = function () {
         event.preventDefault();
     });
 };
+
+function closeSearchWindow() {
+    document.getElementById('resultWindow').innerHTML = '';
+}
+
+document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+        closeSearchWindow();
+    }
+});
+
+document.addEventListener('click', function (event) {
+    const resultWindow = document.getElementById('resultWindow');
+    if (resultWindow.innerHTML !== '' && !resultWindow.contains(event.target) && !event.target.closest('#search-combo')) {
+        closeSearchWindow();
+    }
+});
 // Add an event listener to the form submission
 
 
 function appendMoreResults(query, searchPage) {
 
-    let numOfAlbums = Math.max(Math.round(document.getElementById("resultWindow").clientWidth / 350), 3);
+    let numOfAlbums = Math.max(Math.floor(document.getElementById("resultWindow").clientWidth / 350), 1);
 
     console.log(numOfAlbums);
+
+    const ul = document.getElementById('searchResults');
+    let placeholders = [];
+
+    if (searchPage > 0) {
+        let placeholder = document.createElement('div');
+        placeholder.setAttribute('class', 'searchResult loading');
+        placeholder.innerHTML = '<div class="spinner"></div>';
+        ul.appendChild(placeholder);
+        placeholders.push(placeholder);
+    }
+
+    let div = document.getElementById("resultWindow");
+    div.scrollTop = div.scrollHeight + 100;
 
     fetch("/api/searchAlbum?q=" + query + "&p=" + searchPage + "&n=" + numOfAlbums)
         .then(res => res.json())
         .then(function (json) {
             // console.log(json);
 
-            const ul = document.getElementById('searchResults');
+            placeholders.forEach(placeholder => placeholder.remove());
 
 
             json.forEach(album => {
@@ -193,11 +227,8 @@ function appendMoreResults(query, searchPage) {
             let moreBut = document.getElementById("moreBut");
             moreBut.setAttribute("onclick", "appendMoreResults('" + query + "', " + (searchPage + 1) + ")");
 
+            div.scrollTop = div.scrollHeight + 100;
         });
-
-    let div = document.getElementById("resultWindow");
-    div.scrollTop = div.scrollHeight + 100;
-
 }
 
 
@@ -217,9 +248,9 @@ function showSearchWindow() {
 
         ul.setAttribute("id", "searchResults");
 
-        appendMoreResults(query, 0);
-
         div.appendChild(ul);
+
+        appendMoreResults(query, 0);
 
         const searchButtonDiv = document.createElement('div');
         searchButtonDiv.setAttribute("id", "searchButtonDiv")
@@ -231,7 +262,7 @@ function showSearchWindow() {
         <line x1="10" y1="50" x2="90" y2="50" stroke="currentColor" stroke-width="10" fill="currentColor"/>
     </svg>`;
 
-        searchButtonDiv.innerHTML += `<svg id="closeBut" onclick="document.getElementById('resultWindow').innerHTML='';" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        searchButtonDiv.innerHTML += `<svg id="closeBut" onclick="closeSearchWindow()" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         <line x1="10" y1="10" x2="90" y2="90" stroke="currentColor" stroke-width="10" fill="currentColor"/>
         <line x1="90" y1="10" x2="10" y2="90" stroke="currentColor" stroke-width="10" fill="currentColor"/>
     </svg>`;
@@ -250,14 +281,8 @@ function editAlbum(id) {
 
     const form = document.getElementById("editAlbum");
 
-    fetch("/api/getAccessToken").then(response => response.text()).then(function (token) {
-        fetch("https://api.spotify.com/v1/albums/" + id,
-            {
-                method: 'GET', headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + token
-                }
-            }).then(response => response.json()).then(async function (json) {
+    fetch("/api/spotify/album/" + encodeURIComponent(id))
+            .then(response => response.json()).then(async function (json) {
 
 
                 form.setAttribute("style", "display: flex;");
@@ -329,16 +354,7 @@ function editAlbum(id) {
                 editDetails.appendChild(releaseDateInput);
 
 
-                await fetch("/api/getAccessToken")
-                    .then(response => response.text())
-                    .then(async function (token) {
-                        await fetch("https://api.spotify.com/v1/artists/" + json.artists[0].id,
-                            {
-                                method: 'GET', headers: {
-                                    "Content-Type": "application/json",
-                                    "Authorization": "Bearer " + token
-                                }
-                            })
+                await fetch("/api/spotify/artist/" + encodeURIComponent(json.artists[0].id))
                             .then(response => response.json())
                             .then(function (json) {
 
@@ -358,8 +374,7 @@ function editAlbum(id) {
                                 genresInput.setAttribute("value", genres);
                                 editDetails.appendChild(genresInput);
 
-                            })
-                    });
+                            });
 
                 const ratingInput = document.createElement("input");
                 ratingInput.setAttribute("autocomplete", "off");
@@ -391,8 +406,7 @@ function editAlbum(id) {
                 addButton.setAttribute("id", "addButton");
                 buttonsAdd.appendChild(addButton);
 
-            })
-    });
+            });
 
 
     document.getElementById("editAlbum").addEventListener("submit", function (event) {
@@ -425,8 +439,7 @@ function editAlbum(id) {
             userId: userId,
             rating: rating,
             artists: artists,
-            remember: rememberCheck,
-            sessionToken: getCookie("sessionToken")
+            remember: rememberCheck
         };
 
         rememberCheck = false;
@@ -440,12 +453,15 @@ function editAlbum(id) {
             },
             body: JSON.stringify(data)
         })
-            .then((response) => response.json())
-            .then(function (json) {
-                console.log(json);
+            .then((response) => response.text())
+            .then(function (response) {
+                console.log(response);
                 document.getElementById("editAlbum").innerHTML = "";
                 document.getElementById("editAlbum").style.display = "none";
                 document.getElementById("search-input").setAttribute("value", "");
+                if (response !== "200") {
+                    alert("Couldn't upload album!");
+                }
             }).catch((err) => alert("Couldn't upload album! (" + err + ")"));
 
         document.getElementById("editAlbum").innerHTML = "";

@@ -25,8 +25,8 @@ var albumListItemTemplate =
                             <div class="ratedBy">
                                 <%= album.userName %>
                             </div>
-                            <div class="userRating">
-                            <% if (album.score) { %>
+                            <div class="userRating <%= album.score != null ? 'score' : 'comment' %>">
+                            <% if (album.score != null) { %>
                                 <%= album.score.toFixed(1) %>
                                 <% } else { %>
                                 <%= album.text %>
@@ -78,6 +78,8 @@ async function loadMoreContent() {
             json.forEach(album => {
                 document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
             })
+
+            assignColors();
         });
 
 

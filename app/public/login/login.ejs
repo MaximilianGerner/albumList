@@ -64,10 +64,12 @@
       let password = document.getElementById("password").value;
 
       if (document.getElementById("users").value == "0|guest") {
-        setCookie("userId", userId, 400);
-        setCookie("userName", userName, 400);
+        fetch("/api/logout", { method: "POST" }).finally(function () {
+          setCookie("userId", userId, 400);
+          setCookie("userName", userName, 400);
 
-        window.location.replace("/");
+          window.location.replace("/");
+        });
       }
       else {
 
@@ -92,10 +94,6 @@
           .then(function (response) {
 
             if (response) {
-              setCookie("userId", userId, 400);
-              setCookie("userName", userName, 400);
-              setCookie("sessionToken", response, 400);
-
               window.location.replace("/");
             }
 

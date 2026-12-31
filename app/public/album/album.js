@@ -6,6 +6,10 @@ if (userId == 0) {
 var userId = getCookie("userId");
 
 
+document.getElementById("rateForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+});
+
 function rate() {
     let rating = document.getElementById("rateInput").value;
 
@@ -17,8 +21,7 @@ function rate() {
     let data = {
         albumId: albumId,
         userId: userId,
-        rating: rating,
-        sessionToken: getCookie("sessionToken")
+        rating: rating
     };
 
     console.log(JSON.stringify(data));
@@ -33,10 +36,15 @@ function rate() {
             },
             body: JSON.stringify(data)
         })
-            .then(response => response.json())
-            .then(function (json) {
-                console.log(json);
+            .then(response => response.text())
+            .then(function (response) {
+                console.log(response);
                 document.getElementById("rateInput").setAttribute("value", "");
+                if (response === "200") {
+                    window.location.reload();
+                } else {
+                    alert("Couldn't upload rating!");
+                }
             }).catch((err) => alert("Couldn't upload rating! (" + err + ")"));
     }
 }
@@ -46,8 +54,7 @@ function remember() {
 
     let data = {
         userId: userId,
-        albumId: albumId,
-        sessionToken: getCookie("sessionToken")
+        albumId: albumId
     };
 
     console.log(JSON.stringify(data));
@@ -60,12 +67,15 @@ function remember() {
         },
         body: JSON.stringify(data)
     })
-        .then(response => response.json())
-        .then(function (json) {
-            console.log(json);
+        .then(response => response.text())
+        .then(function (response) {
+            console.log(response);
+            if (response === "200") {
+                window.location.reload();
+            } else {
+                alert("Couldn't upload remember!");
+            }
         }).catch((err) => alert("Couldn't upload remember! (" + err + ")"));
-
-    window.location.reload();
 
 }
 
@@ -74,8 +84,6 @@ document.getElementById('recommendForm').addEventListener('submit', function (ev
     event.preventDefault();
 
     recommend();
-
-    window.location.reload();
 });
 
 
@@ -84,8 +92,7 @@ function recommend() {
     let data = {
         recommenderId: userId,
         recommendeeId: document.getElementById("users").value.split("_")[0],
-        albumId: albumId,
-        sessionToken: getCookie("sessionToken")
+        albumId: albumId
     };
 
     console.log(JSON.stringify(data));
@@ -97,9 +104,14 @@ function recommend() {
         },
         body: JSON.stringify(data)
     })
-        .then(response => response.json())
-        .then(function (json) {
-            console.log(json);
+        .then(response => response.text())
+        .then(function (response) {
+            console.log(response);
+            if (response === "200") {
+                window.location.reload();
+            } else {
+                alert("Couldn't upload recommend!");
+            }
         }).catch((err) => alert("Couldn't upload recommend! (" + err + ")"));
 
 
@@ -120,7 +132,7 @@ function removeRemember() {
 
     let data = {
         userId: userId,
-        albumId: albumId,
+        albumId: albumId
     };
 
     console.log(JSON.stringify(data));
@@ -133,12 +145,15 @@ function removeRemember() {
         },
         body: JSON.stringify(data)
     })
-        .then(response => response.json())
-        .then(function (json) {
-            console.log(json);
-        }).catch((err) => alert("Couldn't upload remove remember! (" + err + ")"));
-
-    window.location.reload();
+        .then(response => response.text())
+        .then(function (response) {
+            console.log(response);
+            if (response === "200") {
+                window.location.reload();
+            } else {
+                alert("Couldn't remove remember!");
+            }
+        }).catch((err) => alert("Couldn't remove remember! (" + err + ")"));
 
 }
 
@@ -160,7 +175,7 @@ function removeRecommend() {
 
     let data = {
         userId: userId,
-        albumId: albumId,
+        albumId: albumId
     };
 
     console.log(JSON.stringify(data));
@@ -173,12 +188,15 @@ function removeRecommend() {
         },
         body: JSON.stringify(data)
     })
-        .then(response => response.json())
-        .then(function (json) {
-            console.log(json);
-        }).catch((err) => alert("Couldn't upload remove remember! (" + err + ")"));
-
-    window.location.reload();
+        .then(response => response.text())
+        .then(function (response) {
+            console.log(response);
+            if (response === "200") {
+                window.location.reload();
+            } else {
+                alert("Couldn't remove recommend!");
+            }
+        }).catch((err) => alert("Couldn't remove recommend! (" + err + ")"));
 
 }
 
@@ -208,8 +226,7 @@ function comment() {
     let data = {
         albumId: albumId,
         userId: userId,
-        text: text,
-        sessionToken: getCookie("sessionToken")
+        text: text
     };
 
     console.log(JSON.stringify(data));

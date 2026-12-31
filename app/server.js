@@ -7,6 +7,9 @@ const https = require('https');
 // Import the fs module
 const fs = require('fs');
 
+// Import the crypto module
+const crypto = require('crypto');
+
 
 const path = __dirname;
 
@@ -26,12 +29,20 @@ const pool = mariadb.createPool({
 
 const conn = pool.getConnection();
 
+ensureSessionTable().catch(console.log);
+
 
 // Create an express app
 const app = express();
 
+app.set("trust proxy", 1);
+
 // Set the port number
 const port = 8000;
+
+const SESSION_COOKIE = "session";
+const SESSION_DAYS = 30;
+const SESSION_MAX_AGE = SESSION_DAYS * 24 * 60 * 60 * 1000;
 
 
 const options = {
@@ -251,73 +262,105 @@ var client = Client.create({
         clientSecret: clientSecret, // Your spotify application client secret.
     },
     onRefresh() {
-        console.log(`Token has been refreshed. New token: ${client.token}!`);
+        console.log("Token has been refreshed.");
     },
     retryOnRateLimit: true,
     cacheSettings: true
 });
 
 
-app.get("/api/getAccessToken", async (req, res) => {
+async function proxySpotify(res, path) {
     try {
-        res.setHeader("Content-Type", "text/plain");
+        const response = await fetch("https://api.spotify.com/v1/" + path, {
+            headers: {
+                "Authorization": "Bearer " + (await client).token
+            }
+        });
 
-        console.log((await client).token);
-
-        res.send((await client).token);
-
+        res.setHeader("Content-Type", "application/json");
+        res.status(response.status).send(await response.text());
     } catch (err) {
         console.log(err);
+        res.status(500).send("Error");
     }
+}
+
+
+app.get("/api/spotify/album/:id", async (req, res) => {
+    if (!(await getSessionUser(req))) {
+        res.status(401).send("Unauthorized");
+        return;
+    }
+
+    const id = String(req.params.id);
+    if (!/^[a-zA-Z0-9]+$/.test(id)) {
+        res.status(400).send("Bad id");
+        return;
+    }
+
+    await proxySpotify(res, "albums/" + id);
+});
+
+
+app.get("/api/spotify/artist/:id", async (req, res) => {
+    if (!(await getSessionUser(req))) {
+        res.status(401).send("Unauthorized");
+        return;
+    }
+
+    const id = String(req.params.id);
+    if (!/^[a-zA-Z0-9]+$/.test(id)) {
+        res.status(400).send("Bad id");
+        return;
+    }
+
+    await proxySpotify(res, "artists/" + id);
 });
 
 app.post("/api/insertAlbum", async (req, res) => {
 
-    console.log(req.body);
+    const user = await getSessionUser(req);
 
-    if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+    if (!user) {
 
         res.setHeader("Content-Type", "text/plain");
-        res.send("Unauthorized");
+        res.status(401).send("Unauthorized");
         return;
     }
 
-    // Create some JSON data
-    let response = insertAlbum(req.body);
+    req.body.userId = user.id;
 
-    response.then(function (response) {
-        console.log(response)
-        res.setHeader("Content-Type", "text/plain");
-        res.send(response);
-    });
+    // Create some JSON data
+    let response = await insertAlbum(req.body);
+
+    console.log(response);
+    res.setHeader("Content-Type", "text/plain");
+    res.send(response);
 });
 
 
 
 
-app.post("/api/rateAlbum", (req, res) => {
+app.post("/api/rateAlbum", async (req, res) => {
 
-    console.log(req.body);
+    const user = await getSessionUser(req);
 
-    if (checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
-
-        // Create some JSON data
-        removeRemember(req.body.albumId, req.body.userId);
-        let response = rateAlbum(req.body);
-
-        response.then(function (response) {
-            console.log(response)
-            res.setHeader("Content-Type", "text/plain");
-            res.send(response);
-        });
-    }
-    else {
-        console.log("Access denied for " + req.body.userId);
+    if (!user) {
 
         res.setHeader("Content-Type", "text/plain");
-        res.status(401);
-        res.send("Wrong password");
+        res.status(401).send("Unauthorized");
+        return;
     }
+
+    req.body.userId = user.id;
+
+    // Create some JSON data
+    await removeRemember(req.body.albumId, user.id);
+    let response = await rateAlbum(req.body);
+
+    console.log(response);
+    res.setHeader("Content-Type", "text/plain");
+    res.send(response);
 });
 
 
@@ -325,21 +368,23 @@ app.post("/api/rateAlbum", (req, res) => {
 
 app.post("/api/rememberAlbum", async (req, res) => {
 
-    if (!checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
+    const user = await getSessionUser(req);
+
+    if (!user) {
 
         res.setHeader("Content-Type", "text/plain");
-        res.send("Unauthorized");
+        res.status(401).send("Unauthorized");
         return;
     }
 
-    // Create some JSON data
-    let response = rememberAlbum(req.body);
+    req.body.userId = user.id;
 
-    response.then(function (response) {
-        console.log(response)
-        res.setHeader("Content-Type", "text/plain");
-        res.send(response);
-    });
+    // Create some JSON data
+    let response = await rememberAlbum(req.body);
+
+    console.log(response);
+    res.setHeader("Content-Type", "text/plain");
+    res.send(response);
 });
 
 
@@ -390,12 +435,16 @@ app.post("/api/recommendAlbum", async (req, res) => {
     try {
 
 
-        if (!checkPassword(req.body.recommenderId, decrypt(req.body.sessionToken))) {
+        const user = await getSessionUser(req);
+
+        if (!user) {
 
             res.setHeader("Content-Type", "text/plain");
-            res.send("Unauthorized");
+            res.status(401).send("Unauthorized");
             return;
         }
+
+        req.body.recommenderId = user.id;
 
         res.setHeader("Content-Type", "application/json");
 
@@ -416,16 +465,23 @@ app.post("/api/recommendAlbum", async (req, res) => {
 
 app.post("/api/updateAlbum", async (req, res) => {
 
-    console.log(req.body);
+    const user = await getSessionUser(req);
+
+    if (!user) {
+
+        res.setHeader("Content-Type", "text/plain");
+        res.status(401).send("Unauthorized");
+        return;
+    }
+
+    req.body.userId = user.id;
 
     // Create some JSON data
-    let response = editAlbum(req.body);
+    let response = await editAlbum(req.body);
 
-    response.then(function (response) {
-        console.log(response)
-        res.setHeader("Content-Type", "text/plain");
-        res.sendStatus(response);
-    });
+    console.log(response);
+    res.setHeader("Content-Type", "text/plain");
+    res.status(response === 200 ? 200 : 500).send(response === 200 ? "200" : "401");
 });
 
 
@@ -438,13 +494,13 @@ async function editAlbum(json) {
         await conn.then(async function (conn) {
 
             let sql = "UPDATE album SET " +
-                "albumName = '" + json.albumName + "', " +
-                "releaseDate = '" + json.releaseDate + "', " +
-                "coverLink = '" + json.coverLink + "', " +
-                "genres = '" + json.genres + "' " +
-                "WHERE id = " + albumId + ";";
+                "albumName = ?, " +
+                "releaseDate = ?, " +
+                "coverLink = ?, " +
+                "genres = ? " +
+                "WHERE id = ?;";
 
-            return conn.query(sql);
+            return conn.query(sql, [json.albumName, json.releaseDate, json.coverLink, json.genres, albumId]);
 
         });
 
@@ -452,11 +508,9 @@ async function editAlbum(json) {
         // Delete all artists from this album
         await conn.then(async function (conn) {
 
-            let sql = "DELETE FROM albumToArtist WHERE albumId = " + albumId + ";";
+            let sql = "DELETE FROM albumToArtist WHERE albumId = ?;";
 
-            console.log(sql);
-
-            return conn.query(sql);
+            return conn.query(sql, [albumId]);
         });
 
         for (let artist of json.artists) {
@@ -464,15 +518,11 @@ async function editAlbum(json) {
             // search for artist in db
             var artistId = (await conn.then(async function (conn) {
 
-                let sql = "SELECT id FROM artist WHERE artistName = '" + artist + "';";
+                let sql = "SELECT id FROM artist WHERE artistName = ?;";
 
-                // console.log(sql);
-
-                return conn.query(sql);
+                return conn.query(sql, [artist]);
 
             }))[0];
-
-            // console.log(artistId);
 
             // if not found, add them
             if (!artistId) {
@@ -480,13 +530,9 @@ async function editAlbum(json) {
 
                 artistId = (await conn.then(async function (conn) {
 
-                    let sql = "INSERT INTO artist(artistName) VALUES('" + artist + "');";
+                    let sql = "INSERT INTO artist(artistName) VALUES (?);";
 
-                    console.log(sql);
-
-                    return conn.query(sql, { title: 'test' }, function (err, result, fields) {
-                        return result;
-                    });
+                    return conn.query(sql, [artist]);
 
                 })).insertId;
 
@@ -496,20 +542,19 @@ async function editAlbum(json) {
             }
 
             // connect them with the album
-            conn.then(async function (conn) {
+            await conn.then(async function (conn) {
 
-                let sql = "INSERT INTO albumToArtist(albumId, artistId) VALUES(" + albumId + ", " + artistId + ");";
+                let sql = "INSERT INTO albumToArtist(albumId, artistId) VALUES (?, ?);";
 
-                console.log(sql);
-
-                return conn.query(sql);
-            }).then();
+                return conn.query(sql, [albumId, artistId]);
+            });
 
         }
 
         return 200;
 
     } catch (err) {
+        console.log(err);
         return err;
     }
 
@@ -554,9 +599,18 @@ app.get("/api/loadLogAlbums", async (req, res) => {
 app.post("/api/removeRemember", async (req, res) => {
 
     try {
+        const user = await getSessionUser(req);
+
+        if (!user) {
+
+            res.setHeader("Content-Type", "text/plain");
+            res.status(401).send("Unauthorized");
+            return;
+        }
+
         res.setHeader("Content-Type", "application/json");
 
-        const items = await removeRemember(req.body.albumId, req.body.userId);
+        const items = await removeRemember(req.body.albumId, user.id);
 
         console.log(items);
 
@@ -578,9 +632,18 @@ app.post("/api/removeRemember", async (req, res) => {
 app.post("/api/removeRecommend", async (req, res) => {
 
     try {
+        const user = await getSessionUser(req);
+
+        if (!user) {
+
+            res.setHeader("Content-Type", "text/plain");
+            res.status(401).send("Unauthorized");
+            return;
+        }
+
         res.setHeader("Content-Type", "application/json");
 
-        const items = await removeRecommend(req.body.albumId, req.body.userId);
+        const items = await removeRecommend(req.body.albumId, user.id);
 
         console.log(items);
 
@@ -600,41 +663,88 @@ app.post("/api/removeRecommend", async (req, res) => {
 
 
 
+const loginAttempts = new Map();
+
+
 app.post("/api/login", async (req, res) => {
+
+    res.setHeader("Content-Type", "text/plain");
+
+    const ip = req.ip || req.socket.remoteAddress;
+    const now = Date.now();
+    let attempt = loginAttempts.get(ip);
+
+    if (!attempt || now > attempt.resetAt) {
+        attempt = { count: 0, resetAt: now + 15 * 60 * 1000 };
+        loginAttempts.set(ip, attempt);
+    }
+
+    if (attempt.count >= 10) {
+        res.status(429).send("Too many attempts");
+        return;
+    }
 
     if (await checkPassword(req.body.userId, req.body.password)) {
 
-        const sessionToken = encrypt(req.body.password);
+        const users = await conn.then(function (conn) {
+            return conn.query("SELECT id, userName FROM user WHERE id = ?;", [req.body.userId]);
+        });
 
-        res.setHeader("Content-Type", "text/plain");
-        res.status(200);
-        res.send(sessionToken);
+        const user = users[0];
+        const token = crypto.randomBytes(32).toString("hex");
+        const oldToken = getCookieValue(req, SESSION_COOKIE);
+
+        if (oldToken) {
+            await conn.then(function (conn) {
+                return conn.query("DELETE FROM session WHERE id = ?;", [oldToken]);
+            });
+        }
+
+        await conn.then(function (conn) {
+            return conn.query("DELETE FROM session WHERE expiresAt < NOW();");
+        });
+
+        await conn.then(function (conn) {
+            return conn.query("INSERT INTO session (id, userId, expiresAt) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? DAY));", [token, user.id, SESSION_DAYS]);
+        });
+
+        loginAttempts.delete(ip);
+        setSessionCookies(res, token, user);
+        res.status(200).send("200");
     }
 
 
     else {
+        attempt.count++;
         console.log("Access denied for " + req.body.userId);
 
-        res.setHeader("Content-Type", "text/plain");
-        res.status(401);
-        res.send("Wrong password");
+        res.status(401).send("Wrong password");
     }
 
+});
+
+
+app.post("/api/logout", async (req, res) => {
+
+    const token = getCookieValue(req, SESSION_COOKIE);
+
+    if (token) {
+        await conn.then(function (conn) {
+            return conn.query("DELETE FROM session WHERE id = ?;", [token]);
+        });
+    }
+
+    clearSessionCookies(res);
+    res.status(200).send("200");
 });
 
 
 
 async function checkPassword(userId, password) {
 
-    let sql = "SELECT * FROM user WHERE id = '" + userId + "' AND password = '" + password + "';";
-
-    console.log(sql);
-
     let select = await conn.then(function (conn) {
-        return conn.query(sql)
+        return conn.query("SELECT * FROM user WHERE id = ? AND password = ?;", [String(userId ?? ""), String(password ?? "")]);
     });
-
-    console.log(select);
 
     if (select.length > 0) {
         return true;
@@ -642,6 +752,126 @@ async function checkPassword(userId, password) {
     else {
         return false;
     }
+}
+
+
+async function ensureSessionTable() {
+
+    await conn.then(function (conn) {
+        return conn.query(`
+            CREATE TABLE IF NOT EXISTS session (
+                id char(64) NOT NULL,
+                userId int(11) NOT NULL,
+                expiresAt datetime NOT NULL,
+                PRIMARY KEY (id),
+                KEY userId (userId),
+                CONSTRAINT session_ibfk_1 FOREIGN KEY (userId) REFERENCES user (id) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        `);
+    });
+}
+
+
+function getCookieValue(req, name) {
+
+    const cookies = (req.headers.cookie || "").split(";");
+
+    for (let cookie of cookies) {
+        const index = cookie.indexOf("=");
+        if (index === -1) continue;
+        if (cookie.slice(0, index).trim() === name) {
+            return decodeURIComponent(cookie.slice(index + 1).trim());
+        }
+    }
+
+    return null;
+}
+
+
+async function getSessionUser(req) {
+
+    const token = getCookieValue(req, SESSION_COOKIE);
+
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+        return null;
+    }
+
+    const rows = await conn.then(function (conn) {
+        return conn.query("SELECT user.id, user.userName FROM session JOIN user ON user.id = session.userId WHERE session.id = ? AND session.expiresAt > NOW();", [token]);
+    });
+
+    return rows.length > 0 ? rows[0] : null;
+}
+
+
+function setSessionCookies(res, token, user) {
+
+    res.cookie(SESSION_COOKIE, token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        maxAge: SESSION_MAX_AGE,
+        path: "/"
+    });
+
+    res.cookie("userId", String(user.id), {
+        secure: true,
+        sameSite: "lax",
+        maxAge: SESSION_MAX_AGE,
+        path: "/"
+    });
+
+    res.cookie("userName", user.userName, {
+        secure: true,
+        sameSite: "lax",
+        maxAge: SESSION_MAX_AGE,
+        path: "/"
+    });
+}
+
+
+function clearSessionCookies(res) {
+
+    res.clearCookie(SESSION_COOKIE, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        path: "/"
+    });
+
+    res.clearCookie("userId", {
+        secure: true,
+        sameSite: "lax",
+        path: "/"
+    });
+
+    res.clearCookie("userName", {
+        secure: true,
+        sameSite: "lax",
+        path: "/"
+    });
+}
+
+
+function safePage(page) {
+    let parsed = parseInt(page, 10);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+}
+
+
+function safeOrderDir(orderDir) {
+    return String(orderDir).toUpperCase() === "DESC" ? "DESC" : "ASC";
+}
+
+
+function safeOrderBy(orderBy, allowed, fallback = "releaseDate") {
+    if (typeof orderBy === "string" && /^RAND\(-?\d+(\.\d+)?\)$/.test(orderBy)) {
+        return orderBy;
+    }
+    if (allowed.includes(orderBy)) {
+        return orderBy;
+    }
+    return fallback;
 }
 
 
@@ -685,12 +915,10 @@ nodeCron.schedule('* * 4 * * *', async () => {
         const globalAverage = Object.values(averages).reduce((acc, current) => acc + current.averageUserScore, 0) / Object.values(averages).length;
 
         averages.forEach(async (average) => {
-            let sql = `UPDATE user SET normalization = ${globalAverage} / ${average.averageUserScore}  WHERE id = ${average.userId};`;
-
-            console.log(sql);
+            let sql = "UPDATE user SET normalization = ? / ? WHERE id = ?;";
 
             await conn.then(function (conn) {
-                return conn.query(sql);
+                return conn.query(sql, [globalAverage, average.averageUserScore, average.userId]);
             });
         });
 
@@ -859,29 +1087,7 @@ function getRandomSeed() {
     return Math.floor(Math.random() * 100);
 }
 
-const NodeRSA = require('node-rsa');
 
-const encryptor = new NodeRSA.default();
-encryptor.importKey(process.env.RSA_PUB, 'public');
-
-const decryptor = new NodeRSA.default();
-decryptor.importKey(process.env.RSA_PRIV, 'private');
-
-function encrypt(userId) {
-
-    // Encrypt a string using the public key
-    const encrypted = encryptor.encrypt(userId, 'base64');
-    console.log("Encrypted: " + encrypted);
-    return encrypted;
-
-}
-
-function decrypt(encrypted) {
-    console.log(decryptor.decrypt(encrypted, 'utf8'));
-
-    return decryptor.decrypt(encrypted, 'utf8');
-
-}
 
 
 
@@ -889,35 +1095,32 @@ function decrypt(encrypted) {
 function getAlbumComments(albumId) {
 
     return conn.then(async function (conn) {
-        return await conn.query("SELECT date, userId, userName AS name, text FROM comment JOIN user ON user.id = comment.userId WHERE albumId = " + albumId + " ORDER BY date ASC;")
+        return await conn.query("SELECT date, userId, userName AS name, text FROM comment JOIN user ON user.id = comment.userId WHERE albumId = ? ORDER BY date ASC;", [albumId])
     });
 
 }
 
 
 
-app.post("/api/commentAlbum", (req, res) => {
+app.post("/api/commentAlbum", async (req, res) => {
 
-    console.log(req.body);
+    const user = await getSessionUser(req);
 
-    if (checkPassword(req.body.userId, decrypt(req.body.sessionToken))) {
-
-        // Create some JSON data
-        let response = commentAlbum(req.body);
-
-        response.then(function (response) {
-            console.log(response)
-            res.setHeader("Content-Type", "text/plain");
-            res.send(response);
-        });
-    }
-    else {
-        console.log("Access denied for " + req.body.userId);
+    if (!user) {
 
         res.setHeader("Content-Type", "text/plain");
-        res.status(401);
-        res.send("Wrong password");
+        res.status(401).send("Unauthorized");
+        return;
     }
+
+    req.body.userId = user.id;
+
+    // Create some JSON data
+    let response = await commentAlbum(req.body);
+
+    console.log(response);
+    res.setHeader("Content-Type", "text/plain");
+    res.send(response);
 });
 
 
@@ -992,6 +1195,10 @@ async function getQuery(page, results, orderBy, orderDir) {
 
     try {
 
+        page = safePage(page);
+        orderBy = safeOrderBy(orderBy, ["averageRating", "fairAverageRating", "releaseDate", "albumName", "artists", "controversy", "addedDate"]);
+        orderDir = safeOrderDir(orderDir);
+
         // Also get unrated albums
 
         let sql = `
@@ -1001,7 +1208,7 @@ async function getQuery(page, results, orderBy, orderDir) {
             rt1.dateOfRating = (SELECT MAX(dateOfRating) FROM rating rt2 WHERE rt2.albumId = rt1.albumId AND rt2.userId = rt1.userId))
 
             (SELECT album.id AS albumId, albumName,
-            JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
+            JSON_ARRAYAGG(DISTINCT CAST(artist.artistName AS BINARY) ORDER BY albumToArtist.id) AS artists,
             JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
             coverLink, releaseDate, genres, addedDate,
 
@@ -1051,7 +1258,7 @@ async function getAlbumData(albumId) {
 
         let sql = `        
             SELECT album.id, albumName,
-            JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
+            JSON_ARRAYAGG(DISTINCT CAST(artist.artistName AS BINARY) ORDER BY albumToArtist.id) AS artists,
             JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
             coverLink, releaseDate, genres, addedDate
 
@@ -1059,7 +1266,7 @@ async function getAlbumData(albumId) {
             JOIN albumToArtist ON album.id = albumToArtist.albumId
             JOIN artist ON artist.id = artistId
 
-            WHERE album.id = ${albumId}
+            WHERE album.id = ?
             ;
             `
 
@@ -1068,7 +1275,7 @@ async function getAlbumData(albumId) {
         // get average score
 
         return await conn.then(function (conn) {
-            return conn.query(sql)
+            return conn.query(sql, [albumId])
         });
 
     } catch (err) {
@@ -1114,7 +1321,7 @@ async function getAlbumRatingData(albumId) {
 
             LEFT OUTER JOIN user ON currentRatings.userId = user.id
             LEFT OUTER JOIN otherRating ON otherRating.albumId = album.id
-            WHERE album.id = ${albumId}
+            WHERE album.id = ?
             ;
             `
 
@@ -1123,7 +1330,7 @@ async function getAlbumRatingData(albumId) {
         // get average score
 
         return await conn.then(function (conn) {
-            return conn.query(sql)
+            return conn.query(sql, [albumId])
         });
 
     } catch (err) {
@@ -1150,14 +1357,14 @@ async function getNewestAlbumRatings(albumId) {
         ) sub
                 ON r.albumId = sub.albumId AND r.userid = sub.userid AND r.dateOfRating = sub.maxDate
                 JOIN user ON r.userid = user.id
-                WHERE r.albumId = ${albumId}
+                WHERE r.albumId = ?
                 ORDER BY r.dateOfRating DESC;
         `;
 
         console.log(sql);
 
         return await conn.then(function (conn) {
-            return conn.query(sql)
+            return conn.query(sql, [albumId])
         });
 
     } catch (err) {
@@ -1176,15 +1383,15 @@ async function getAllAlbumRatings(albumId) {
             "FROM album " +
             "LEFT OUTER JOIN rating ON album.id = albumId " +
             "JOIN user ON user.id = userId " +
-            "WHERE album.id = " + albumId + " " +
-            "AND dateOfRating NOT IN (SELECT MAX(dateOfRating) FROM rating WHERE albumId = " + albumId + " AND userid" +
+            "WHERE album.id = ? " +
+            "AND dateOfRating NOT IN (SELECT MAX(dateOfRating) FROM rating WHERE albumId = ? AND userid" +
             " = user.id) " +
             "ORDER BY dateOfRating DESC;"
 
         console.log(sql);
 
         return await conn.then(function (conn) {
-            return conn.query(sql)
+            return conn.query(sql, [albumId, albumId])
         });
 
     } catch (err) {
@@ -1202,10 +1409,10 @@ async function getAlbumRemembereds(albumId) {
         let sql = "SELECT userName, userId " +
             "FROM remember " +
             "JOIN user ON user.id = userId " +
-            "WHERE albumId = " + albumId + ";"
+            "WHERE albumId = ?;"
 
         return await conn.then(function (conn) {
-            return conn.query(sql)
+            return conn.query(sql, [albumId])
         });
 
     } catch (err) {
@@ -1225,10 +1432,10 @@ async function getAlbumRecommends(albumId) {
             "FROM recommend " +
             "JOIN user recommender ON recommender.id = recommenderId " +
             "JOIN user recommendee ON recommendee.id = recommendeeId " +
-            "WHERE albumId = " + albumId + ";"
+            "WHERE albumId = ?;"
 
         return await conn.then(function (conn) {
-            return conn.query(sql)
+            return conn.query(sql, [albumId])
         });
 
     } catch (err) {
@@ -1265,15 +1472,10 @@ async function insertAlbum(json) {
         // Album
 
         let sql = "INSERT INTO album (albumName, releaseDate, genres, coverLink, userAdded, controversy, addedDate) " +
-            "VALUES ('" + json.albumName + "', '" + json.releaseDate + "', '" + json.genres + "', '" + json.coverLink
-            + "', '" + json.userId + "', NULL, NOW());";
-
-        console.log(sql);
+            "VALUES (?, ?, ?, ?, ?, NULL, NOW());";
 
         var albumId = (await conn.then(async function (conn) {
-            return await conn.query(sql, { title: 'test' }, function (err, result, fields) {
-                return result;
-            });
+            return await conn.query(sql, [json.albumName, json.releaseDate, json.genres, json.coverLink, json.userId]);
         })).insertId;
 
 
@@ -1281,12 +1483,10 @@ async function insertAlbum(json) {
 
         if (json.rating) {
             let sql = "INSERT INTO rating (userId, albumId, score, dateOfRating) " +
-                "VALUES (" + json.userId + ", " + albumId + ", " + json.rating + ", NOW());";
-
-            console.log(sql);
+                "VALUES (?, ?, ?, NOW());";
 
             await conn.then(function (conn) {
-                return conn.query(sql);
+                return conn.query(sql, [json.userId, albumId, json.rating]);
             });
         }
 
@@ -1294,12 +1494,10 @@ async function insertAlbum(json) {
 
         if (json.remember) {
             let sql = "INSERT INTO remember (userId, albumId) " +
-                "VALUES (" + json.userId + ", " + albumId + ");";
-
-            console.log(sql);
+                "VALUES (?, ?);";
 
             await conn.then(function (conn) {
-                return conn.query(sql);
+                return conn.query(sql, [json.userId, albumId]);
             });
         }
 
@@ -1307,37 +1505,27 @@ async function insertAlbum(json) {
         // Artists
 
         for (let i = 0; i < Object.keys(json.artists).length; i++) {
-            let sql = "SELECT artistName, id FROM artist WHERE artistName = '" + json.artists[i] + "';";
-
-            console.log(sql);
+            let sql = "SELECT artistName, id FROM artist WHERE artistName = ?;";
 
             let select = await conn.then(function (conn) {
-                return conn.query(sql)
+                return conn.query(sql, [json.artists[i]])
             });
 
-            // onsole.log(select);
-
             if (select.length == 0) {
-                let sql = "INSERT INTO artist (artistName) VALUES ('" + json.artists[i] + "');";
-
-                console.log(sql);
+                let sql = "INSERT INTO artist (artistName) VALUES (?);";
 
                 var artistId = (await conn.then(async function (conn) {
-                    return await conn.query(sql, { title: 'test' }, function (err, result, fields) {
-                        return result;
-                    });
+                    return await conn.query(sql, [json.artists[i]]);
                 })).insertId;
 
             } else {
                 var artistId = select[0].id;
             }
 
-            sql = "INSERT INTO albumToArtist (artistId, albumId) VALUES (" + artistId + "," + albumId + ");";
-
-            console.log(sql);
+            sql = "INSERT INTO albumToArtist (artistId, albumId) VALUES (?, ?);";
 
             await conn.then(function (conn) {
-                return conn.query(sql)
+                return conn.query(sql, [artistId, albumId])
             });
 
         }
@@ -1366,15 +1554,9 @@ async function rateAlbum(json) {
 
             if (json.rating) {
 
-                sql = "DELETE FROM recommend WHERE albumId = " + json.albumId + " AND recommendeeId = " + json.userId + ";";
+                await conn.query("DELETE FROM recommend WHERE albumId = ? AND recommendeeId = ?;", [json.albumId, json.userId]);
 
-                conn.query(sql);
-
-
-                sql = "INSERT INTO rating (userId, albumId, score, dateOfRating) " +
-                    "VALUES (" + json.userId + ", " + json.albumId + ", " + json.rating + ", NOW());";
-
-                return conn.query(sql);
+                return conn.query("INSERT INTO rating (userId, albumId, score, dateOfRating) VALUES (?, ?, ?, NOW());", [json.userId, json.albumId, json.rating]);
 
             }
         });
@@ -1401,10 +1583,9 @@ async function rememberAlbum(json) {
 
         await conn.then(async function (conn) {
 
-            let sql = "INSERT INTO remember (userId, albumId) " +
-                "VALUES (" + json.userId + ", " + json.albumId + ");";
+            let sql = "INSERT INTO remember (userId, albumId) VALUES (?, ?);";
 
-            return conn.query(sql);
+            return conn.query(sql, [json.userId, json.albumId]);
 
         });
 
@@ -1422,37 +1603,103 @@ async function rememberAlbum(json) {
 
 
 
+function normalizeSearch(text) {
+    return (text || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/['’]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+}
+
+function editDistance(a, b) {
+    const d = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = 0; i <= a.length; i++) d[i][0] = i;
+    for (let j = 0; j <= b.length; j++) d[0][j] = j;
+
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+                d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+            }
+        }
+    }
+    return d[a.length][b.length];
+}
+
+function fuzzySearchAlbums(albums, query) {
+    const qTokens = normalizeSearch(query).split(" ").filter(Boolean);
+    if (qTokens.length === 0) return [];
+    const qFull = qTokens.join(" ");
+
+    return albums
+        .map(album => {
+            const artists = Array.isArray(album.artists) ? album.artists : [album.artists];
+            const albumNorm = normalizeSearch(album.albumName);
+            const artistsNorm = normalizeSearch(artists.join(" "));
+            const tokens = (albumNorm + " " + artistsNorm).split(" ").filter(Boolean);
+            let total = 0;
+
+            for (const qt of qTokens) {
+                let best = 0;
+                for (const t of tokens) {
+                    if (t === qt) {
+                        best = 1;
+                    } else if (qt.length >= 3 && t.startsWith(qt)) {
+                        best = Math.max(best, 0.9);
+                    } else if (qt.length >= 4 && t.includes(qt)) {
+                        best = Math.max(best, 0.75);
+                    } else if (qt.length >= 5) {
+                        const maxDist = qt.length >= 9 ? 2 : 1;
+                        const dist = editDistance(qt, t);
+                        if (dist <= maxDist) {
+                            best = Math.max(best, 1 - dist / Math.max(qt.length, t.length));
+                        }
+                    }
+                    if (best === 1) break;
+                }
+                if (best === 0) return null;
+                total += best;
+            }
+
+            let score = total / qTokens.length;
+            if (albumNorm === qFull || artistsNorm === qFull) score += 0.3;
+            else if (albumNorm.includes(qFull) || artistsNorm.includes(qFull)) score += 0.2;
+            return { album, score };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score)
+        .map(item => item.album);
+}
+
 async function searchAlbums(query, page, numOfAlbums) {
 
     try {
 
+        page = Math.max(0, parseInt(page, 10) || 0);
+        numOfAlbums = Math.min(Math.max(parseInt(numOfAlbums, 10) || 10, 1), 50);
+
         let allItems = await conn.then(async function (conn) {
 
             let sql =
-                "SELECT albumName, coverLink, albumId, albumToArtist.id, " +
-                "JSON_ARRAYAGG(artistName ORDER BY albumToArtist.id) AS artists FROM album " +
+                "SELECT album.id AS albumId, albumName, coverLink, " +
+                "JSON_ARRAYAGG(CAST(artistName AS BINARY) ORDER BY albumToArtist.id) AS artists " +
+                "FROM album " +
                 "JOIN albumToArtist ON albumId = album.id " +
                 "JOIN artist ON artistId = artist.id " +
-                "WHERE " +
-                "(MATCH(albumName) AGAINST('" + query + "' IN NATURAL LANGUAGE MODE) > 1.5) " +
-                "OR (MATCH(artistName) AGAINST('" + query + "' IN NATURAL LANGUAGE MODE) > 1.5) " +
-                //"OR levenshtein(albumName, '" + query + "') <= 1 " +
-                //"OR levenshtein(artistName, '" + query + "') <= 1 " +
-                //"SOUNDEX(albumName) = SOUNDEX('" + query + "') " +
-                //"OR SOUNDEX(artistName) = SOUNDEX('" + query + "') " +
-                //"albumName LIKE '%" + query + "%' " +
-                "OR albumName LIKE '%" + query + "%' " +
-                "OR artistName LIKE '%" + query + "%' " +
-                "GROUP BY albumId " +
-                // "LIMIT " + 5 * page + ", 5" +
-                ";"
+                "GROUP BY album.id;";
 
             console.log(sql);
 
             return conn.query(sql);
         });
 
-        let selection = allItems.slice(numOfAlbums * page, numOfAlbums * (Number(page) + 1));
+        let rankedItems = fuzzySearchAlbums(allItems, query);
+
+        let selection = rankedItems.slice(numOfAlbums * page, numOfAlbums * (Number(page) + 1));
 
         console.log(selection);
 
@@ -1466,14 +1713,14 @@ async function searchAlbums(query, page, numOfAlbums) {
             let offset = 0;
             let limit = numOfAlbums - selection.length;
 
-            if (page * numOfAlbums > allItems.length) {
-                offset = page * numOfAlbums - allItems.length;
+            if (page * numOfAlbums > rankedItems.length) {
+                offset = page * numOfAlbums - rankedItems.length;
             }
 
             for (let i = 0; i < 5; i++) {
                 try {
-                    await fetch("https://api.spotify.com/v1/search?q=" + query +
-                        "&type=album&offset=" + offset + "&limit=" + limit,
+                    await fetch("https://api.spotify.com/v1/search?q=" + encodeURIComponent(query) +
+                        "&type=album&offset=" + Number(offset) + "&limit=" + Number(limit),
                         {
                             method: 'GET', headers: {
                                 "Content-Type": "application/json",
@@ -1509,7 +1756,7 @@ async function searchAlbums(query, page, numOfAlbums) {
                             clientSecret: clientSecret, // Your spotify application client secret.
                         },
                         onRefresh() {
-                            console.log(`Token has been refreshed. New token: ${client.token}!`);
+                            console.log("Token has been refreshed.");
                         },
                         retryOnRateLimit: true,
                         cacheSettings: true
@@ -1557,7 +1804,7 @@ async function getUserData(userId) {
             ON currentRatings.userId = user.id
             LEFT OUTER JOIN firstRatings
             ON firstRatings.userId = user.id
-            WHERE user.id = ${userId}
+            WHERE user.id = ?
             GROUP BY user.id
             ;
         `
@@ -1565,7 +1812,7 @@ async function getUserData(userId) {
         console.log(sql);
 
         return await conn.then(async function (conn) {
-            return await conn.query(sql)
+            return await conn.query(sql, [userId])
         });
 
     } catch (err) {
@@ -1580,6 +1827,10 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
 
     try {
 
+        page = safePage(page);
+        orderBy = safeOrderBy(orderBy, ["averageRating", "fairAverageRating", "releaseDate", "albumName", "artists", "controversy", "userRating", "dateOfRating"]);
+        orderDir = safeOrderDir(orderDir);
+
         let sql =
             "(SELECT sq.albumId, sq.albumName, rating.score AS userRating, " +
             "sq.artists, sq.artistIds, sq.coverLink, sq.releaseDate, sq.genres, rating.dateOfRating, sq.controversy, " +
@@ -1587,7 +1838,7 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
 
             "FROM (" + (
                 "SELECT album.id AS albumId, albumName, coverLink, releaseDate, genres, " +
-                "JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists, " +
+                "JSON_ARRAYAGG(DISTINCT CAST(artist.artistName AS BINARY) ORDER BY albumToArtist.id) AS artists, " +
                 "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, currentRatings.id AS id, " +
 
 
@@ -1622,8 +1873,8 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
             ) + ") sq " +
             "JOIN rating ON rating.albumId = sq.albumId " +
 
-            "WHERE rating.userId = " + userId + " " +
-            "AND rating.dateOfRating = (SELECT MAX(dateOfRating) FROM rating WHERE albumId = sq.albumId AND userId = " + userId + ") " +
+            "WHERE rating.userId = ? " +
+            "AND rating.dateOfRating = (SELECT MAX(dateOfRating) FROM rating WHERE albumId = sq.albumId AND userId = ?) " +
             "HAVING " + orderBy + " IS NOT NULL " +
             "ORDER BY sq.releaseDate ASC) " +
             "ORDER BY " + orderBy + " " + orderDir + " LIMIT " + ((page - 1) * results) + ", " + results +
@@ -1632,7 +1883,7 @@ async function getUserRatings(userId, page, results, orderBy, orderDir) {
         console.log(sql);
 
         return await conn.then(async function (conn) {
-            return await conn.query(sql)
+            return await conn.query(sql, [userId, userId])
         });
 
     } catch (err) {
@@ -1658,21 +1909,21 @@ async function recommendAlbum(json) {
 
         await conn.then(async function (conn) {
 
-            let sql = "SELECT * FROM recommend WHERE recommenderId = " + json.recommenderId + " AND recommendeeId = " + json.recommendeeId + " AND albumId = " + json.albumId + ";";
+            let sql = "SELECT * FROM recommend WHERE recommenderId = ? AND recommendeeId = ? AND albumId = ?;";
 
-            if ((await conn.query(sql)).length > 0) {
+            if ((await conn.query(sql, [json.recommenderId, json.recommendeeId, json.albumId])).length > 0) {
 
-                let sql = "DELETE FROM recommend WHERE recommenderId = " + json.recommenderId + " AND recommendeeId = " + json.recommendeeId + " AND albumId = " + json.albumId + ";";
+                let sql = "DELETE FROM recommend WHERE recommenderId = ? AND recommendeeId = ? AND albumId = ?;";
 
-                return conn.query(sql);
+                return conn.query(sql, [json.recommenderId, json.recommendeeId, json.albumId]);
 
             }
             else {
 
                 let sql = "INSERT INTO recommend (recommenderId, recommendeeId, albumId) " +
-                    "VALUES (" + json.recommenderId + ", " + json.recommendeeId + ", " + json.albumId + ");";
+                    "VALUES (?, ?, ?);";
 
-                return conn.query(sql);
+                return conn.query(sql, [json.recommenderId, json.recommendeeId, json.albumId]);
             }
 
         });
@@ -1696,8 +1947,10 @@ async function getLatestRatingsAndComments(page, results) {
 
     try {
 
+        page = safePage(page);
+
         let sql = `
-            WITH subquery AS (SELECT JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
+            WITH subquery AS (SELECT JSON_ARRAYAGG(DISTINCT CAST(artist.artistName AS BINARY) ORDER BY albumToArtist.id) AS artists,
             JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
             album.id AS albumId, albumName, genres, releaseDate, coverLink
             FROM album JOIN albumToArtist ON album.id = albumId
@@ -1747,10 +2000,9 @@ async function removeRemember(albumId, userId) {
 
         await conn.then(async function (conn) {
 
-            let sql = "DELETE FROM remember WHERE userId = '" + userId + "' " +
-                "AND albumId = '" + albumId + "';";
+            let sql = "DELETE FROM remember WHERE userId = ? AND albumId = ?;";
 
-            return conn.query(sql);
+            return conn.query(sql, [userId, albumId]);
 
         });
 
@@ -1786,10 +2038,9 @@ async function removeRecommend(albumId, userId) {
 
         await conn.then(async function (conn) {
 
-            let sql = "DELETE FROM recommend WHERE recommendeeId = '" + userId + "' " +
-                "AND albumId = '" + albumId + "';";
+            let sql = "DELETE FROM recommend WHERE recommendeeId = ? AND albumId = ?;";
 
-            return conn.query(sql);
+            return conn.query(sql, [userId, albumId]);
 
         });
 
@@ -1815,7 +2066,7 @@ async function removeRecommend(albumId, userId) {
 function getUsers() {
 
     return conn.then(function (conn) {
-        return conn.query("SELECT * FROM user;");
+        return conn.query("SELECT id, userName FROM user;");
     });
 }
 
@@ -1823,6 +2074,10 @@ function getUsers() {
 
 
 function getArtists(page, results, orderBy, orderDir) {
+
+    page = safePage(page);
+    orderBy = safeOrderBy(orderBy, ["averageRating", "calcScore", "artistName"], "artistName");
+    orderDir = safeOrderDir(orderDir);
 
     let sql = `
         SELECT artistName, 
@@ -1866,7 +2121,7 @@ function getArtistData(id) {
             JOIN user ON user.id = userId 
             GROUP BY userId, albumId
         ) rating ON rating.albumId = album.id 
-        WHERE artist.id = ${id} 
+        WHERE artist.id = ?
         GROUP BY artist.id;
     `;
 
@@ -1874,7 +2129,7 @@ function getArtistData(id) {
 
 
     return conn.then(function (conn) {
-        return conn.query(sql);
+        return conn.query(sql, [id]);
     });
 }
 
@@ -1885,6 +2140,9 @@ function getArtistData(id) {
 
 function getArtistAlbums(artistId, page, results, orderBy, orderDir) {
 
+    page = safePage(page);
+    orderBy = safeOrderBy(orderBy, ["averageRating", "fairAverageRating", "releaseDate", "albumName", "artists", "controversy"]);
+    orderDir = safeOrderDir(orderDir);
 
     let sql = `
         WITH currentRatings AS
@@ -1900,7 +2158,7 @@ function getArtistAlbums(artistId, page, results, orderBy, orderDir) {
 
         FROM (
             SELECT album.id AS albumId, albumName, coverLink, releaseDate, genres, 
-            JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists,
+            JSON_ARRAYAGG(DISTINCT CAST(artist.artistName AS BINARY) ORDER BY albumToArtist.id) AS artists,
             JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds,
 
 
@@ -1930,7 +2188,7 @@ function getArtistAlbums(artistId, page, results, orderBy, orderDir) {
             GROUP BY albumId
         ) sq
 
-        WHERE sq.artistIds REGEXP '[[:<:]]${artistId}[[:>:]]'
+        WHERE sq.artistIds REGEXP CONCAT('[[:<:]]', ?, '[[:>:]]')
         HAVING ${orderBy} IS NOT NULL
         ORDER BY sq.releaseDate ASC)
         ORDER BY ${orderBy} ${orderDir} LIMIT ${((page - 1) * results)}, ${results}
@@ -1940,7 +2198,7 @@ function getArtistAlbums(artistId, page, results, orderBy, orderDir) {
 
 
     return conn.then(function (conn) {
-        return conn.query(sql);
+        return conn.query(sql, [artistId]);
     });
 }
 
@@ -1951,6 +2209,10 @@ async function getUserRemembers(userId, page, results, orderBy, orderDir) {
 
     try {
 
+        page = safePage(page);
+        orderBy = safeOrderBy(orderBy, ["averageRating", "fairAverageRating", "releaseDate", "albumName", "artists", "controversy"]);
+        orderDir = safeOrderDir(orderDir);
+
         let sql =
             "(SELECT sq.albumId, sq.albumName, " +
             "sq.artists, sq.artistIds, sq.coverLink, sq.releaseDate, sq.genres, sq.controversy, " +
@@ -1958,7 +2220,7 @@ async function getUserRemembers(userId, page, results, orderBy, orderDir) {
 
             "FROM (" + (
                 "SELECT album.id AS albumId, albumName, coverLink, releaseDate, genres, " +
-                "JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists, " +
+                "JSON_ARRAYAGG(DISTINCT CAST(artist.artistName AS BINARY) ORDER BY albumToArtist.id) AS artists, " +
                 "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
 
 
@@ -1993,7 +2255,7 @@ async function getUserRemembers(userId, page, results, orderBy, orderDir) {
             ) + ") sq " +
             "JOIN remember ON remember.albumId = sq.albumId " +
 
-            "WHERE remember.userId = " + userId + " " +
+            "WHERE remember.userId = ? " +
             "GROUP BY sq.albumId " +
             "HAVING " + orderBy + " IS NOT NULL " +
             "ORDER BY sq.releaseDate ASC) " +
@@ -2003,7 +2265,7 @@ async function getUserRemembers(userId, page, results, orderBy, orderDir) {
         console.log(sql);
 
         return await conn.then(async function (conn) {
-            return await conn.query(sql)
+            return await conn.query(sql, [userId])
         });
 
     } catch (err) {
@@ -2027,6 +2289,10 @@ async function getUserRecommends(userId, page, results, orderBy, orderDir) {
 
     try {
 
+        page = safePage(page);
+        orderBy = safeOrderBy(orderBy, ["averageRating", "fairAverageRating", "releaseDate", "albumName", "artists", "controversy"]);
+        orderDir = safeOrderDir(orderDir);
+
         let sql =
             "(SELECT sq.albumId, sq.albumName, " +
             "sq.artists, sq.artistIds, sq.coverLink, sq.releaseDate, sq.genres, sq.controversy, " +
@@ -2034,7 +2300,7 @@ async function getUserRecommends(userId, page, results, orderBy, orderDir) {
 
             "FROM (" + (
                 "SELECT album.id AS albumId, albumName, coverLink, releaseDate, genres, " +
-                "JSON_ARRAYAGG(DISTINCT artist.artistName ORDER BY albumToArtist.id) AS artists, " +
+                "JSON_ARRAYAGG(DISTINCT CAST(artist.artistName AS BINARY) ORDER BY albumToArtist.id) AS artists, " +
                 "JSON_ARRAYAGG(DISTINCT artist.id ORDER BY albumToArtist.id) AS artistIds, " +
 
 
@@ -2069,7 +2335,7 @@ async function getUserRecommends(userId, page, results, orderBy, orderDir) {
             ) + ") sq " +
             "JOIN recommend ON recommend.albumId = sq.albumId " +
 
-            "WHERE recommend.recommendeeId = " + userId + " " +
+            "WHERE recommend.recommendeeId = ? " +
             "GROUP BY sq.albumId " +
             "HAVING " + orderBy + " IS NOT NULL " +
             "ORDER BY sq.releaseDate ASC) " +
@@ -2079,7 +2345,7 @@ async function getUserRecommends(userId, page, results, orderBy, orderDir) {
         console.log(sql);
 
         return await conn.then(async function (conn) {
-            return await conn.query(sql)
+            return await conn.query(sql, [userId])
         });
 
     } catch (err) {
@@ -2105,10 +2371,10 @@ async function commentAlbum(json) {
 
             if (json.text) {
 
-                sql = "INSERT INTO comment (userId, albumId, text, date) " +
-                    "VALUES (" + json.userId + ", " + json.albumId + ", ?, NOW());";
+                let sql = "INSERT INTO comment (userId, albumId, text, date) " +
+                    "VALUES (?, ?, ?, NOW());";
 
-                return conn.query(sql, [json.text]);
+                return conn.query(sql, [json.userId, json.albumId, json.text]);
 
             }
         });
