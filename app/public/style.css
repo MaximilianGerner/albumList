@@ -406,12 +406,61 @@ li {
 }
 
 .albumData {
-    padding-left: 11px;
+    padding-left: 16px;
 
-    display: flex;
-    flex-direction: column;
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "name name ratings"
+        "artist artist ratings"
+        "date genre ratings";
+    align-items: center;
+    row-gap: 6px;
+    column-gap: 26px;
 
     max-width: calc(100% - 120px);
+}
+
+.albumData .albumName {
+    grid-area: name;
+    font-size: 1.5em;
+    line-height: 1.15;
+}
+
+.albumData .albumArtist {
+    grid-area: artist;
+    font-size: 1.3em;
+    line-height: 1.15;
+}
+
+.albumData .ratings {
+    grid-area: ratings;
+    justify-self: end;
+    margin-top: 0;
+}
+
+.albumData .albumDate {
+    grid-area: date;
+    margin-top: 0;
+    font-size: 1em;
+}
+
+.albumData .albumGenre {
+    grid-area: genre;
+    font-size: 1em;
+}
+
+@media (max-width: 600px) {
+    .albumData {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "name ratings"
+            "artist ratings"
+            "date ratings"
+            "genre ratings";
+        column-gap: 10px;
+    }
 }
 
 /* SEARCH BAR */
