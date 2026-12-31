@@ -4,10 +4,18 @@
 
 rememberCheck = false;
 
-window.addEventListener('load', function () {
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('content').style.display = 'block';
-});
+function hideLoading() {
+    const loading = document.getElementById('loading');
+    const content = document.getElementById('content');
+    if (loading) loading.style.display = 'none';
+    if (content) content.style.display = 'block';
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hideLoading);
+} else {
+    hideLoading();
+}
 
 var link = document.createElement('link');
 link.rel = 'stylesheet';
