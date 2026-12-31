@@ -44,6 +44,14 @@ const SESSION_COOKIE = "session";
 const SESSION_DAYS = 30;
 const SESSION_MAX_AGE = SESSION_DAYS * 24 * 60 * 60 * 1000;
 
+const SCRYPT_N = 32768;
+const SCRYPT_R = 8;
+const SCRYPT_P = 1;
+const SCRYPT_KEYLEN = 64;
+const SCRYPT_MAXMEM = 64 * 1024 * 1024;
+
+ensurePasswordHashes().catch(console.log);
+
 
 const options = {
     key: fs.readFileSync(path + '/.ssl/myserver.key'), // Change this to your key file if separate
@@ -743,14 +751,89 @@ app.post("/api/logout", async (req, res) => {
 async function checkPassword(userId, password) {
 
     let select = await conn.then(function (conn) {
-        return conn.query("SELECT * FROM user WHERE id = ? AND password = ?;", [String(userId ?? ""), String(password ?? "")]);
+        return conn.query("SELECT password FROM user WHERE id = ?;", [String(userId ?? "")]);
     });
 
-    if (select.length > 0) {
-        return true;
-    }
-    else {
+    if (select.length === 0) {
         return false;
+    }
+
+    return verifyPassword(password, select[0].password);
+}
+
+
+function scryptAsync(password, salt, keylen, options) {
+    return new Promise(function (resolve, reject) {
+        crypto.scrypt(password, salt, keylen, options, function (err, derivedKey) {
+            if (err) reject(err);
+            else resolve(derivedKey);
+        });
+    });
+}
+
+
+async function hashPassword(password) {
+    const salt = crypto.randomBytes(16);
+    const hash = await scryptAsync(String(password ?? ""), salt, SCRYPT_KEYLEN, {
+        N: SCRYPT_N,
+        r: SCRYPT_R,
+        p: SCRYPT_P,
+        maxmem: SCRYPT_MAXMEM
+    });
+
+    return "scrypt$" + SCRYPT_N + "$" + SCRYPT_R + "$" + SCRYPT_P + "$" + salt.toString("hex") + "$" + hash.toString("hex");
+}
+
+
+async function verifyPassword(password, stored) {
+    if (typeof stored !== "string") return false;
+
+    const parts = stored.split("$");
+    if (parts.length !== 6 || parts[0] !== "scrypt") return false;
+
+    const N = Number(parts[1]);
+    const r = Number(parts[2]);
+    const p = Number(parts[3]);
+    const saltHex = parts[4];
+    const hashHex = parts[5];
+
+    if (!Number.isInteger(N) || N < 2 || (N & (N - 1)) !== 0 || N > 1048576) return false;
+    if (!Number.isInteger(r) || r < 1 || r > 32) return false;
+    if (!Number.isInteger(p) || p < 1 || p > 16) return false;
+    if (!/^[0-9a-f]+$/.test(saltHex) || !/^[0-9a-f]+$/.test(hashHex)) return false;
+    if (saltHex.length < 16 || hashHex.length < 32 || hashHex.length > 256) return false;
+
+    const expected = Buffer.from(hashHex, "hex");
+
+    try {
+        const actual = await scryptAsync(String(password ?? ""), Buffer.from(saltHex, "hex"), expected.length, {
+            N: N,
+            r: r,
+            p: p,
+            maxmem: SCRYPT_MAXMEM
+        });
+
+        return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+    } catch (err) {
+        return false;
+    }
+}
+
+
+async function ensurePasswordHashes() {
+    const rows = await conn.then(function (conn) {
+        return conn.query("SELECT id, password FROM user WHERE password IS NOT NULL AND password <> '' AND password NOT LIKE 'scrypt$%';");
+    });
+
+    for (let row of rows) {
+        const hash = await hashPassword(row.password);
+        await conn.then(function (conn) {
+            return conn.query("UPDATE user SET password = ? WHERE id = ? AND password = ?;", [hash, row.id, row.password]);
+        });
+    }
+
+    if (rows.length > 0) {
+        console.log("Hashed " + rows.length + " legacy password(s).");
     }
 }
 

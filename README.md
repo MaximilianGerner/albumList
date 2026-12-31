@@ -93,6 +93,7 @@ If exposing the app directly instead, put a TLS-terminating reverse proxy in fro
 - All user-controlled SQL values are parameterized; `orderBy`/`orderDir` are whitelisted and pagination values are sanitized.
 - The Spotify token stays on the server. `/api/spotify/album/:id` and `/api/spotify/artist/:id` require a session; `/api/getAccessToken` is removed and blocked by nginx.
 - `proxy/nginx.conf` adds rate limits, connection limits, HSTS, CSP and other security headers.
+- Passwords are stored as salted scrypt hashes in MariaDB; legacy plaintext rows are hashed on startup.
 - Password login only; there is no 2FA.
 
 ## Routes
