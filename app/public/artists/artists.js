@@ -34,42 +34,47 @@ function applyFilter() {
 }
 
 
-var artistListItemTemplate =
-    `
+function escapeHtml(value) {
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
+
+function renderArtistItem(artist) {
+    const rating = artist.averageRating ? artist.averageRating.toFixed(2) : "NA";
+
+    return `
 <li>
-    <div onclick="window.location.href='/artist/<%= artist.artistId %>';" class="listItemAlbum">
+    <div onclick="window.location.href='/artist/${escapeHtml(artist.artistId)}';" class="listItemAlbum">
 
         <div class="albumCover">
             <div class="loader albumCover"></div>
-            <img class="albumCover" src=<%= artist.coverLink %> onload="imageLoaded(this)" width=100px height=100px>
+            <img class="albumCover" src="${escapeHtml(artist.coverLink)}" onload="imageLoaded(this)" width="100" height="100">
         </div>
 
         <ul class="albumData">
             <div class="albumArtist">
-                <%= artist.artistName %>
+                ${escapeHtml(artist.artistName)}
             </div>
 
             <div class="ratings">
-
                 <div class="albumFairRating score">
-                    <% if (artist.averageRating)  { %>
-                        <%= artist.averageRating.toFixed(2) %>
-                    <% } else { %>
-                        NA
-                    <% } %>
+                    ${rating}
                 </div>
-
             </div>
 
             <div class="albumGenre">
-                <%= artist.genres %>
+                ${escapeHtml(artist.genres)}
             </div>
         </ul>
     </div>
 </li>
-        
-        `;
+`;
+}
 
 
 function imageLoaded(img) {
@@ -79,7 +84,7 @@ function imageLoaded(img) {
 
 
 artists.forEach((artist) => {
-    document.getElementById("album-ul").innerHTML += ejs.render(artistListItemTemplate, { artist: artist });
+    document.getElementById("album-ul").innerHTML += renderArtistItem(artist);
 });
 
 
@@ -126,7 +131,7 @@ async function loadMoreContent() {
 
             json.forEach(artist => {
 
-                document.getElementById("album-ul").innerHTML += ejs.render(artistListItemTemplate, { artist: artist });
+                document.getElementById("album-ul").innerHTML += renderArtistItem(artist);
 
             })
         });

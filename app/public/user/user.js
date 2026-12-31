@@ -23,7 +23,7 @@ async function loadMoreContent() {
                 console.log(json);
 
                 json.forEach(album => {
-                    document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+                    document.getElementById("album-ul").innerHTML += renderAlbumItem(album);
 
                 })
             });
@@ -36,7 +36,7 @@ async function loadMoreContent() {
                 console.log(json);
 
                 json.forEach(album => {
-                    document.getElementById("remember-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+                    document.getElementById("remember-ul").innerHTML += renderAlbumItem(album);
                 })
             });
     }
@@ -48,7 +48,7 @@ async function loadMoreContent() {
                 console.log(json);
 
                 json.forEach(album => {
-                    document.getElementById("recommend-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+                    document.getElementById("recommend-ul").innerHTML += renderAlbumItem(album);
                 })
             });
     }

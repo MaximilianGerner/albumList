@@ -65,62 +65,75 @@ function applyFilter() {
 }
 //<img src="www.gogole.comasdf" onload="imageLoaded(this)" width=100px height=100px>
 
-var albumListItemTemplate =
-    `
+function escapeHtml(value) {
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
+
+function renderAlbumItem(album) {
+    const artists = Array.isArray(album.artists) ? album.artists : [];
+    const artistIds = Array.isArray(album.artistIds) ? album.artistIds : [];
+
+    let artistLinks = "";
+    artists.forEach(function (artist, i) {
+        artistLinks += '<a href="/artist/' + escapeHtml(artistIds[i]) + '">' + escapeHtml(artist) + '</a>';
+        if (i < artists.length - 1) artistLinks += ", ";
+    });
+
+    let rating = "NA";
+    if (album.fairAverageRating) {
+        rating = '<div class="albumFairRating score">' + album.fairAverageRating.toFixed(2) + '</div>';
+    } else if (album.averageRating) {
+        rating = '<div class="albumRating score">' + album.averageRating.toFixed(2) + '</div>';
+    } else {
+        rating = '<div class="albumRating score">NA</div>';
+    }
+
+    let userRating = "";
+    if (album.userRating) {
+        userRating = '<div class="userRating score">' + album.userRating.toFixed(1) + '</div>';
+    }
+
+    return `
 <li>
-    <div onclick="window.location.href='/album/<%= album.albumId %>';" class="listItemAlbum">
+    <div onclick="window.location.href='/album/${escapeHtml(album.albumId)}';" class="listItemAlbum">
 
         <div class="albumCover">
             <div class="loader"></div>
-            <img class="albumCover" src=<%= album.coverLink %> onload="imageLoaded(this)">
+            <img class="albumCover" src="${escapeHtml(album.coverLink)}" onload="imageLoaded(this)">
         </div>
 
         <ul class="albumData">
             <div class="albumName serif">
-                <%= album.albumName %>
+                ${escapeHtml(album.albumName)}
             </div>
 
             <div class="albumArtist serif">
-                <% for (var i = 0; i < album.artists.length; i++) { %>
-                    <a href="/artist/<%= album.artistIds[i] %>"><%= album.artists[i] %></a><!--
-                    --><% if (i < album.artists.length - 1) { %>, <% } %>
-                <% } %>
+                ${artistLinks}
             </div>
 
             <div class="ratings">
-
-                
-                    <% if (album.fairAverageRating)  { %>
-                        <div class="albumFairRating score"><%= album.fairAverageRating.toFixed(2) %>
-                    <% } else if (album.averageRating) { %>
-                        <div class="albumRating score"><%= album.averageRating.toFixed(2) %>
-                    <% } else { %>
-                        <div class="albumRating score">NA
-                    <% } %>
-                </div>
-                
-                
-                <% if (album.userRating) { %>
-                    <div class="userRating score">
-                        <%= album.userRating.toFixed(1) %>
-                    </div>
-                <% } %>
-
+                ${rating}
+                ${userRating}
             </div>
 
             <div class="albumDate serif">
-                <%= (new Date(album.releaseDate)).toLocaleDateString("de-DE") %>
+                ${new Date(album.releaseDate).toLocaleDateString("de-DE")}
             </div>
 
             <div class="albumGenre serif">
-                <%= album.genres %>
+                ${escapeHtml(album.genres)}
             </div>
         </ul>
     </div>
 </li>
-        
-        `;
+`;
+}
 
 
 function imageLoaded(img) {
@@ -130,7 +143,7 @@ function imageLoaded(img) {
 
 
 albums.forEach((album) => {
-    document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+    document.getElementById("album-ul").innerHTML += renderAlbumItem(album);
 });
 
 

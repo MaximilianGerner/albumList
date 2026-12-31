@@ -12,7 +12,7 @@ async function loadMoreContent() {
 
             json.forEach(album => {
 
-                document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, {album: album});
+                document.getElementById("album-ul").innerHTML += renderAlbumItem(album);
 
             })
         });

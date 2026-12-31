@@ -1,51 +1,65 @@
-var albumListItemTemplate =
-    `
-                <li>
-            <div onclick="window.location.href='/album/<%= album.albumId %>';" class="listItemAlbum">
+function escapeHtml(value) {
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
-                <div class="albumCover">
-                    <div class="loader"></div>
-                    <img class="albumCover" src=<%= album.coverLink %>>
-                </div>
 
-                <ul class="albumData">
-                    <div class="albumName">
-                        <%= album.albumName %>
-                    </div>
+function renderLogAlbumItem(album) {
+    const artists = Array.isArray(album.artists) ? album.artists : [];
+    const artistIds = Array.isArray(album.artistIds) ? album.artistIds : [];
 
-                    <div class="albumArtist">
-                        <% for (var i = 0; i < album.artists.length; i++) { %>
-                            <a href="/artist/<%= album.artistIds[i] %>"><%= album.artists[i] %></a><!--
-                    --><% if (i < album.artists.length - 1) { %>, <% } %>
-                        <% } %>
-                    </div>
+    let artistLinks = "";
+    artists.forEach(function (artist, i) {
+        artistLinks += '<a href="/artist/' + escapeHtml(artistIds[i]) + '">' + escapeHtml(artist) + '</a>';
+        if (i < artists.length - 1) artistLinks += ", ";
+    });
 
-                    <div class="ratings">
+    const ratingClass = album.score != null ? "score" : "comment";
+    const ratingText = album.score != null ? album.score.toFixed(1) : escapeHtml(album.text);
 
-                            <div class="ratedBy">
-                                <%= album.userName %>
-                            </div>
-                            <div class="userRating <%= album.score != null ? 'score' : 'comment' %>">
-                            <% if (album.score != null) { %>
-                                <%= album.score.toFixed(1) %>
-                                <% } else { %>
-                                <%= album.text %>
-                                <% } %>
-                            </div>
+    return `
+<li>
+    <div onclick="window.location.href='/album/${escapeHtml(album.albumId)}';" class="listItemAlbum">
 
-                    </div>
+        <div class="albumCover">
+            <div class="loader"></div>
+            <img class="albumCover" src="${escapeHtml(album.coverLink)}">
+        </div>
 
-                    <div class="albumDate">
-                        <%= (new Date(album.releaseDate)).toLocaleDateString("de-DE") %>
-                    </div>
-
-                    <div class="albumGenre">
-                        <%= album.genres %>
-                    </div>
-                </ul>
+        <ul class="albumData">
+            <div class="albumName">
+                ${escapeHtml(album.albumName)}
             </div>
-        </li>
-        `;
+
+            <div class="albumArtist">
+                ${artistLinks}
+            </div>
+
+            <div class="ratings">
+                <div class="ratedBy">
+                    ${escapeHtml(album.userName)}
+                </div>
+                <div class="userRating ${ratingClass}">
+                    ${ratingText}
+                </div>
+            </div>
+
+            <div class="albumDate">
+                ${new Date(album.releaseDate).toLocaleDateString("de-DE")}
+            </div>
+
+            <div class="albumGenre">
+                ${escapeHtml(album.genres)}
+            </div>
+        </ul>
+    </div>
+</li>
+`;
+}
 
 
 let page = 1;
@@ -76,7 +90,7 @@ async function loadMoreContent() {
             console.log(json);
 
             json.forEach(album => {
-                document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+                document.getElementById("album-ul").innerHTML += renderLogAlbumItem(album);
             })
 
             assignColors();
@@ -89,7 +103,7 @@ async function loadMoreContent() {
 
 
 albums.forEach((album) => {
-    document.getElementById("album-ul").innerHTML += ejs.render(albumListItemTemplate, { album: album });
+    document.getElementById("album-ul").innerHTML += renderLogAlbumItem(album);
 });
 
 
