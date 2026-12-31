@@ -28,6 +28,7 @@ Copy `.env.example` to `.env` and set:
 | --- | --- |
 | `MYSQL_ROOT_PASSWORD` | MariaDB root password |
 | `MYSQL_DATABASE` | Database name, e.g. `AlbumList` |
+| `PROXY_BIND` | Host address for the proxy port, default `127.0.0.1` (set to a Tailscale IP to allow tailnet access) |
 | `CLIENT_ID` | Spotify application client ID |
 | `CLIENT_SECRET` | Spotify application client secret |
 | `CLOUDFLARE_TUNNEL_TOKEN` | Optional, only for the `tunnel` Compose profile |
@@ -37,7 +38,7 @@ The app also reads two TLS files at startup:
 - `app/.ssl/myserver.key`
 - `app/.ssl/ssl.pem`
 
-They are used for the internal connection between nginx and the app. They are ignored by git, so create them locally (a self-signed pair is enough) before starting the app. Do not commit `.env` or `app/.ssl/`.
+They are used for the internal connection between nginx and the app. 
 
 ## Run with Docker
 
