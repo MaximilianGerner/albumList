@@ -1,1 +1,8 @@
-master/.env
+.env
+app/.ssl/
+app/node_modules/
+data/data-dump.sql
+data/insertAlbums/bin/
+data/insertAlbums/lib/
+data/insertAlbums/lib64
+data/insertAlbums/pyvenv.cfg

@@ -17,7 +17,7 @@ dotenv.config({ path: path + "/../.env" });
 // sql
 const mariadb = require('mariadb');
 const pool = mariadb.createPool({
-    host: "192.168.1.150",
+    host: "db",
     user: "root",
     password: process.env.MYSQL_ROOT_PASSWORD,
     connectionLimit: 5,
